@@ -24,7 +24,7 @@ body {
 a { text-decoration: none; color: inherit; }
 button { cursor: pointer; font-family: inherit; }
 
-/* ヘッダー（初期非表示・スライド表示） */
+/* ヘッダー（初期非表示・スライド表示、または削除時常時表示） */
 .site-header {
   background-color: rgba(255, 255, 255, 0.96);
   border-bottom: 1px solid var(--border-color);
@@ -46,6 +46,13 @@ button { cursor: pointer; font-family: inherit; }
 }
 
 .site-header.is-visible {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.site-header.is-static-visible {
+  position: sticky;
   transform: translateY(0);
   opacity: 1;
   pointer-events: auto;
@@ -76,6 +83,13 @@ button { cursor: pointer; font-family: inherit; }
   color: #ffffff;
 }
 
+.viewer-section[hidden],
+.viewer-active-content[hidden],
+.viewer-gate-box[hidden],
+.viewer-password-error[hidden] {
+  display: none !important;
+}
+
 .viewer-canvas {
   width: 100%;
   max-width: 800px;
@@ -88,6 +102,16 @@ button { cursor: pointer; font-family: inherit; }
   justify-content: center;
   position: relative;
   overflow: hidden;
+}
+
+.viewer-active-content {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
 }
 
 .viewer-placeholder-text { color: #aaaaaa; font-size: 1rem; margin-bottom: 12px; pointer-events: none; }
@@ -158,6 +182,52 @@ button { cursor: pointer; font-family: inherit; }
 
 .viewer-btn:hover { background: #444444; }
 
+/* パスワード・権限なしゲート画面 */
+.viewer-gate-box {
+  width: 100%;
+  height: 100%;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #ffffff;
+}
+
+.viewer-gate-title { font-size: 1rem; font-weight: bold; margin-bottom: 16px; }
+.viewer-gate-message { font-size: 1rem; font-weight: bold; color: #dddddd; }
+
+.viewer-password-form {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  max-width: 320px;
+}
+
+.viewer-password-input {
+  flex: 1;
+  padding: 8px 12px;
+  border-radius: 4px;
+  border: 1px solid #555555;
+  background-color: #1a1a1a;
+  color: #ffffff;
+  font-size: 0.9rem;
+}
+
+.viewer-password-submit {
+  padding: 8px 18px;
+  background-color: var(--primary-color);
+  color: #ffffff;
+  border: none;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  font-weight: bold;
+}
+
+.viewer-password-submit:hover { opacity: 0.9; }
+.viewer-password-error { margin-top: 10px; font-size: 0.8rem; color: #ff6b6b; }
+
 /* メインコンテナ＆カード共通 */
 .main-container {
   max-width: 1140px;
@@ -172,7 +242,6 @@ button { cursor: pointer; font-family: inherit; }
   align-items: stretch;
   margin-bottom: 24px;
 }
-
 
 .card-box {
   background-color: var(--bg-card);
@@ -212,7 +281,6 @@ button { cursor: pointer; font-family: inherit; }
 
 .work-detail-area { flex: 1; min-width: 0; }
 
-/* 1行目：シリーズ名 ＋ ブックマークボタン（高さを統一） */
 .work-top-meta-row {
   display: flex;
   justify-content: space-between;
@@ -221,17 +289,12 @@ button { cursor: pointer; font-family: inherit; }
   margin-bottom: 8px;
 }
 
-.work-meta-tags {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
+.work-meta-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 
 .work-series-name {
   display: inline-flex;
   align-items: center;
-  height: 26px; /* ブックマークボタンと高さを揃える */
+  height: 26px;
   font-size: 0.78rem;
   font-weight: bold;
   color: var(--primary-color);
@@ -242,21 +305,21 @@ button { cursor: pointer; font-family: inherit; }
   white-space: nowrap;
 }
 
-.work-series-name:hover { background-color: #ffe2e5; }
+a.work-series-name:hover { background-color: #ffe2e5; }
 
 .bookmark-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 4px;
-  height: 26px; /* シリーズ名エリアと高さを揃える */
+  height: 26px;
   background-color: #ffffff;
   color: var(--primary-color);
   border: 1.5px solid var(--primary-color);
   padding: 0 12px;
   border-radius: 13px;
   font-weight: bold;
-  font-size: 0.75rem; /* フォントを小さめに調整 */
+  font-size: 0.75rem;
   line-height: 1;
   white-space: nowrap;
   flex-shrink: 0;
@@ -264,32 +327,28 @@ button { cursor: pointer; font-family: inherit; }
 
 .bookmark-btn:hover { background-color: #fff0f1; }
 
-/* 2行目：作品タイトル（横幅いっぱいに確保＋タブレット等で折れにくいフォント調整） */
 .work-title {
   font-size: clamp(1.15rem, 2.2vw, 1.4rem);
   font-weight: bold;
   line-height: 1.35;
   margin-bottom: 6px;
-  word-break: keep-all; /* 単語の途中での不自然な改行を防止 */
+  word-break: keep-all;
   overflow-wrap: break-word;
 }
 
 .work-author { font-size: 0.925rem; color: var(--text-sub); font-weight: bold; margin-bottom: 12px; }
 .work-description { font-size: 0.925rem; color: #333333; white-space: pre-line; }
 
-.bookmark-btn {
-  display: inline-flex;
+.work-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
-  gap: 6px;
-  background-color: #ffffff;
-  color: var(--primary-color);
-  border: 2px solid var(--primary-color);
-  padding: 8px 14px;
-  border-radius: 24px;
-  font-weight: bold;
-  font-size: 0.85rem;
-  white-space: nowrap;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-color);
 }
 
-.bookmark-btn:hover { background-color: #fff0f1; }
-.work-description { font-size: 0.925rem; color: #333333; white-space: pre-line; }
+.work-actions.has-fanletter {
+  justify-content: space-between;
+}

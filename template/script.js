@@ -16,25 +16,14 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 2. DOM要素の取得
+  // 2. DOM要素の取得と共通ヘルパー関数
   const worksTrack = document.getElementById('worksTrack');
   const worksPrevBtn = document.getElementById('worksPrevBtn');
   const worksNextBtn = document.getElementById('worksNextBtn');
   const commentHeading = document.getElementById('commentHeading');
   const commentList = document.getElementById('commentList');
-  const toggleCommentFormBtn = document.getElementById('toggleCommentFormBtn');
-  const commentFormArea = document.getElementById('commentFormArea');
-  const commentPostForm = document.getElementById('commentPostForm');
-  const commentTextarea = document.getElementById('commentTextarea');
 
   let currentCommentCount = 0;
-
-  function updateCarouselButtons() {
-    if (!worksTrack || !worksPrevBtn || !worksNextBtn) return;
-    const maxScrollLeft = worksTrack.scrollWidth - worksTrack.clientWidth;
-    worksPrevBtn.disabled = worksTrack.scrollLeft <= 2;
-    worksNextBtn.disabled = worksTrack.scrollLeft >= maxScrollLeft - 2;
-  }
 
   function escapeHTML(str) {
     return String(str)
@@ -60,53 +49,200 @@ document.addEventListener('DOMContentLoaded', () => {
     `;
   }
 
-  // 3. 投稿フォームの表示切替と送信処理
-  if (toggleCommentFormBtn && commentFormArea && commentTextarea) {
-    toggleCommentFormBtn.addEventListener('click', () => {
-      const isHidden = commentFormArea.hasAttribute('hidden');
-      if (isHidden) {
-        commentFormArea.removeAttribute('hidden');
-        toggleCommentFormBtn.textContent = '× 閉じる';
-        commentTextarea.focus();
-      } else {
-        commentFormArea.setAttribute('hidden', '');
-        toggleCommentFormBtn.textContent = '＋ コメントを投稿';
-      }
-    });
+  function updateCarouselButtons() {
+    if (!worksTrack || !worksPrevBtn || !worksNextBtn) return;
+    const maxScrollLeft = worksTrack.scrollWidth - worksTrack.clientWidth;
+    worksPrevBtn.disabled = worksTrack.scrollLeft <= 2;
+    worksNextBtn.disabled = worksTrack.scrollLeft >= maxScrollLeft - 2;
   }
 
-  if (commentPostForm && commentTextarea && commentList && commentHeading) {
-    commentPostForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const text = commentTextarea.value.trim();
-      if (!text) return;
+  // 3. ログイン状態（isLogin === 1）のUI復元処理
+  function applyLoggedInUI() {
+    const headerAuthLink = document.getElementById('headerAuthLink');
+    if (headerAuthLink) {
+      headerAuthLink.textContent = 'マイページ';
+    }
 
-      const now = new Date();
-      const pad = (n) => String(n).padStart(2, '0');
-      const dateStr = `${now.getFullYear()}/${pad(now.getMonth() + 1)}/${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    // (1) 〇〇シリーズの部分にリンクを足す（戻す）
+    const workSeriesContainer = document.getElementById('workSeriesContainer');
+    if (workSeriesContainer) {
+      workSeriesContainer.innerHTML = '<a href="#" class="work-series-name">〇〇シリーズ ／ 短期集中企画</a>';
+    }
 
-      // 空表示メッセージがあればクリア
-      const emptyMsg = commentList.querySelector('.empty-comment-msg');
-      if (emptyMsg) emptyMsg.remove();
+    // (2) ブックマークボタンを追加する（戻す）
+    const workTopMetaRow = document.getElementById('workTopMetaRow');
+    if (workTopMetaRow) {
+      workTopMetaRow.insertAdjacentHTML(
+        'beforeend',
+        '<button class="bookmark-btn" type="button"><span>☆</span> ブックマークする</button>'
+      );
+    }
 
-      // 新規コメントを一覧の先頭に挿入
-      const newItemHTML = createCommentItemHTML({
-        writer: 'ゲスト読者',
-        date: dateStr,
-        comment: text
+    // (3) ファンレターを送るボタンを追加する（戻す）
+    const workActions = document.getElementById('workActions');
+    if (workActions) {
+      workActions.classList.add('has-fanletter');
+      workActions.insertAdjacentHTML(
+        'afterbegin',
+        '<button class="fanletter-btn" type="button">✉ ファンレターを送る</button>'
+      );
+    }
+
+    // (4) ＋フォローするボタンを追加する（戻す）
+    const authorInfoCard = document.getElementById('authorInfoCard');
+    if (authorInfoCard) {
+      authorInfoCard.insertAdjacentHTML(
+        'beforeend',
+        '<button class="follow-btn" type="button">＋ フォローする</button>'
+      );
+    }
+
+    // (5) コメントを投稿ボタンと非表示の入力フォームを追加する（戻す）
+    const commentHeader = document.getElementById('commentHeader');
+    if (commentHeader) {
+      commentHeader.insertAdjacentHTML(
+        'beforeend',
+        '<button class="post-comment-btn" id="toggleCommentFormBtn" type="button">＋ コメントを投稿</button>'
+      );
+
+      commentHeader.insertAdjacentHTML(
+        'afterend',
+        `
+        <div class="comment-form-area" id="commentFormArea" hidden>
+          <form id="commentPostForm" class="comment-form">
+            <textarea
+              id="commentTextarea"
+              class="comment-textarea"
+              rows="3"
+              maxlength="500"
+              placeholder="コメントを書いて作品を応援しよう！(1投稿500字、1日1回応援できます。)"
+              required
+            ></textarea>
+            <div class="comment-form-footer">
+              <p class="comment-notice">※通報が一定数を超えたコメントは非表示になります</p>
+              <button type="submit" class="comment-submit-btn">投稿する</button>
+            </div>
+          </form>
+        </div>
+        `
+      );
+
+      setupCommentFormEvents();
+    }
+  }
+
+  // 4. コメントフォームの開閉・送信イベント設定
+  function setupCommentFormEvents() {
+    const toggleBtn = document.getElementById('toggleCommentFormBtn');
+    const formArea = document.getElementById('commentFormArea');
+    const postForm = document.getElementById('commentPostForm');
+    const textarea = document.getElementById('commentTextarea');
+
+    if (toggleBtn && formArea && textarea) {
+      toggleBtn.addEventListener('click', () => {
+        const isHidden = formArea.hasAttribute('hidden');
+        if (isHidden) {
+          formArea.removeAttribute('hidden');
+          toggleBtn.textContent = '× 閉じる';
+          textarea.focus();
+        } else {
+          formArea.setAttribute('hidden', '');
+          toggleBtn.textContent = '＋ コメントを投稿';
+        }
       });
-      commentList.insertAdjacentHTML('afterbegin', newItemHTML);
+    }
 
-      // 件数カウントを更新してフォームを閉じる
-      currentCommentCount += 1;
-      commentHeading.textContent = `応援コメント（${currentCommentCount}件）`;
-      commentTextarea.value = '';
-      commentFormArea.setAttribute('hidden', '');
-      toggleCommentFormBtn.textContent = '＋ コメントを投稿';
-    });
+    if (postForm && textarea && commentList && commentHeading) {
+      postForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = textarea.value.trim();
+        if (!text) return;
+
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        const dateStr = `${now.getFullYear()}/${pad(now.getMonth() + 1)}/${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+        const emptyMsg = commentList.querySelector('.empty-comment-msg');
+        if (emptyMsg) emptyMsg.remove();
+
+        const newItemHTML = createCommentItemHTML({
+          writer: 'ゲスト読者',
+          date: dateStr,
+          comment: text
+        });
+        commentList.insertAdjacentHTML('afterbegin', newItemHTML);
+
+        currentCommentCount += 1;
+        commentHeading.textContent = `応援コメント（${currentCommentCount}件）`;
+        textarea.value = '';
+        formArea.setAttribute('hidden', '');
+        toggleBtn.textContent = '＋ コメントを投稿';
+      });
+    }
   }
 
-  // 4. 外部JSONファイルから作品データ・コメントデータを取得して描画
+  // 5. 漫画ビューア表示状態（showBook: 0 / 1 / 2 / 3）の制御
+  function applyViewerState(showBook, isLogin, correctPassword) {
+    const viewerSection = document.getElementById('viewerSection');
+    const viewerActiveContent = document.getElementById('viewerActiveContent');
+    const viewerPasswordBox = document.getElementById('viewerPasswordBox');
+    const viewerNoPermissionBox = document.getElementById('viewerNoPermissionBox');
+    const viewerNoPermissionMsg = document.getElementById('viewerNoPermissionMsg');
+
+    if (!viewerSection) return;
+
+    if (showBook === 0) {
+      // 削除済み：ヘッダを常時表示し、ビューア自体を非表示
+      viewerSection.setAttribute('hidden', '');
+      if (siteHeader) {
+        siteHeader.classList.add('is-static-visible');
+      }
+    } else if (showBook === 1) {
+      // 一般公開：通常通りビューア表示
+      viewerSection.removeAttribute('hidden');
+      viewerActiveContent.removeAttribute('hidden');
+      viewerPasswordBox.setAttribute('hidden', '');
+      viewerNoPermissionBox.setAttribute('hidden', '');
+    } else if (showBook === 2) {
+      // パスワード公開：パスワードフォームと送信ボタンのみ表示
+      viewerSection.removeAttribute('hidden');
+      viewerActiveContent.setAttribute('hidden', '');
+      viewerPasswordBox.removeAttribute('hidden');
+      viewerNoPermissionBox.setAttribute('hidden', '');
+
+      const pwForm = document.getElementById('viewerPasswordForm');
+      const pwInput = document.getElementById('viewerPasswordInput');
+      const pwError = document.getElementById('viewerPasswordError');
+
+      if (pwForm && pwInput) {
+        pwForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (pwInput.value === String(correctPassword)) {
+            viewerPasswordBox.setAttribute('hidden', '');
+            viewerActiveContent.removeAttribute('hidden');
+            if (pwError) pwError.setAttribute('hidden', '');
+          } else {
+            if (pwError) pwError.removeAttribute('hidden');
+          }
+        });
+      }
+    } else if (showBook === 3) {
+      // 閲覧権限なし：isLoginに応じたメッセージを表示
+      viewerSection.removeAttribute('hidden');
+      viewerActiveContent.setAttribute('hidden', '');
+      viewerPasswordBox.setAttribute('hidden', '');
+      viewerNoPermissionBox.removeAttribute('hidden');
+
+      if (viewerNoPermissionMsg) {
+        viewerNoPermissionMsg.textContent =
+          isLogin === 1
+            ? '漫画を見るための権限がありません。'
+            : 'ログインしていないため、権限の判定ができません';
+      }
+    }
+  }
+
+  // 6. JSONデータの読み込みと画面反映
   async function loadPageData() {
     try {
       const response = await fetch('author-works.json');
@@ -115,7 +251,15 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       const data = await response.json();
 
-      // (A) 応援コメントの描画
+      const isLogin = Number(data.isLogin ?? 0);
+      const showBook = Number(data.showBook ?? 1);
+      const password = data.password ?? '';
+
+      if (isLogin === 1) {
+        applyLoggedInUI();
+      }
+      applyViewerState(showBook, isLogin, password);
+
       if (data.comment && commentHeading && commentList) {
         currentCommentCount = data.comment.count ?? 0;
         const items = Array.isArray(data.comment.items) ? data.comment.items : [];
@@ -129,7 +273,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
 
-      // (B) 同じ作者の作品カルーセルの描画
       if (Array.isArray(data.works) && worksTrack && worksPrevBtn && worksNextBtn) {
         worksTrack.innerHTML = data.works.map((work, i) => `
           <a href="${escapeHTML(work.url)}" class="work-item-card">
@@ -150,14 +293,6 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     } catch (error) {
       console.error('JSONデータの読み込みに失敗しました:', error);
-      if (commentList) {
-        commentList.innerHTML = '<li class="comment-item"><p class="comment-body">コメントを読み込めませんでした。</p></li>';
-      }
-      if (worksTrack && worksPrevBtn && worksNextBtn) {
-        worksTrack.innerHTML = '<p style="font-size: 0.85rem; color: #666;">作品データを読み込めませんでした。</p>';
-        worksPrevBtn.disabled = true;
-        worksNextBtn.disabled = true;
-      }
     }
   }
 

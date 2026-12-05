@@ -1,4 +1,7 @@
 {
+  "isLogin": 0,
+  "showBook": 2,
+  "password": "secret123",
   "works": [
     {
       "title": "星屑のアルケミスト",

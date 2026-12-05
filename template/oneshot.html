@@ -9,29 +9,49 @@
 </head>
 <body>
 
-  <!-- ヘッダー（初期非表示・ビューア中央クリックで表示） -->
+  <!-- ヘッダー -->
   <header class="site-header" id="siteHeader">
     <a href="#" class="site-logo">WEB COMIC</a>
     <nav class="header-nav">
       <a href="#">連載一覧</a>
       <a href="#">読み切り</a>
-      <a href="#">ログイン</a>
+      <a href="#" id="headerAuthLink">ログイン</a>
     </nav>
   </header>
 
   <!-- 漫画ビューアエリア -->
-  <section class="viewer-section">
+  <section class="viewer-section" id="viewerSection">
     <div class="viewer-canvas" id="viewerCanvas">
-      <p class="viewer-placeholder-text">ここに漫画ビューア（ページ画像）が表示されます</p>
-      <span class="viewer-page-count">1 / 45 ページ</span>
-      <div class="viewer-center-tap-zone" id="centerTapZone" title="中央をクリックでメニュー表示切替">
-        <span class="tap-hint-badge">中央クリックでヘッダー・操作バー表示切替</span>
+      
+      <!-- 1. 通常の漫画ビューア表示（showBook: 1 またはパスワード認証成功時） -->
+      <div class="viewer-active-content" id="viewerActiveContent">
+        <p class="viewer-placeholder-text">ここに漫画ビューア（ページ画像）が表示されます</p>
+        <span class="viewer-page-count">1 / 45 ページ</span>
+        <div class="viewer-center-tap-zone" id="centerTapZone" title="中央をクリックでメニュー表示切替">
+          <span class="tap-hint-badge">中央クリックでヘッダー・操作バー表示切替</span>
+        </div>
+        <div class="viewer-controls" id="viewerControls">
+          <button class="viewer-btn" type="button">← 次のページ</button>
+          <span>横読み / 縦読み切替</span>
+          <button class="viewer-btn" type="button">全画面表示</button>
+        </div>
       </div>
-      <div class="viewer-controls" id="viewerControls">
-        <button class="viewer-btn" type="button">← 次のページ</button>
-        <span>横読み / 縦読み切替</span>
-        <button class="viewer-btn" type="button">全画面表示</button>
+
+      <!-- 2. パスワード入力画面（showBook: 2） -->
+      <div class="viewer-gate-box" id="viewerPasswordBox" hidden>
+        <p class="viewer-gate-title">この作品はパスワードで保護されています</p>
+        <form id="viewerPasswordForm" class="viewer-password-form">
+          <input type="password" id="viewerPasswordInput" class="viewer-password-input" placeholder="パスワードを入力" required>
+          <button type="submit" class="viewer-password-submit">送信</button>
+        </form>
+        <p class="viewer-password-error" id="viewerPasswordError" hidden>パスワードが正しくありません。</p>
       </div>
+
+      <!-- 3. 閲覧権限なしメッセージ画面（showBook: 3） -->
+      <div class="viewer-gate-box" id="viewerNoPermissionBox" hidden>
+        <p class="viewer-gate-message" id="viewerNoPermissionMsg"></p>
+      </div>
+
     </div>
   </section>
 
@@ -41,7 +61,7 @@
     <!-- 上段：作品情報（左） ＋ 作者情報（右に回り込み） -->
     <div class="top-info-grid">
       
-      <!-- 1. 作品情報 -->
+      <!-- 1. 作品情報（初期は未ログイン状態） -->
       <section class="card-box work-info-card">
         <div class="work-top-layout">
           <div class="work-thumbnail">
@@ -49,15 +69,13 @@
           </div>
 
           <div class="work-detail-area">
-            <!-- 1行目：シリーズ名とブックマークボタンを横並び・同じ高さで配置 -->
-            <div class="work-top-meta-row">
-              <div class="work-meta-tags">
-                <a href="#" class="work-series-name">〇〇シリーズ</a>
+            <div class="work-top-meta-row" id="workTopMetaRow">
+              <div class="work-meta-tags" id="workSeriesContainer">
+                <span class="work-series-name">〇〇シリーズ ／ 短期集中企画</span>
               </div>
-              <button class="bookmark-btn" type="button"><span>☆</span> ブックマーク</button>
+              <!-- ログイン時（isLogin: 1）にブックマークボタンをここに追加 -->
             </div>
 
-            <!-- 2行目：作品タイトル（横幅いっぱいに表示して折り返しを防止） -->
             <h1 class="work-title">サンプル読み切り漫画タイトル</h1>
             <p class="work-author">著者：山田 太郎</p>
 
@@ -66,9 +84,8 @@ PC画面では、この作品紹介ボックスのすぐ右側に「作者情報
           </div>
         </div>
 
-        <div class="work-actions">
-          <button class="fanletter-btn" type="button">✉ ファンレターを送る</button>
-          
+        <div class="work-actions" id="workActions">
+          <!-- ログイン時（isLogin: 1）にファンレターボタンをここに追加 -->
           <div class="sns-share-group">
             <button class="sns-btn sns-x" type="button" title="Xでポストする">
               <svg class="sns-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
@@ -91,46 +108,28 @@ PC画面では、この作品紹介ボックスのすぐ右側に「作者情報
       </section>
 
       <!-- 2. 作者情報（右側に回り込み） -->
-      <aside class="card-box author-info-card">
+      <aside class="card-box author-info-card" id="authorInfoCard">
         <h2 class="author-card-title">作者情報</h2>
         <div class="author-profile">
           <div class="author-avatar"><span>作者近影</span></div>
           <div class="author-name-box"><p class="author-name">山田 太郎</p></div>
         </div>
         <p class="author-bio">ここに作者の紹介文が入ります。代表作や受賞歴、執筆ジャンル、読者へのメッセージなどを掲載します。</p>
-        <button class="follow-btn" type="button">＋ フォローする</button>
+        <!-- ログイン時（isLogin: 1）に＋フォローするボタンをここに追加 -->
       </aside>
 
     </div>
 
-    <!-- 中段：応援コメントエリア（JSONから自動描画） -->
-    <section class="card-box comment-section-card">
-      <div class="comment-header">
+    <!-- 中段：応援コメントエリア -->
+    <section class="card-box comment-section-card" id="commentSectionCard">
+      <div class="comment-header" id="commentHeader">
         <h2 class="section-heading" id="commentHeading">応援コメント（0件）</h2>
-        <button class="post-comment-btn" id="toggleCommentFormBtn" type="button">＋ コメントを投稿</button>
+        <!-- ログイン時（isLogin: 1）に「＋ コメントを投稿」ボタンと入力フォームをここに追加 -->
       </div>
-
-      <!-- 投稿用入力フォーム（初期非表示・ボタン押下で展開） -->
-      <div class="comment-form-area" id="commentFormArea" hidden>
-        <form id="commentPostForm" class="comment-form">
-          <textarea
-            id="commentTextarea"
-            class="comment-textarea"
-            rows="3"
-            maxlength="500"
-            placeholder="コメントを書いて作品を応援しよう！(1投稿500字、1日1回応援できます。)"
-            required
-          ></textarea>
-          <div class="comment-form-footer">
-            <p class="comment-notice">※通報が一定数を超えたコメントは非表示になります</p>
-            <button type="submit" class="comment-submit-btn">投稿する</button>
-          </div>
-        </form>
-      </div>
-
       <ul class="comment-list" id="commentList"></ul>
     </section>
-    <!-- 下段：同じ作者の作品（Amazon商品カルーセル風・横送り） -->
+
+    <!-- 下段：同じ作者の作品 -->
     <section class="card-box author-works-card">
       <div class="section-header-simple">
         <h2 class="section-heading">同じ作者の作品</h2>
