@@ -63,7 +63,10 @@ document.addEventListener('DOMContentLoaded', () => {
             <li class="comment-item">
               <div class="comment-meta">
                 <span>${escapeHTML(item.writer)}</span>
-                <span>${escapeHTML(item.date)}</span>
+                <div class="comment-meta-right">
+                  <span>${escapeHTML(item.date)}</span>
+                  <a href="#" class="comment-report-link">通報</a>
+                </div>
               </div>
               <p class="comment-body">${escapeHTML(item.comment)}</p>
             </li>
