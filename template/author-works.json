@@ -1,6 +1,6 @@
 {
   "isLogin": 1,
-  "showBook": 1,
+  "showBook": 2,
   "password": "secret123",
   "works": [
     {
