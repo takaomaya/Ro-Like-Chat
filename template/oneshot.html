@@ -40,11 +40,14 @@
       <div class="viewer-active-content" id="viewerActiveContent">
         <div class="manga-spread-stage" id="mangaSpreadStage">
           <!-- 左側ページ（見開き時の偶数ページ） -->
-          <div class="manga-page-slot left-page" id="leftPageSlot"></div>
+          <div class="manga-page-slot left-page" id="leftPageSlot">
+            <img id="leftPageImg" alt="">
+          </div>
           <!-- 右側ページ（見開き時の奇数ページ／単ページ時のメインページ） -->
-          <div class="manga-page-slot right-page" id="rightPageSlot"></div>
+          <div class="manga-page-slot right-page" id="rightPageSlot">
+            <img id="rightPageImg" alt="">
+          </div>
         </div>
-
         <!-- 下部操作バー（初期非表示・中央クリックでヘッダーと連動表示） -->
         <div class="viewer-controls" id="viewerControls">
           <button class="viewer-btn" id="btnNextPage" type="button">← 次のページ</button>

@@ -32,35 +32,38 @@ document.addEventListener('DOMContentLoaded', () => {
     return window.innerWidth > window.innerHeight;
   }
 
+  const leftPageImg = document.getElementById('leftPageImg');
+  const rightPageImg = document.getElementById('rightPageImg');
+
   // 2. 漫画ページの描画（見開き／単ページ自動対応・右開き）
   function renderMangaPages() {
-    if (!mangaSpreadStage || !leftPageSlot || !rightPageSlot) return;
+    if (!mangaSpreadStage || !leftPageSlot || !rightPageSlot || !leftPageImg || !rightPageImg) return;
     const total = mangaPages.length;
     if (total === 0) return;
 
     const spread = isSpreadMode();
 
     if (spread) {
-      // 横長画面：見開きモード（偶数インデックス始まりに揃える: 0-1, 2-3, 4-5, 6-7）
       currentPageIndex = Math.floor(currentPageIndex / 2) * 2;
       mangaSpreadStage.classList.add('is-spread');
       mangaSpreadStage.classList.remove('is-single');
 
-      const rightIdx = currentPageIndex;     // 右側（1, 3, 5, 7ページ目）
-      const leftIdx = currentPageIndex + 1;  // 左側（2, 4, 6, 8ページ目）
+      const rightIdx = currentPageIndex;
+      const leftIdx = currentPageIndex + 1;
 
       rightPageSlot.removeAttribute('hidden');
-      rightPageSlot.innerHTML = `<img src="${escapeHTML(mangaPages[rightIdx])}" alt="${rightIdx + 1}ページ">`;
+      rightPageImg.src = mangaPages[rightIdx];
+      rightPageImg.alt = `${rightIdx + 1}ページ`;
 
       if (leftIdx < total) {
         leftPageSlot.removeAttribute('hidden');
-        leftPageSlot.innerHTML = `<img src="${escapeHTML(mangaPages[leftIdx])}" alt="${leftIdx + 1}ページ">`;
+        leftPageImg.src = mangaPages[leftIdx];
+        leftPageImg.alt = `${leftIdx + 1}ページ`;
         if (viewerPageIndicator) {
           viewerPageIndicator.textContent = `${rightIdx + 1}-${leftIdx + 1} / ${total} ページ`;
         }
       } else {
         leftPageSlot.setAttribute('hidden', '');
-        leftPageSlot.innerHTML = '';
         if (viewerPageIndicator) {
           viewerPageIndicator.textContent = `${rightIdx + 1} / ${total} ページ`;
         }
@@ -69,15 +72,14 @@ document.addEventListener('DOMContentLoaded', () => {
       if (btnPrevPage) btnPrevPage.disabled = currentPageIndex <= 0;
       if (btnNextPage) btnNextPage.disabled = currentPageIndex + 2 >= total;
     } else {
-      // 縦長画面：1画面1ページモード
       mangaSpreadStage.classList.add('is-single');
       mangaSpreadStage.classList.remove('is-spread');
 
       leftPageSlot.setAttribute('hidden', '');
-      leftPageSlot.innerHTML = '';
 
       rightPageSlot.removeAttribute('hidden');
-      rightPageSlot.innerHTML = `<img src="${escapeHTML(mangaPages[currentPageIndex])}" alt="${currentPageIndex + 1}ページ">`;
+      rightPageImg.src = mangaPages[currentPageIndex];
+      rightPageImg.alt = `${currentPageIndex + 1}ページ`;
 
       if (viewerPageIndicator) {
         viewerPageIndicator.textContent = `${currentPageIndex + 1} / ${total} ページ`;
@@ -319,6 +321,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Blob URL配列（メモリ解放用に保持）
   let blobPageUrls = [];
+  let decodedImageCache = []; // デコード済みImageオブジェクトをメモリに保持
 
   // 全画像をBlobとして一括ダウンロード＆進捗表示する関数
   async function preloadPagesAsBlobs(rawUrls) {
@@ -333,9 +336,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (loadingBox) loadingBox.removeAttribute('hidden');
     if (loadingText) loadingText.textContent = `漫画データを読み込み中... (0 / ${total})`;
 
-    // 既存のBlob URLがあればメモリ解放
     blobPageUrls.forEach((u) => URL.revokeObjectURL(u));
     blobPageUrls = [];
+    decodedImageCache = [];
 
     try {
       const promises = rawUrls.map(async (url) => {
@@ -344,19 +347,24 @@ document.addEventListener('DOMContentLoaded', () => {
         const blob = await res.blob();
         const objectUrl = URL.createObjectURL(blob);
 
+        // 事前に画像デコードまで完了させてメモリキャッシュに保持
+        const img = new Image();
+        img.src = objectUrl;
+        if (img.decode) {
+          await img.decode();
+        }
+        decodedImageCache.push(img);
+
         loadedCount += 1;
         if (loadingText) {
           loadingText.textContent = `漫画データを読み込み中... (${loadedCount} / ${total})`;
-          console.log(`漫画データを読み込み中... (${loadedCount} / ${total})`);
         }
         return objectUrl;
       });
 
-      // 全ページのダウンロード完了を待機
       blobPageUrls = await Promise.all(promises);
       mangaPages = blobPageUrls;
 
-      // ローディングを隠して漫画ビューアを描画
       if (loadingBox) loadingBox.setAttribute('hidden', '');
       if (viewerActiveContent) viewerActiveContent.removeAttribute('hidden');
       isMangaUnlocked = true;
