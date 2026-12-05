@@ -36,18 +36,30 @@
         <div class="tap-zone-right" id="tapZonePrev" title="前のページへ"></div>
       </div>
 
-      <!-- 1. 通常の漫画ビューア表示（見開き / 単ページ画像表示エリア） -->
-      <div class="viewer-active-content" id="viewerActiveContent">
-        <div class="manga-spread-stage" id="mangaSpreadStage">
-          <!-- 左側ページ（見開き時の偶数ページ） -->
-          <div class="manga-page-slot left-page" id="leftPageSlot">
-            <img id="leftPageImg" alt="">
+      <!-- 1. 通常の漫画ビューア表示（2層ステージによるスライドイン切替） -->
+      <div class="viewer-active-content" id="viewerActiveContent" hidden>
+        <div class="manga-stage-container" id="mangaStageContainer">
+          <!-- 背面ステージ -->
+          <div class="manga-spread-stage stage-back" id="stageBack">
+            <div class="manga-page-slot left-page" id="backLeftSlot">
+              <img id="backLeftImg" alt="">
+            </div>
+            <div class="manga-page-slot right-page" id="backRightSlot">
+              <img id="backRightImg" alt="">
+            </div>
           </div>
-          <!-- 右側ページ（見開き時の奇数ページ／単ページ時のメインページ） -->
-          <div class="manga-page-slot right-page" id="rightPageSlot">
-            <img id="rightPageImg" alt="">
+
+          <!-- 前面ステージ（スライドイン側） -->
+          <div class="manga-spread-stage stage-front" id="stageFront">
+            <div class="manga-page-slot left-page" id="frontLeftSlot">
+              <img id="frontLeftImg" alt="">
+            </div>
+            <div class="manga-page-slot right-page" id="frontRightSlot">
+              <img id="frontRightImg" alt="">
+            </div>
           </div>
         </div>
+
         <!-- 下部操作バー（初期非表示・中央クリックでヘッダーと連動表示） -->
         <div class="viewer-controls" id="viewerControls">
           <button class="viewer-btn" id="btnNextPage" type="button">← 次のページ</button>
@@ -76,13 +88,14 @@
 
     </div>
   </section>
+
   <!-- メインコンテンツ -->
   <main class="main-container">
     
     <!-- 上段：作品情報（左） ＋ 作者情報（右に回り込み） -->
     <div class="top-info-grid">
       
-      <!-- 1. 作品情報（初期は未ログイン状態） -->
+      <!-- 1. 作品情報 -->
       <section class="card-box work-info-card">
         <div class="work-top-layout">
           <div class="work-thumbnail">
@@ -94,7 +107,6 @@
               <div class="work-meta-tags" id="workSeriesContainer">
                 <span class="work-series-name">〇〇シリーズ ／ 短期集中企画</span>
               </div>
-              <!-- ログイン時（isLogin: 1）にブックマークボタンをここに追加 -->
             </div>
 
             <h1 class="work-title">サンプル読み切り漫画タイトル</h1>
@@ -106,7 +118,6 @@ PC画面では、この作品紹介ボックスのすぐ右側に「作者情報
         </div>
 
         <div class="work-actions" id="workActions">
-          <!-- ログイン時（isLogin: 1）にファンレターボタンをここに追加 -->
           <div class="sns-share-group">
             <button class="sns-btn sns-x" type="button" title="Xでポストする">
               <svg class="sns-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
@@ -136,7 +147,6 @@ PC画面では、この作品紹介ボックスのすぐ右側に「作者情報
           <div class="author-name-box"><p class="author-name">山田 太郎</p></div>
         </div>
         <p class="author-bio">ここに作者の紹介文が入ります。代表作や受賞歴、執筆ジャンル、読者へのメッセージなどを掲載します。</p>
-        <!-- ログイン時（isLogin: 1）に＋フォローするボタンをここに追加 -->
       </aside>
 
     </div>
@@ -145,7 +155,6 @@ PC画面では、この作品紹介ボックスのすぐ右側に「作者情報
     <section class="card-box comment-section-card" id="commentSectionCard">
       <div class="comment-header" id="commentHeader">
         <h2 class="section-heading" id="commentHeading">応援コメント（0件）</h2>
-        <!-- ログイン時（isLogin: 1）に「＋ コメントを投稿」ボタンと入力フォームをここに追加 -->
       </div>
       <ul class="comment-list" id="commentList"></ul>
     </section>

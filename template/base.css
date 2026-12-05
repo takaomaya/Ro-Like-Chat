@@ -179,24 +179,40 @@ button { cursor: pointer; font-family: inherit; }
   position: relative;
 }
 
-/* 見開きステージ（右開き：左スロット＋右スロット） */
+/* 2層ステージコンテナ */
+.manga-stage-container {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+}
+
+/* 見開きステージ（背面・前面共通） */
 .manga-spread-stage {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 12px;
+  background-color: inherit;
 }
 
-.manga-page-slot {
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
+.stage-back {
+  z-index: 1;
 }
 
+.stage-front {
+  z-index: 2;
+  will-change: transform;
+}
+
+/* スライドイン時に影をつけてページが重なる立体感を出す */
+.stage-front.is-sliding {
+  box-shadow: 0 0 24px rgba(0, 0, 0, 0.85);
+}
 /* 横長画面（見開き時）：左右ページを50%幅で中央にぴったり合わせる */
 .manga-spread-stage.is-spread .manga-page-slot {
   width: 50%;
