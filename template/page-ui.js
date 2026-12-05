@@ -82,14 +82,14 @@ window.WebComic.PageUI = (() => {
 
     const workSeriesContainer = document.getElementById('workSeriesContainer');
     if (workSeriesContainer) {
-      workSeriesContainer.innerHTML = '<a href="#" class="work-series-name">〇〇シリーズ ／ 短期集中企画</a>';
+      workSeriesContainer.innerHTML = '<a href="#" class="work-series-name">〇〇シリーズ</a>';
     }
 
     const workTopMetaRow = document.getElementById('workTopMetaRow');
     if (workTopMetaRow) {
       workTopMetaRow.insertAdjacentHTML(
         'beforeend',
-        '<button class="bookmark-btn" type="button"><span>☆</span> ブックマークする</button>'
+        '<button class="bookmark-btn" type="button"><span>☆</span> ブックマーク</button>'
       );
     }
 
