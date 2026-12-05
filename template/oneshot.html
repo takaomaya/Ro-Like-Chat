@@ -36,6 +36,33 @@
         <div class="tap-zone-right" id="tapZonePrev" title="前のページへ"></div>
       </div>
 
+      <!-- 読了エンドカード（#viewerCanvas 直下に配置して確実に最前面へ） -->
+      <div class="manga-end-card" id="mangaEndCard" hidden>
+        <div class="end-card-inner">
+          <p class="end-card-label">THANK YOU FOR READING!</p>
+          <h2 class="end-card-title">サンプル読み切り漫画タイトル</h2>
+          <p class="end-card-author">著者：山田 太郎</p>
+
+          <!-- ログイン時（isLogin: 1）のみ表示されるアクション -->
+          <div class="end-card-auth-actions" id="endCardAuthActions" hidden>
+            <button type="button" class="end-card-btn btn-bookmark-end">☆ 作品をブックマーク</button>
+            <button type="button" class="end-card-btn btn-follow-end">＋ 作者をフォロー</button>
+          </div>
+
+          <!-- シェアボタン -->
+          <div class="end-card-share-actions">
+            <button type="button" class="end-card-btn btn-share-x">Xで感想をポスト</button>
+            <button type="button" class="end-card-btn btn-share-line">LINEで送る</button>
+          </div>
+
+          <!-- ページ戻り・最初から読む -->
+          <div class="end-card-nav-actions">
+            <button type="button" class="end-card-link-btn" id="btnBackFromEndCard">前のページへ戻る →</button>
+            <button type="button" class="end-card-link-btn" id="btnReadAgain">↺ 最初からもう一度読む</button>
+          </div>
+        </div>
+      </div>
+
       <!-- 1. 通常の漫画ビューア表示（2層ステージによるスライドイン切替） -->
       <div class="viewer-active-content" id="viewerActiveContent" hidden>
         <div class="manga-stage-container" id="mangaStageContainer">
@@ -58,48 +85,19 @@
               <img id="frontRightImg" alt="">
             </div>
           </div>
-
-        <!-- 読了エンドカード（最終ページの次でスライドイン表示） -->
-        <div class="manga-end-card" id="mangaEndCard" hidden>
-          <div class="end-card-inner">
-            <p class="end-card-label">THANK YOU FOR READING!</p>
-            <h2 class="end-card-title">サンプル読み切り漫画タイトル</h2>
-            <p class="end-card-author">著者：山田 太郎</p>
-
-            <!-- ログイン時（isLogin: 1）のみ表示されるアクション -->
-            <div class="end-card-auth-actions" id="endCardAuthActions" hidden>
-              <button type="button" class="end-card-btn btn-bookmark-end">☆ 作品をブックマーク</button>
-              <button type="button" class="end-card-btn btn-follow-end">＋ 作者をフォロー</button>
-            </div>
-
-            <!-- シェアボタン -->
-            <div class="end-card-share-actions">
-              <button type="button" class="end-card-btn btn-share-x">Xで感想をポスト</button>
-              <button type="button" class="end-card-btn btn-share-line">LINEで送る</button>
-            </div>
-
-            <!-- ページ戻り・最初から読む -->
-            <div class="end-card-nav-actions">
-              <button type="button" class="end-card-link-btn" id="btnBackFromEndCard">前のページへ戻る →</button>
-              <button type="button" class="end-card-link-btn" id="btnReadAgain">↺ 最初からもう一度読む</button>
-            </div>
-          </div>
-        </div>
-
         </div>
 
         <!-- 下部操作バー（初期非表示・中央クリックでヘッダーと連動表示） -->
         <div class="viewer-controls" id="viewerControls">
           <button class="viewer-btn" id="btnNextPage" type="button">← 次へ</button>
           
-          <!-- ページスライダー（右端＝1ページ目、左端＝最終ページ） -->
           <div class="viewer-slider-group">
             <input
               type="range"
               id="viewerPageSlider"
               class="viewer-page-slider"
               min="1"
-              max="8"
+              max="1"
               value="1"
               step="1"
               aria-label="ページ移動スライダー"

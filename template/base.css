@@ -182,6 +182,7 @@ button { cursor: pointer; font-family: inherit; }
 }
 
 /* 読了エンドカード */
+/* 読了エンドカード */
 .manga-end-card {
   position: absolute;
   inset: 0;
@@ -192,7 +193,7 @@ button { cursor: pointer; font-family: inherit; }
   align-items: center;
   justify-content: center;
   padding: 20px;
-  z-index: 12; /* タップゾーン(z-index:10)より手前に配置してボタン操作を有効化 */
+  z-index: 15; /* タップゾーン(10)より前面に確実に表示 */
   will-change: transform;
 }
 
