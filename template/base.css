@@ -175,7 +175,7 @@ button { cursor: pointer; font-family: inherit; }
   overflow: hidden;
 }
 
-/* 見開きステージ（背面・前面共通、サイズはJSで厳密に算出） */
+/* 見開きステージ（背面・前面共通：不透明な背景色で後ろが透けないようにする） */
 .manga-spread-stage {
   position: absolute;
   inset: 0;
@@ -185,7 +185,12 @@ button { cursor: pointer; font-family: inherit; }
   align-items: center;
   justify-content: center;
   padding: 0;
-  background-color: inherit;
+  background-color: #111111;
+}
+
+.viewer-canvas:fullscreen .manga-spread-stage,
+.viewer-canvas:-webkit-full-screen .manga-spread-stage {
+  background-color: #000000;
 }
 
 .stage-back {

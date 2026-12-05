@@ -168,7 +168,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (direction === 'next' || direction === 'prev') {
       isAnimating = true;
 
-      // 現在の前面表示を背面ステージにコピーして固定
+      // アニメーション中だけ背面ステージを表示し、現在の前面表示をコピーして固定
+      stageBack.style.visibility = 'visible';
       if (frontLeftImg.getAttribute('src')) {
         backLeftImg.src = frontLeftImg.src;
       } else {
@@ -204,15 +205,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
       setTimeout(() => {
         stageFront.classList.remove('is-sliding');
-        // アニメーション完了後、背面ステージも最新ページ状態に同期して古い画像が残らないようにする
-        applyPagesToStage(stageBack, backLeftSlot, backRightSlot, backLeftImg, backRightImg, currentPageIndex, spread);
+        // アニメーション完了後は背面ステージを非表示にして透けを完全に防止
+        stageBack.style.visibility = 'hidden';
         isAnimating = false;
       }, 290);
     } else {
       stageFront.style.transition = 'none';
       stageFront.style.transform = 'translateX(0)';
       applyPagesToStage(stageFront, frontLeftSlot, frontRightSlot, frontLeftImg, frontRightImg, currentPageIndex, spread);
-      applyPagesToStage(stageBack, backLeftSlot, backRightSlot, backLeftImg, backRightImg, currentPageIndex, spread);
+      stageBack.style.visibility = 'hidden';
     }
 
     // ページ番号・スライダー位置・ボタン状態の更新
