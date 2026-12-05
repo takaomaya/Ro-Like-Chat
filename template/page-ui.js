@@ -1,0 +1,194 @@
+window.WebComic = window.WebComic || {};
+
+window.WebComic.PageUI = (() => {
+  let currentCommentCount = 0;
+
+  function escapeHTML(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function createCommentItemHTML(item) {
+    return `
+      <li class="comment-item">
+        <div class="comment-meta">
+          <span>${escapeHTML(item.writer)}</span>
+          <div class="comment-meta-right">
+            <span>${escapeHTML(item.date)}</span>
+            <a href="#" class="comment-report-link">通報</a>
+          </div>
+        </div>
+        <p class="comment-body">${escapeHTML(item.comment)}</p>
+      </li>
+    `;
+  }
+
+  function setupCommentFormEvents() {
+    const toggleBtn = document.getElementById('toggleCommentFormBtn');
+    const formArea = document.getElementById('commentFormArea');
+    const postForm = document.getElementById('commentPostForm');
+    const textarea = document.getElementById('commentTextarea');
+    const commentList = document.getElementById('commentList');
+    const commentHeading = document.getElementById('commentHeading');
+
+    if (toggleBtn && formArea && textarea) {
+      toggleBtn.addEventListener('click', () => {
+        const isHidden = formArea.hasAttribute('hidden');
+        if (isHidden) {
+          formArea.removeAttribute('hidden');
+          toggleBtn.textContent = '× 閉じる';
+          textarea.focus();
+        } else {
+          formArea.setAttribute('hidden', '');
+          toggleBtn.textContent = '＋ コメントを投稿';
+        }
+      });
+    }
+
+    if (postForm && textarea && commentList && commentHeading) {
+      postForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = textarea.value.trim();
+        if (!text) return;
+
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        const dateStr = `${now.getFullYear()}/${pad(now.getMonth() + 1)}/${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+        const emptyMsg = commentList.querySelector('.empty-comment-msg');
+        if (emptyMsg) emptyMsg.remove();
+
+        commentList.insertAdjacentHTML(
+          'afterbegin',
+          createCommentItemHTML({ writer: 'ゲスト読者', date: dateStr, comment: text })
+        );
+
+        currentCommentCount += 1;
+        commentHeading.textContent = `応援コメント（${currentCommentCount}件）`;
+        textarea.value = '';
+        formArea.setAttribute('hidden', '');
+        toggleBtn.textContent = '＋ コメントを投稿';
+      });
+    }
+  }
+
+  function applyLoggedInUI() {
+    const headerAuthLink = document.getElementById('headerAuthLink');
+    if (headerAuthLink) headerAuthLink.textContent = 'マイページ';
+
+    const workSeriesContainer = document.getElementById('workSeriesContainer');
+    if (workSeriesContainer) {
+      workSeriesContainer.innerHTML = '<a href="#" class="work-series-name">〇〇シリーズ ／ 短期集中企画</a>';
+    }
+
+    const workTopMetaRow = document.getElementById('workTopMetaRow');
+    if (workTopMetaRow) {
+      workTopMetaRow.insertAdjacentHTML(
+        'beforeend',
+        '<button class="bookmark-btn" type="button"><span>☆</span> ブックマークする</button>'
+      );
+    }
+
+    const workActions = document.getElementById('workActions');
+    if (workActions) {
+      workActions.classList.add('has-fanletter');
+      workActions.insertAdjacentHTML(
+        'afterbegin',
+        '<button class="fanletter-btn" type="button">✉ ファンレターを送る</button>'
+      );
+    }
+
+    const authorInfoCard = document.getElementById('authorInfoCard');
+    if (authorInfoCard) {
+      authorInfoCard.insertAdjacentHTML(
+        'beforeend',
+        '<button class="follow-btn" type="button">＋ フォローする</button>'
+      );
+    }
+
+    const endCardAuthActions = document.getElementById('endCardAuthActions');
+    if (endCardAuthActions) endCardAuthActions.removeAttribute('hidden');
+
+    const commentHeader = document.getElementById('commentHeader');
+    if (commentHeader) {
+      commentHeader.insertAdjacentHTML(
+        'beforeend',
+        '<button class="post-comment-btn" id="toggleCommentFormBtn" type="button">＋ コメントを投稿</button>'
+      );
+
+      commentHeader.insertAdjacentHTML(
+        'afterend',
+        `
+        <div class="comment-form-area" id="commentFormArea" hidden>
+          <form id="commentPostForm" class="comment-form">
+            <textarea id="commentTextarea" class="comment-textarea" rows="3" maxlength="500" placeholder="コメントを書いて作品を応援しよう！(1投稿500字、1日1回応援できます。)" required></textarea>
+            <div class="comment-form-footer">
+              <p class="comment-notice">※通報が一定数を超えたコメントは非表示になります</p>
+              <button type="submit" class="comment-submit-btn">投稿する</button>
+            </div>
+          </form>
+        </div>
+        `
+      );
+      setupCommentFormEvents();
+    }
+  }
+
+  function renderComments(commentData) {
+    const commentHeading = document.getElementById('commentHeading');
+    const commentList = document.getElementById('commentList');
+    if (!commentData || !commentHeading || !commentList) return;
+
+    currentCommentCount = Number(commentData.count ?? 0);
+    const items = Array.isArray(commentData.items) ? commentData.items : [];
+    commentHeading.textContent = `応援コメント（${currentCommentCount}件）`;
+
+    commentList.innerHTML = items.length === 0
+      ? '<li class="comment-item empty-comment-msg"><p class="comment-body">この作品へのコメントはまだありません。</p></li>'
+      : items.map(createCommentItemHTML).join('');
+  }
+
+  function renderAuthorWorks(works) {
+    const worksTrack = document.getElementById('worksTrack');
+    const worksPrevBtn = document.getElementById('worksPrevBtn');
+    const worksNextBtn = document.getElementById('worksNextBtn');
+    if (!Array.isArray(works) || !worksTrack || !worksPrevBtn || !worksNextBtn) return;
+
+    worksTrack.innerHTML = works.map((work, i) => `
+      <a href="${escapeHTML(work.url)}" class="work-item-card">
+        <div class="work-item-thumb">
+          <img src="${escapeHTML(work.imageUrl)}" alt="${escapeHTML(work.title)}" loading="lazy" onerror="this.parentElement.innerHTML='表紙 ${i + 1}<br>(172×246)'">
+        </div>
+        <h3 class="work-item-title">${escapeHTML(work.title)}</h3>
+        <p class="work-item-comment">${escapeHTML(work.comment)}</p>
+      </a>
+    `).join('');
+
+    const updateButtons = () => {
+      const maxScrollLeft = worksTrack.scrollWidth - worksTrack.clientWidth;
+      worksPrevBtn.disabled = worksTrack.scrollLeft <= 2;
+      worksNextBtn.disabled = worksTrack.scrollLeft >= maxScrollLeft - 2;
+    };
+
+    worksPrevBtn.addEventListener('click', () => {
+      worksTrack.scrollBy({ left: -Math.max(worksTrack.clientWidth * 0.8, 190), behavior: 'smooth' });
+    });
+    worksNextBtn.addEventListener('click', () => {
+      worksTrack.scrollBy({ left: Math.max(worksTrack.clientWidth * 0.8, 190), behavior: 'smooth' });
+    });
+
+    worksTrack.addEventListener('scroll', updateButtons, { passive: true });
+    window.addEventListener('resize', updateButtons, { passive: true });
+    updateButtons();
+  }
+
+  function init() {
+    // 今後ブックマーク・フォロー・埋め込みタグのイベントをここに追加可能
+  }
+
+  return { init, applyLoggedInUI, renderComments, renderAuthorWorks };
+})();

@@ -1,0 +1,177 @@
+/* ===================================================
+   actions.css : ブックマーク・フォロー・SNS・埋め込み・通報専用
+   =================================================== */
+
+/* ブックマークボタン（通常時・登録済み時） */
+.bookmark-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 26px;
+  background-color: #ffffff;
+  color: var(--primary-color);
+  border: 1.5px solid var(--primary-color);
+  padding: 0 12px;
+  border-radius: 13px;
+  font-weight: bold;
+  font-size: 0.75rem;
+  line-height: 1;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.bookmark-btn:hover {
+  background-color: #fff0f1;
+}
+
+.bookmark-btn.is-active {
+  background-color: var(--primary-color);
+  color: #ffffff;
+}
+
+/* フォローボタン（通常時・フォロー中時） */
+.follow-btn {
+  width: 100%;
+  padding: 10px 16px;
+  background-color: #222222;
+  color: #ffffff;
+  border: 1.5px solid #222222;
+  border-radius: 24px;
+  font-size: 0.9rem;
+  font-weight: bold;
+  transition: background-color 0.2s, color 0.2s, opacity 0.2s;
+}
+
+.follow-btn:hover {
+  opacity: 0.85;
+}
+
+.follow-btn.is-active {
+  background-color: #ffffff;
+  color: #222222;
+}
+
+/* ファンレターボタン */
+.fanletter-btn {
+  background-color: #f8f9fa;
+  border: 1px solid #cccccc;
+  color: #333333;
+  padding: 7px 14px;
+  border-radius: 4px;
+  font-size: 0.82rem;
+  font-weight: bold;
+  transition: background-color 0.2s;
+}
+
+.fanletter-btn:hover {
+  background-color: #eeeeee;
+}
+
+/* SNSシェア・埋め込みタグボタングループ */
+.sns-share-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sns-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 4px;
+  font-size: 0.72rem;
+  font-weight: bold;
+  color: #ffffff;
+  border: none;
+  line-height: 1;
+  white-space: nowrap;
+  transition: opacity 0.2s;
+}
+
+.sns-btn:hover {
+  opacity: 0.85;
+}
+
+.sns-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.sns-x {
+  background-color: #000000;
+}
+
+.sns-fb {
+  background-color: #1877f2;
+}
+
+.sns-line {
+  background-color: #06c755;
+}
+
+.sns-embed {
+  background-color: #f4f4f6;
+  color: #333333;
+  border: 1px solid #cccccc;
+}
+
+/* 埋め込みタグ展開パネル（今後の拡張用） */
+.embed-code-box {
+  margin-top: 12px;
+  padding: 12px;
+  background-color: #f8f9fa;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+}
+
+.embed-code-box[hidden] {
+  display: none !important;
+}
+
+/* コメント投稿・通報アクション */
+.post-comment-btn {
+  background-color: var(--primary-color);
+  color: #ffffff;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  font-weight: bold;
+  transition: opacity 0.2s;
+}
+
+.post-comment-btn:hover {
+  opacity: 0.9;
+}
+
+.comment-report-link {
+  color: #888888;
+  font-size: 0.75rem;
+  text-decoration: underline;
+  transition: color 0.2s;
+}
+
+.comment-report-link:hover {
+  color: var(--primary-color);
+}
+
+@media (max-width: 768px) {
+  .fanletter-btn {
+    text-align: center;
+  }
+
+  .sns-share-group {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .sns-btn {
+    padding: 8px 10px;
+  }
+}

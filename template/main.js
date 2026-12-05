@@ -1,0 +1,33 @@
+window.WebComic = window.WebComic || {};
+
+document.addEventListener('DOMContentLoaded', async () => {
+  const { Viewer, PageUI } = window.WebComic;
+
+  if (Viewer) Viewer.init();
+  if (PageUI) PageUI.init();
+
+  try {
+    const response = await fetch('author-works.json');
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    const data = await response.json();
+
+    const isLogin = Number(data.isLogin ?? 0);
+    const showBook = Number(data.showBook ?? 1);
+    const password = String(data.password ?? '');
+    const rawPages = Array.isArray(data.pages) ? data.pages : [];
+
+    if (PageUI) {
+      if (isLogin === 1) PageUI.applyLoggedInUI();
+      PageUI.renderComments(data.comment);
+      PageUI.renderAuthorWorks(data.works);
+    }
+
+    if (Viewer) {
+      Viewer.applyState(showBook, isLogin, password, rawPages);
+    }
+  } catch (error) {
+    console.error('JSONデータの読み込みに失敗しました:', error);
+  }
+});

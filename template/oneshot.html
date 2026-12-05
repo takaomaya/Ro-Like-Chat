@@ -1,13 +1,14 @@
 <!DOCTYPE html>
 <html lang="ja">
+<!-- <head> 内のCSS読み込み部分 -->
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>読み切り作品タイトル | ウェブコミックサイト</title>
   <link rel="stylesheet" href="base.css">
   <link rel="stylesheet" href="components.css">
-</head>
-<body>
+  <link rel="stylesheet" href="actions.css">
+</head><body>
 
   <!-- ヘッダー -->
   <header class="site-header" id="siteHeader">
@@ -218,6 +219,9 @@ PC画面では、この作品紹介ボックスのすぐ右側に「作者情報
     <p>&copy; WEB COMIC SAMPLE. All rights reserved.</p>
   </footer>
 
-  <script src="script.js"></script>
+<!-- </body> 直前のJS読み込み部分（読み込み順に注意） -->
+  <script src="viewer.js"></script>
+  <script src="page-ui.js"></script>
+  <script src="main.js"></script>
 </body>
-</html>
+</html></html>
