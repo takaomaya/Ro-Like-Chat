@@ -102,26 +102,13 @@ PC画面では、この作品紹介ボックスのすぐ右側に「作者情報
 
     </div>
 
-    <!-- 中段：応援コメントエリア -->
+    <!-- 中段：応援コメントエリア（JSONから自動描画） -->
     <section class="card-box comment-section-card">
       <div class="comment-header">
-        <h2 class="section-heading">応援コメント（12件）</h2>
+        <h2 class="section-heading" id="commentHeading">応援コメント（0件）</h2>
         <button class="post-comment-btn" type="button">＋ コメントを投稿</button>
       </div>
-      <ul class="comment-list">
-        <li class="comment-item">
-          <div class="comment-meta"><span>読者A</span><span>2026/12/05 07:15</span></div>
-          <p class="comment-body">ラストの展開が最高でした！連載化もぜひ期待しています！</p>
-        </li>
-        <li class="comment-item">
-          <div class="comment-meta"><span>読者B</span><span>2026/12/05 06:40</span></div>
-          <p class="comment-body">キャラクターの表情がとても魅力的で一気に読んでしまいました。</p>
-        </li>
-        <li class="comment-item">
-          <div class="comment-meta"><span>読者C</span><span>2026/12/05 05:12</span></div>
-          <p class="comment-body">作画の迫力がすごいです。次回作も楽しみにしています！</p>
-        </li>
-      </ul>
+      <ul class="comment-list" id="commentList"></ul>
     </section>
 
     <!-- 下段：同じ作者の作品（Amazon商品カルーセル風・横送り） -->

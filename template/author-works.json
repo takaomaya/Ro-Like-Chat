@@ -1,50 +1,72 @@
-[
-  {
-    "title": "星屑のアルケミスト",
-    "comment": "第12回新人賞大賞受賞のファンタジー大作",
-    "imageUrl": "https://takaomaya.github.io/Ro-Like-Chat/template/images/small01.jpg",
-    "url": "https://example.com"
-  },
-  {
-    "title": "放課後サイダーと君の嘘",
-    "comment": "甘酸っぱい青春を描いた話題の読み切り",
-    "imageUrl": "https://takaomaya.github.io/Ro-Like-Chat/template/images/small02.jpg",
-    "url": "https://example.com"
-  },
-  {
-    "title": "鋼鉄のヴァルキュリア",
-    "comment": "圧倒的画力で描く近未来バトルアクション",
-    "imageUrl": "https://takaomaya.github.io/Ro-Like-Chat/template/images/small03.jpg",
-    "url": "https://example.com"
-  },
-  {
-    "title": "猫と喫茶店と探偵と",
-    "comment": "ほっこり癒やされる日常ミステリー短編集",
-    "imageUrl": "https://takaomaya.github.io/Ro-Like-Chat/template/images/small04.jpg",
-    "url": "https://example.com"
-  },
-  {
-    "title": "東京ゴーストタクシー",
-    "comment": "深夜の東京を駆け抜ける怪異譚シリーズ",
-    "imageUrl": "https://takaomaya.github.io/Ro-Like-Chat/template/images/small05.jpg",
-    "url": "https://example.com"
-  },
-  {
-    "title": "勇者引退後のスローライフ",
-    "comment": "魔王討伐後の世界を描く異世界コメディ",
-    "imageUrl": "https://takaomaya.github.io/Ro-Like-Chat/template/images/small06.jpg",
-    "url": "https://example.com"
-  },
-  {
-    "title": "真夜中のラーメン屋台",
-    "comment": "心とお腹を満たすグルメヒューマンドラマ",
-    "imageUrl": "https://takaomaya.github.io/Ro-Like-Chat/template/images/small07.jpg",
-    "url": "https://example.com"
-  },
-  {
-    "title": "銀盤のプリズム",
-    "comment": "氷上に青春を懸ける少女たちの感動作",
-    "imageUrl": "https://takaomaya.github.io/Ro-Like-Chat/template/images/small08.jpg",
-    "url": "https://example.com"
+{
+  "works": [
+    {
+      "title": "星屑のアルケミスト",
+      "comment": "第12回新人賞大賞受賞のファンタジー大作",
+      "imageUrl": "https://takaomaya.github.io/Ro-Like-Chat/template/images/small01.jpg",
+      "url": "https://example.com"
+    },
+    {
+      "title": "放課後サイダーと君の嘘",
+      "comment": "甘酸っぱい青春を描いた話題の読み切り",
+      "imageUrl": "https://takaomaya.github.io/Ro-Like-Chat/template/images/small02.jpg",
+      "url": "https://example.com"
+    },
+    {
+      "title": "鋼鉄のヴァルキュリア",
+      "comment": "圧倒的画力で描く近未来バトルアクション",
+      "imageUrl": "https://takaomaya.github.io/Ro-Like-Chat/template/images/small03.jpg",
+      "url": "https://example.com"
+    },
+    {
+      "title": "猫と喫茶店と探偵と",
+      "comment": "ほっこり癒やされる日常ミステリー短編集",
+      "imageUrl": "https://takaomaya.github.io/Ro-Like-Chat/template/images/small04.jpg",
+      "url": "https://example.com"
+    },
+    {
+      "title": "東京ゴーストタクシー",
+      "comment": "深夜の東京を駆け抜ける怪異譚シリーズ",
+      "imageUrl": "https://takaomaya.github.io/Ro-Like-Chat/template/images/small05.jpg",
+      "url": "https://example.com"
+    },
+    {
+      "title": "勇者引退後のスローライフ",
+      "comment": "魔王討伐後の世界を描く異世界コメディ",
+      "imageUrl": "https://takaomaya.github.io/Ro-Like-Chat/template/images/small06.jpg",
+      "url": "https://example.com"
+    },
+    {
+      "title": "真夜中のラーメン屋台",
+      "comment": "心とお腹を満たすグルメヒューマンドラマ",
+      "imageUrl": "https://takaomaya.github.io/Ro-Like-Chat/template/images/small07.jpg",
+      "url": "https://example.com"
+    },
+    {
+      "title": "銀盤のプリズム",
+      "comment": "氷上に青春を懸ける少女たちの感動作",
+      "imageUrl": "https://takaomaya.github.io/Ro-Like-Chat/template/images/small08.jpg",
+      "url": "https://example.com"
+    }
+  ],
+  "comment": {
+    "count": 12,
+    "items": [
+      {
+        "writer": "読者A",
+        "date": "2026/12/05 07:15",
+        "comment": "ラストの展開が最高でした！連載化もぜひ期待しています！"
+      },
+      {
+        "writer": "読者B",
+        "date": "2026/12/05 06:40",
+        "comment": "キャラクターの表情がとても魅力的で一気に読んでしまいました。"
+      },
+      {
+        "writer": "読者C",
+        "date": "2026/12/05 05:12",
+        "comment": "作画の迫力がすごいです。次回作も楽しみにしています！"
+      }
+    ]
   }
-]
+}
