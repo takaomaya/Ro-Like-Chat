@@ -347,6 +347,7 @@ document.addEventListener('DOMContentLoaded', () => {
         loadedCount += 1;
         if (loadingText) {
           loadingText.textContent = `漫画データを読み込み中... (${loadedCount} / ${total})`;
+          console.log(`漫画データを読み込み中... (${loadedCount} / ${total})`);
         }
         return objectUrl;
       });
