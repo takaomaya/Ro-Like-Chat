@@ -20,22 +20,34 @@
   </header>
 
   <!-- 漫画ビューアエリア -->
+  <!-- 漫画ビューアエリア -->
   <section class="viewer-section" id="viewerSection">
     <div class="viewer-canvas" id="viewerCanvas">
       
-      <!-- 共通：中央クリック判定ゾーン（showBook: 1, 2, 3 すべてで機能） -->
-      <div class="viewer-center-tap-zone" id="centerTapZone" title="中央をクリックでメニュー表示切替">
-        <span class="tap-hint-badge" id="tapHintBadge">中央クリックでヘッダー・操作バー表示切替</span>
+      <!-- 3分割タップゾーン（左：次へ / 中央：メニュー開閉 / 右：前へ） -->
+      <div class="viewer-tap-zones" id="viewerTapZones">
+        <div class="tap-zone-left" id="tapZoneNext" title="次のページへ"></div>
+        <div class="tap-zone-center" id="centerTapZone" title="メニュー表示切替"></div>
+        <div class="tap-zone-right" id="tapZonePrev" title="前のページへ"></div>
       </div>
 
-      <!-- 1. 通常の漫画ビューア表示（showBook: 1 またはパスワード認証成功時） -->
+      <!-- 1. 通常の漫画ビューア表示（見開き / 単ページ画像表示エリア） -->
       <div class="viewer-active-content" id="viewerActiveContent">
-        <p class="viewer-placeholder-text">ここに漫画ビューア（ページ画像）が表示されます</p>
-        <span class="viewer-page-count">1 / 45 ページ</span>
+        <div class="manga-spread-stage" id="mangaSpreadStage">
+          <!-- 左側ページ（見開き時の偶数ページ） -->
+          <div class="manga-page-slot left-page" id="leftPageSlot"></div>
+          <!-- 右側ページ（見開き時の奇数ページ／単ページ時のメインページ） -->
+          <div class="manga-page-slot right-page" id="rightPageSlot"></div>
+        </div>
+
+        <!-- 下部操作バー（初期非表示・中央クリックでヘッダーと連動表示） -->
         <div class="viewer-controls" id="viewerControls">
-          <button class="viewer-btn" type="button">← 次のページ</button>
-          <span>横読み / 縦読み切替</span>
-          <button class="viewer-btn" type="button">全画面表示</button>
+          <button class="viewer-btn" id="btnNextPage" type="button">← 次のページ</button>
+          <span class="viewer-page-indicator" id="viewerPageIndicator">1 / 8 ページ</span>
+          <div class="viewer-controls-right">
+            <button class="viewer-btn" id="btnPrevPage" type="button">前のページ →</button>
+            <button class="viewer-btn" id="btnFullscreen" type="button">全画面表示</button>
+          </div>
         </div>
       </div>
 
@@ -56,7 +68,6 @@
 
     </div>
   </section>
-
   <!-- メインコンテンツ -->
   <main class="main-container">
     

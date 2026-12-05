@@ -1,36 +1,175 @@
 document.addEventListener('DOMContentLoaded', () => {
-  // 1. ビューア中央クリックでヘッダーと操作バーを開閉
-  // 1. ビューア中央クリックでヘッダー（および漫画表示時は操作バー）を開閉
+  // 1. DOM要素の取得
   const siteHeader = document.getElementById('siteHeader');
+  const viewerCanvas = document.getElementById('viewerCanvas');
   const viewerControls = document.getElementById('viewerControls');
   const centerTapZone = document.getElementById('centerTapZone');
-  let isMangaUnlocked = true; // 漫画本体が表示中かどうかのフラグ
+  const tapZoneNext = document.getElementById('tapZoneNext');
+  const tapZonePrev = document.getElementById('tapZonePrev');
 
-  if (centerTapZone && siteHeader) {
-    centerTapZone.addEventListener('click', (e) => {
-      e.stopPropagation();
-      siteHeader.classList.toggle('is-visible');
-      // 漫画本体が表示中のときだけ下部操作バーも連動して開閉
-      if (isMangaUnlocked && viewerControls) {
-        viewerControls.classList.toggle('is-visible');
-      }
-    });
+  const mangaSpreadStage = document.getElementById('mangaSpreadStage');
+  const leftPageSlot = document.getElementById('leftPageSlot');
+  const rightPageSlot = document.getElementById('rightPageSlot');
+  const viewerPageIndicator = document.getElementById('viewerPageIndicator');
+  const btnNextPage = document.getElementById('btnNextPage');
+  const btnPrevPage = document.getElementById('btnPrevPage');
+  const btnFullscreen = document.getElementById('btnFullscreen');
 
-    if (viewerControls) {
-      viewerControls.addEventListener('click', (e) => {
-        e.stopPropagation();
-      });
-    }
-  }
-  // 2. DOM要素の取得と共通ヘルパー関数
   const worksTrack = document.getElementById('worksTrack');
   const worksPrevBtn = document.getElementById('worksPrevBtn');
   const worksNextBtn = document.getElementById('worksNextBtn');
   const commentHeading = document.getElementById('commentHeading');
   const commentList = document.getElementById('commentList');
 
+  // 状態管理変数
+  let isMangaUnlocked = true;
+  let mangaPages = [];
+  let currentPageIndex = 0; // 0始まりのインデックス
   let currentCommentCount = 0;
 
+  // 画面が横長か縦長かを判定（横長なら見開き、縦長なら単ページ）
+  function isSpreadMode() {
+    return window.innerWidth > window.innerHeight;
+  }
+
+  // 2. 漫画ページの描画（見開き／単ページ自動対応・右開き）
+  function renderMangaPages() {
+    if (!mangaSpreadStage || !leftPageSlot || !rightPageSlot) return;
+    const total = mangaPages.length;
+    if (total === 0) return;
+
+    const spread = isSpreadMode();
+
+    if (spread) {
+      // 横長画面：見開きモード（偶数インデックス始まりに揃える: 0-1, 2-3, 4-5, 6-7）
+      currentPageIndex = Math.floor(currentPageIndex / 2) * 2;
+      mangaSpreadStage.classList.add('is-spread');
+      mangaSpreadStage.classList.remove('is-single');
+
+      const rightIdx = currentPageIndex;     // 右側（1, 3, 5, 7ページ目）
+      const leftIdx = currentPageIndex + 1;  // 左側（2, 4, 6, 8ページ目）
+
+      rightPageSlot.removeAttribute('hidden');
+      rightPageSlot.innerHTML = `<img src="${escapeHTML(mangaPages[rightIdx])}" alt="${rightIdx + 1}ページ">`;
+
+      if (leftIdx < total) {
+        leftPageSlot.removeAttribute('hidden');
+        leftPageSlot.innerHTML = `<img src="${escapeHTML(mangaPages[leftIdx])}" alt="${leftIdx + 1}ページ">`;
+        if (viewerPageIndicator) {
+          viewerPageIndicator.textContent = `${rightIdx + 1}-${leftIdx + 1} / ${total} ページ`;
+        }
+      } else {
+        leftPageSlot.setAttribute('hidden', '');
+        leftPageSlot.innerHTML = '';
+        if (viewerPageIndicator) {
+          viewerPageIndicator.textContent = `${rightIdx + 1} / ${total} ページ`;
+        }
+      }
+
+      if (btnPrevPage) btnPrevPage.disabled = currentPageIndex <= 0;
+      if (btnNextPage) btnNextPage.disabled = currentPageIndex + 2 >= total;
+    } else {
+      // 縦長画面：1画面1ページモード
+      mangaSpreadStage.classList.add('is-single');
+      mangaSpreadStage.classList.remove('is-spread');
+
+      leftPageSlot.setAttribute('hidden', '');
+      leftPageSlot.innerHTML = '';
+
+      rightPageSlot.removeAttribute('hidden');
+      rightPageSlot.innerHTML = `<img src="${escapeHTML(mangaPages[currentPageIndex])}" alt="${currentPageIndex + 1}ページ">`;
+
+      if (viewerPageIndicator) {
+        viewerPageIndicator.textContent = `${currentPageIndex + 1} / ${total} ページ`;
+      }
+
+      if (btnPrevPage) btnPrevPage.disabled = currentPageIndex <= 0;
+      if (btnNextPage) btnNextPage.disabled = currentPageIndex + 1 >= total;
+    }
+  }
+
+  function goNextPage() {
+    if (!isMangaUnlocked || mangaPages.length === 0) return;
+    const step = isSpreadMode() ? 2 : 1;
+    if (currentPageIndex + step < mangaPages.length) {
+      currentPageIndex += step;
+      renderMangaPages();
+    }
+  }
+
+  function goPrevPage() {
+    if (!isMangaUnlocked || mangaPages.length === 0) return;
+    const step = isSpreadMode() ? 2 : 1;
+    if (currentPageIndex - step >= 0) {
+      currentPageIndex -= step;
+      renderMangaPages();
+    } else if (currentPageIndex > 0) {
+      currentPageIndex = 0;
+      renderMangaPages();
+    }
+  }
+
+  // 3. ビューアのクリック・スワイプ・キーボード・全画面イベント
+  if (centerTapZone && siteHeader) {
+    centerTapZone.addEventListener('click', (e) => {
+      e.stopPropagation();
+      siteHeader.classList.toggle('is-visible');
+      if (isMangaUnlocked && viewerControls) {
+        viewerControls.classList.toggle('is-visible');
+      }
+    });
+  }
+
+  if (tapZoneNext) tapZoneNext.addEventListener('click', goNextPage);
+  if (tapZonePrev) tapZonePrev.addEventListener('click', goPrevPage);
+  if (btnNextPage) btnNextPage.addEventListener('click', goNextPage);
+  if (btnPrevPage) btnPrevPage.addEventListener('click', goPrevPage);
+
+  if (viewerControls) {
+    viewerControls.addEventListener('click', (e) => e.stopPropagation());
+  }
+
+  // 全画面表示切り替え
+  if (btnFullscreen && viewerCanvas) {
+    btnFullscreen.addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        viewerCanvas.requestFullscreen().catch((err) => console.warn(err));
+      } else {
+        document.exitFullscreen();
+      }
+    });
+
+    document.addEventListener('fullscreenchange', () => {
+      btnFullscreen.textContent = document.fullscreenElement ? '全画面終了' : '全画面表示';
+      renderMangaPages();
+    });
+  }
+
+  // キーボード矢印キー対応（左キーで次へ、右キーで前へ）
+  document.addEventListener('keydown', (e) => {
+    if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+    if (e.key === 'ArrowLeft') goNextPage();
+    if (e.key === 'ArrowRight') goPrevPage();
+  });
+
+  // タッチスワイプ対応（右スワイプで次へ、左スワイプで前へ）
+  let touchStartX = 0;
+  if (viewerCanvas) {
+    viewerCanvas.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    viewerCanvas.addEventListener('touchend', (e) => {
+      const diffX = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(diffX) > 40) {
+        if (diffX > 0) goNextPage(); // 右へスワイプ＝次のページ（右開き）
+        else goPrevPage();           // 左へスワイプ＝前のページ
+      }
+    }, { passive: true });
+  }
+
+  window.addEventListener('resize', renderMangaPages);
+  // 4. 共通ヘルパー関数・ログインUI・コメント・カルーセル制御
   function escapeHTML(str) {
     return String(str)
       .replace(/&/g, '&amp;')
@@ -62,20 +201,15 @@ document.addEventListener('DOMContentLoaded', () => {
     worksNextBtn.disabled = worksTrack.scrollLeft >= maxScrollLeft - 2;
   }
 
-  // 3. ログイン状態（isLogin === 1）のUI復元処理
   function applyLoggedInUI() {
     const headerAuthLink = document.getElementById('headerAuthLink');
-    if (headerAuthLink) {
-      headerAuthLink.textContent = 'マイページ';
-    }
+    if (headerAuthLink) headerAuthLink.textContent = 'マイページ';
 
-    // (1) 〇〇シリーズの部分にリンクを足す（戻す）
     const workSeriesContainer = document.getElementById('workSeriesContainer');
     if (workSeriesContainer) {
       workSeriesContainer.innerHTML = '<a href="#" class="work-series-name">〇〇シリーズ ／ 短期集中企画</a>';
     }
 
-    // (2) ブックマークボタンを追加する（戻す）
     const workTopMetaRow = document.getElementById('workTopMetaRow');
     if (workTopMetaRow) {
       workTopMetaRow.insertAdjacentHTML(
@@ -84,7 +218,6 @@ document.addEventListener('DOMContentLoaded', () => {
       );
     }
 
-    // (3) ファンレターを送るボタンを追加する（戻す）
     const workActions = document.getElementById('workActions');
     if (workActions) {
       workActions.classList.add('has-fanletter');
@@ -94,7 +227,6 @@ document.addEventListener('DOMContentLoaded', () => {
       );
     }
 
-    // (4) ＋フォローするボタンを追加する（戻す）
     const authorInfoCard = document.getElementById('authorInfoCard');
     if (authorInfoCard) {
       authorInfoCard.insertAdjacentHTML(
@@ -103,7 +235,6 @@ document.addEventListener('DOMContentLoaded', () => {
       );
     }
 
-    // (5) コメントを投稿ボタンと非表示の入力フォームを追加する（戻す）
     const commentHeader = document.getElementById('commentHeader');
     if (commentHeader) {
       commentHeader.insertAdjacentHTML(
@@ -137,7 +268,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // 4. コメントフォームの開閉・送信イベント設定
   function setupCommentFormEvents() {
     const toggleBtn = document.getElementById('toggleCommentFormBtn');
     const formArea = document.getElementById('commentFormArea');
@@ -187,43 +317,32 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // 5. 漫画ビューア表示状態（showBook: 0 / 1 / 2 / 3）の制御
   function applyViewerState(showBook, isLogin, correctPassword) {
     const viewerSection = document.getElementById('viewerSection');
     const viewerActiveContent = document.getElementById('viewerActiveContent');
     const viewerPasswordBox = document.getElementById('viewerPasswordBox');
     const viewerNoPermissionBox = document.getElementById('viewerNoPermissionBox');
     const viewerNoPermissionMsg = document.getElementById('viewerNoPermissionMsg');
-    const tapHintBadge = document.getElementById('tapHintBadge');
 
     if (!viewerSection) return;
 
     if (showBook === 0) {
-      // 削除済み：ヘッダを常時表示し、ビューア自体を非表示
       isMangaUnlocked = false;
       viewerSection.setAttribute('hidden', '');
-      if (siteHeader) {
-        siteHeader.classList.add('is-static-visible');
-      }
+      if (siteHeader) siteHeader.classList.add('is-static-visible');
     } else if (showBook === 1) {
-      // 一般公開：通常通りビューア表示
       isMangaUnlocked = true;
       viewerSection.removeAttribute('hidden');
       viewerActiveContent.removeAttribute('hidden');
       viewerPasswordBox.setAttribute('hidden', '');
       viewerNoPermissionBox.setAttribute('hidden', '');
-      if (tapHintBadge) tapHintBadge.textContent = '中央クリックでヘッダー・操作バー表示切替';
+      renderMangaPages();
     } else if (showBook === 2) {
-      // パスワード公開：パスワードフォームと送信ボタンのみ表示
       isMangaUnlocked = false;
       viewerSection.removeAttribute('hidden');
       viewerActiveContent.setAttribute('hidden', '');
       viewerPasswordBox.removeAttribute('hidden');
       viewerNoPermissionBox.setAttribute('hidden', '');
-      if (tapHintBadge) {
-        tapHintBadge.textContent = '背景中央クリックでヘッダー表示切替';
-        tapHintBadge.style.marginTop = '160px'; // パスワード入力欄と重ならないよう下へ配置
-      }
 
       const pwForm = document.getElementById('viewerPasswordForm');
       const pwInput = document.getElementById('viewerPasswordInput');
@@ -237,26 +356,18 @@ document.addEventListener('DOMContentLoaded', () => {
             viewerPasswordBox.setAttribute('hidden', '');
             viewerActiveContent.removeAttribute('hidden');
             if (pwError) pwError.setAttribute('hidden', '');
-            if (tapHintBadge) {
-              tapHintBadge.textContent = '中央クリックでヘッダー・操作バー表示切替';
-              tapHintBadge.style.marginTop = '80px';
-            }
+            renderMangaPages();
           } else {
             if (pwError) pwError.removeAttribute('hidden');
           }
         });
       }
     } else if (showBook === 3) {
-      // 閲覧権限なし：isLoginに応じたメッセージを表示
       isMangaUnlocked = false;
       viewerSection.removeAttribute('hidden');
       viewerActiveContent.setAttribute('hidden', '');
       viewerPasswordBox.setAttribute('hidden', '');
       viewerNoPermissionBox.removeAttribute('hidden');
-      if (tapHintBadge) {
-        tapHintBadge.textContent = '背景中央クリックでヘッダー表示切替';
-        tapHintBadge.style.marginTop = '120px';
-      }
 
       if (viewerNoPermissionMsg) {
         viewerNoPermissionMsg.textContent =
@@ -266,22 +377,19 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
   }
-  // 6. JSONデータの読み込みと画面反映
+
   async function loadPageData() {
     try {
       const response = await fetch('author-works.json');
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
+      if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
       const data = await response.json();
 
       const isLogin = Number(data.isLogin ?? 0);
       const showBook = Number(data.showBook ?? 1);
       const password = data.password ?? '';
+      mangaPages = Array.isArray(data.pages) ? data.pages : [];
 
-      if (isLogin === 1) {
-        applyLoggedInUI();
-      }
+      if (isLogin === 1) applyLoggedInUI();
       applyViewerState(showBook, isLogin, password);
 
       if (data.comment && commentHeading && commentList) {
@@ -320,7 +428,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // カルーセル左右ボタンのイベント登録
   if (worksTrack && worksPrevBtn && worksNextBtn) {
     worksPrevBtn.addEventListener('click', () => {
       const scrollAmount = Math.max(worksTrack.clientWidth * 0.8, 190);
