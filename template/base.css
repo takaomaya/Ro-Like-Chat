@@ -296,6 +296,64 @@ button { cursor: pointer; font-family: inherit; }
 .viewer-btn:hover:not(:disabled) { background: #444444; }
 .viewer-btn:disabled { opacity: 0.4; cursor: default; }
 
+/* スライダー＋ページ番号グループ */
+.viewer-slider-group {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 480px;
+  min-width: 0;
+  margin: 0 4px;
+}
+
+/* 右開き用スライダー（右端が最小値1、左端が最大値） */
+.viewer-page-slider {
+  flex: 1;
+  direction: rtl;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 5px;
+  background: #555555;
+  border-radius: 3px;
+  outline: none;
+  cursor: pointer;
+  min-width: 60px;
+}
+
+.viewer-page-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--primary-color);
+  border: 2px solid #ffffff;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+.viewer-page-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+.viewer-page-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--primary-color);
+  border: 2px solid #ffffff;
+  cursor: pointer;
+}
+
+.viewer-page-indicator {
+  font-weight: bold;
+  color: #ffffff;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
 /* パスワード・権限なしゲート画面 */
 .viewer-gate-box {
   width: 100%;

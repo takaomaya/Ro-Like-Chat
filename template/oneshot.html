@@ -62,11 +62,26 @@
 
         <!-- 下部操作バー（初期非表示・中央クリックでヘッダーと連動表示） -->
         <div class="viewer-controls" id="viewerControls">
-          <button class="viewer-btn" id="btnNextPage" type="button">← 次のページ</button>
-          <span class="viewer-page-indicator" id="viewerPageIndicator">1 / 8 ページ</span>
+          <button class="viewer-btn" id="btnNextPage" type="button">← 次へ</button>
+          
+          <!-- ページスライダー（右端＝1ページ目、左端＝最終ページ） -->
+          <div class="viewer-slider-group">
+            <input
+              type="range"
+              id="viewerPageSlider"
+              class="viewer-page-slider"
+              min="1"
+              max="8"
+              value="1"
+              step="1"
+              aria-label="ページ移動スライダー"
+            >
+            <span class="viewer-page-indicator" id="viewerPageIndicator">1 / 8</span>
+          </div>
+
           <div class="viewer-controls-right">
-            <button class="viewer-btn" id="btnPrevPage" type="button">前のページ →</button>
-            <button class="viewer-btn" id="btnFullscreen" type="button">全画面表示</button>
+            <button class="viewer-btn" id="btnPrevPage" type="button">前へ →</button>
+            <button class="viewer-btn" id="btnFullscreen" type="button">全画面</button>
           </div>
         </div>
       </div>

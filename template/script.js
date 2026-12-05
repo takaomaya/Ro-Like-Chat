@@ -23,6 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnNextPage = document.getElementById('btnNextPage');
   const btnPrevPage = document.getElementById('btnPrevPage');
   const btnFullscreen = document.getElementById('btnFullscreen');
+  const viewerPageSlider = document.getElementById('viewerPageSlider');
 
   const worksTrack = document.getElementById('worksTrack');
   const worksPrevBtn = document.getElementById('worksPrevBtn');
@@ -170,20 +171,25 @@ document.addEventListener('DOMContentLoaded', () => {
       applyPagesToStage(stageBack, backLeftSlot, backRightSlot, backLeftImg, backRightImg, currentPageIndex, spread);
     }
 
-    // ページ番号とボタン状態の更新
+    // ページ番号・スライダー位置・ボタン状態の更新
+    if (viewerPageSlider) {
+      viewerPageSlider.max = String(total);
+      viewerPageSlider.value = String(currentPageIndex + 1);
+    }
+
     if (spread) {
       const rightIdx = currentPageIndex;
       const leftIdx = currentPageIndex + 1;
       if (viewerPageIndicator) {
         viewerPageIndicator.textContent = leftIdx < total
-          ? `${rightIdx + 1}-${leftIdx + 1} / ${total} ページ`
-          : `${rightIdx + 1} / ${total} ページ`;
+          ? `${rightIdx + 1}-${leftIdx + 1} / ${total}`
+          : `${rightIdx + 1} / ${total}`;
       }
       if (btnPrevPage) btnPrevPage.disabled = currentPageIndex <= 0;
       if (btnNextPage) btnNextPage.disabled = currentPageIndex + 2 >= total;
     } else {
       if (viewerPageIndicator) {
-        viewerPageIndicator.textContent = `${currentPageIndex + 1} / ${total} ページ`;
+        viewerPageIndicator.textContent = `${currentPageIndex + 1} / ${total}`;
       }
       if (btnPrevPage) btnPrevPage.disabled = currentPageIndex <= 0;
       if (btnNextPage) btnNextPage.disabled = currentPageIndex + 1 >= total;
@@ -226,6 +232,18 @@ document.addEventListener('DOMContentLoaded', () => {
   if (tapZonePrev) tapZonePrev.addEventListener('click', goPrevPage);
   if (btnNextPage) btnNextPage.addEventListener('click', goNextPage);
   if (btnPrevPage) btnPrevPage.addEventListener('click', goPrevPage);
+
+  // スライダー操作による任意ページへのジャンプ
+  if (viewerPageSlider) {
+    viewerPageSlider.addEventListener('input', (e) => {
+      if (!isMangaUnlocked || mangaPages.length === 0) return;
+      const targetPage = Number(e.target.value) - 1; // 0始まりインデックスに変換
+      if (targetPage >= 0 && targetPage < mangaPages.length) {
+        currentPageIndex = targetPage;
+        renderMangaPages('none');
+      }
+    });
+  }
 
   if (viewerControls) {
     viewerControls.addEventListener('click', (e) => e.stopPropagation());
