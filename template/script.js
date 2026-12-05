@@ -235,16 +235,26 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // スライダー操作による任意ページへのジャンプ
   if (viewerPageSlider) {
-    viewerPageSlider.addEventListener('input', (e) => {
+    const handleSliderChange = (e) => {
       if (!isMangaUnlocked || mangaPages.length === 0) return;
-      const targetPage = Number(e.target.value) - 1; // 0始まりインデックスに変換
-      if (targetPage >= 0 && targetPage < mangaPages.length) {
-        currentPageIndex = targetPage;
-        renderMangaPages('none');
-      }
-    });
-  }
 
+      const rawPage = Number(e.target.value); // 1 〜 total
+      let targetIndex = rawPage - 1;          // 0 〜 total - 1
+
+      if (targetIndex >= 0 && targetIndex < mangaPages.length) {
+        currentPageIndex = targetIndex;
+        isAnimating = false;
+        renderMangaPages('none');
+
+        // 見開きモードで偶数ページ（2, 4, 6...）を選んだ場合でも、
+        // スライダーのつまみが引っかからないよう表示上の値を保持する
+        viewerPageSlider.value = String(rawPage);
+      }
+    };
+
+    viewerPageSlider.addEventListener('input', handleSliderChange);
+    viewerPageSlider.addEventListener('change', handleSliderChange);
+  }
   if (viewerControls) {
     viewerControls.addEventListener('click', (e) => e.stopPropagation());
   }
