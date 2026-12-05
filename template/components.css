@@ -1,14 +1,4 @@
 /* アクションバー（ファンレター ＋ SNS・埋め込みボタン4種） */
-.work-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  padding-top: 16px;
-  border-top: 1px solid var(--border-color);
-}
-
 .fanletter-btn {
   background-color: #f8f9fa;
   border: 1px solid #cccccc;
