@@ -204,6 +204,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
       setTimeout(() => {
         stageFront.classList.remove('is-sliding');
+        // アニメーション完了後、背面ステージも最新ページ状態に同期して古い画像が残らないようにする
+        applyPagesToStage(stageBack, backLeftSlot, backRightSlot, backLeftImg, backRightImg, currentPageIndex, spread);
         isAnimating = false;
       }, 290);
     } else {
