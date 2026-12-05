@@ -211,23 +211,71 @@ button { cursor: pointer; font-family: inherit; }
 }
 
 .work-detail-area { flex: 1; min-width: 0; }
-.work-info-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
-.work-title-group { flex: 1; }
-.work-meta-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
+
+/* 1行目：シリーズ名 ＋ ブックマークボタン（高さを統一） */
+.work-top-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.work-meta-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
 
 .work-series-name {
-  font-size: 0.82rem;
+  display: inline-flex;
+  align-items: center;
+  height: 26px; /* ブックマークボタンと高さを揃える */
+  font-size: 0.78rem;
   font-weight: bold;
   color: var(--primary-color);
   background-color: #fff0f1;
   border: 1px solid #ffd1d5;
-  padding: 1px 8px;
-  border-radius: 3px;
+  padding: 0 10px;
+  border-radius: 4px;
+  white-space: nowrap;
 }
 
 .work-series-name:hover { background-color: #ffe2e5; }
-.work-title { font-size: 1.4rem; font-weight: bold; line-height: 1.3; margin-bottom: 6px; }
-.work-author { font-size: 0.95rem; color: var(--text-sub); font-weight: bold; }
+
+.bookmark-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 26px; /* シリーズ名エリアと高さを揃える */
+  background-color: #ffffff;
+  color: var(--primary-color);
+  border: 1.5px solid var(--primary-color);
+  padding: 0 12px;
+  border-radius: 13px;
+  font-weight: bold;
+  font-size: 0.75rem; /* フォントを小さめに調整 */
+  line-height: 1;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.bookmark-btn:hover { background-color: #fff0f1; }
+
+/* 2行目：作品タイトル（横幅いっぱいに確保＋タブレット等で折れにくいフォント調整） */
+.work-title {
+  font-size: clamp(1.15rem, 2.2vw, 1.4rem);
+  font-weight: bold;
+  line-height: 1.35;
+  margin-bottom: 6px;
+  word-break: keep-all; /* 単語の途中での不自然な改行を防止 */
+  overflow-wrap: break-word;
+}
+
+.work-author { font-size: 0.925rem; color: var(--text-sub); font-weight: bold; margin-bottom: 12px; }
+.work-description { font-size: 0.925rem; color: #333333; white-space: pre-line; }
 
 .bookmark-btn {
   display: inline-flex;
