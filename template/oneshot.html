@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>読み切り作品タイトル | ウェブコミックサイト</title>
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="components.css">
+</head>
+<body>
+
+  <!-- ヘッダー（初期非表示・ビューア中央クリックで表示） -->
+  <header class="site-header" id="siteHeader">
+    <a href="#" class="site-logo">WEB COMIC</a>
+    <nav class="header-nav">
+      <a href="#">連載一覧</a>
+      <a href="#">読み切り</a>
+      <a href="#">ログイン</a>
+    </nav>
+  </header>
+
+  <!-- 漫画ビューアエリア -->
+  <section class="viewer-section">
+    <div class="viewer-canvas" id="viewerCanvas">
+      <p class="viewer-placeholder-text">ここに漫画ビューア（ページ画像）が表示されます</p>
+      <span class="viewer-page-count">1 / 45 ページ</span>
+      <div class="viewer-center-tap-zone" id="centerTapZone" title="中央をクリックでメニュー表示切替">
+        <span class="tap-hint-badge">中央クリックでヘッダー・操作バー表示切替</span>
+      </div>
+      <div class="viewer-controls" id="viewerControls">
+        <button class="viewer-btn" type="button">← 次のページ</button>
+        <span>横読み / 縦読み切替</span>
+        <button class="viewer-btn" type="button">全画面表示</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- メインコンテンツ -->
+  <main class="main-container">
+    
+    <!-- 上段：作品情報（左） ＋ 作者情報（右に回り込み） -->
+    <div class="top-info-grid">
+      
+      <!-- 1. 作品情報 -->
+      <section class="card-box work-info-card">
+        <div class="work-top-layout">
+          <div class="work-thumbnail">
+            <div class="thumbnail-placeholder">表紙サムネ<br>(172×246)</div>
+          </div>
+
+          <div class="work-detail-area">
+            <div class="work-info-header">
+              <div class="work-title-group">
+                <div class="work-meta-tags">
+                  <a href="#" class="work-series-name">〇〇シリーズ ／ 短期集中企画</a>
+                </div>
+                <h1 class="work-title">サンプル読み切り漫画タイトル</h1>
+                <p class="work-author">著者：山田 太郎</p>
+              </div>
+              <button class="bookmark-btn" type="button"><span>☆</span> ブックマークする</button>
+            </div>
+
+            <p class="work-description">ここに漫画のあらすじや解説コメントが入ります。
+PC画面では、この作品紹介ボックスのすぐ右側に「作者情報」が並び、その下に「応援コメント」がスッキリと配置されます。</p>
+          </div>
+        </div>
+
+        <div class="work-actions">
+          <button class="fanletter-btn" type="button">✉ ファンレターを送る</button>
+          
+          <div class="sns-share-group">
+            <button class="sns-btn sns-x" type="button" title="Xでポストする">
+              <svg class="sns-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+              <span>ポスト</span>
+            </button>
+            <button class="sns-btn sns-fb" type="button" title="Facebookでシェアする">
+              <svg class="sns-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"/></svg>
+              <span>シェア</span>
+            </button>
+            <button class="sns-btn sns-line" type="button" title="LINEで送る">
+              <svg class="sns-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63.346 0 .628.285.628.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.282.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/></svg>
+              <span>LINEで送る</span>
+            </button>
+            <button class="sns-btn sns-embed" type="button" title="ブログやサイトに埋め込む">
+              <svg class="sns-icon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16"/></svg>
+              <span>タグを埋め込む</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 作者情報（右側に回り込み） -->
+      <aside class="card-box author-info-card">
+        <h2 class="author-card-title">作者情報</h2>
+        <div class="author-profile">
+          <div class="author-avatar"><span>作者近影</span></div>
+          <div class="author-name-box"><p class="author-name">山田 太郎</p></div>
+        </div>
+        <p class="author-bio">ここに作者の紹介文が入ります。代表作や受賞歴、執筆ジャンル、読者へのメッセージなどを掲載します。</p>
+        <button class="follow-btn" type="button">＋ フォローする</button>
+      </aside>
+
+    </div>
+
+    <!-- 中段：応援コメントエリア -->
+    <section class="card-box comment-section-card">
+      <div class="comment-header">
+        <h2 class="section-heading">応援コメント（12件）</h2>
+        <button class="post-comment-btn" type="button">＋ コメントを投稿</button>
+      </div>
+      <ul class="comment-list">
+        <li class="comment-item">
+          <div class="comment-meta"><span>読者A</span><span>2026/12/05 07:15</span></div>
+          <p class="comment-body">ラストの展開が最高でした！連載化もぜひ期待しています！</p>
+        </li>
+        <li class="comment-item">
+          <div class="comment-meta"><span>読者B</span><span>2026/12/05 06:40</span></div>
+          <p class="comment-body">キャラクターの表情がとても魅力的で一気に読んでしまいました。</p>
+        </li>
+        <li class="comment-item">
+          <div class="comment-meta"><span>読者C</span><span>2026/12/05 05:12</span></div>
+          <p class="comment-body">作画の迫力がすごいです。次回作も楽しみにしています！</p>
+        </li>
+      </ul>
+    </section>
+
+    <!-- 下段：同じ作者の作品（Amazon商品カルーセル風・横送り） -->
+    <section class="card-box author-works-card">
+      <div class="section-header-simple">
+        <h2 class="section-heading">同じ作者の作品</h2>
+      </div>
+      <div class="carousel-wrapper">
+        <button class="carousel-nav-btn prev-btn" id="worksPrevBtn" type="button" aria-label="前の作品へ">‹</button>
+        <div class="works-track" id="worksTrack"></div>
+        <button class="carousel-nav-btn next-btn" id="worksNextBtn" type="button" aria-label="次の作品へ">›</button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; WEB COMIC SAMPLE. All rights reserved.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

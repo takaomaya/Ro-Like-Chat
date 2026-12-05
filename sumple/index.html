@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="ja" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DOUJIN FESTA NAVI | 同人イベント・即売会情報ポータル</title>
+  <!-- Google Fonts: Plus Jakarta Sans & Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS v4 最新安定版 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style type="text/tailwindcss">
+    @theme {
+      --font-sans: "Noto Sans JP", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+      --font-display: "Plus Jakarta Sans", "Noto Sans JP", ui-sans-serif, system-ui, sans-serif;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-white text-slate-800 font-sans antialiased overflow-x-hidden selection:bg-sky-100 selection:text-sky-700">
+
+  <!-- =====================================================================
+       1. 固定トップヘッダー（左端にハンバーガーボタン・ロゴ・ナビゲーション）
+  ====================================================================== -->
+  <header class="sticky top-0 z-40 h-16 w-full bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+    <div class="h-full px-3 sm:px-5 flex items-center justify-between gap-3">
+
+      <!-- 左側：ハンバーガーボタン（スマホでも最左端）＋ ブランドロゴ -->
+      <div class="flex items-center gap-2.5 sm:gap-3.5">
+        <button
+          id="sidebar-toggle-btn"
+          type="button"
+          aria-label="メニューを開閉する"
+          aria-expanded="true"
+          title="サイドメニューを折りたたむ"
+          class="p-2.5 rounded-xl bg-sky-50 text-sky-600 hover:bg-sky-100 hover:text-sky-700 active:scale-95 transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-sky-400"
+        >
+          <!-- ハンバーガーアイコン -->
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+
+        <!-- ブランドロゴ -->
+        <a href="#" id="brand-logo-link" class="flex items-center gap-2.5 group">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-sky-600 via-sky-500 to-cyan-400 flex items-center justify-center text-white shadow-sm shadow-sky-500/25 group-hover:rotate-6 transition-transform">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+          </div>
+          <div class="flex flex-col">
+ 			<a href="index.html">
+              <span class="font-display font-extrabold text-base sm:text-lg tracking-tight text-slate-900 leading-none">
+                DOUJIN <span class="text-sky-500">FESTA</span> NAVI
+              </span>
+            </a>
+            <span class="text-[10px] font-bold tracking-wider text-slate-400 mt-0.5">
+              同人即売会＆イベント情報
+            </span>
+          </div>
+        </a>
+      </div>
+
+      <!-- 中央〜右側：PC用上部ナビゲーション -->
+      <nav aria-label="上部ナビゲーション" class="hidden md:flex items-center gap-1 lg:gap-2">
+        <a href="#article-section" class="px-3.5 py-2 rounded-xl text-sm font-bold text-slate-600 hover:text-sky-600 hover:bg-sky-50 transition-colors">
+          特集・参加ガイド
+        </a>
+        <a href="#event-list-section" class="px-3.5 py-2 rounded-xl text-sm font-bold text-sky-600 bg-sky-50 hover:bg-sky-100/80 transition-colors">
+          開催イベント一覧
+        </a>
+        <a href="#event-list-section" data-nav-status="募集中" class="px-3.5 py-2 rounded-xl text-sm font-bold text-slate-600 hover:text-sky-600 hover:bg-sky-50 transition-colors">
+          サークル募集中
+        </a>
+        <a href="#footer-section" class="px-3.5 py-2 rounded-xl text-sm font-bold text-slate-600 hover:text-sky-600 hover:bg-sky-50 transition-colors">
+          初めての方へ
+        </a>
+      </nav>
+
+      <!-- 右端：ブックマーク確認・検索ボタン -->
+      <div class="flex items-center gap-2">
+        <button
+          id="bookmark-filter-btn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs sm:text-sm font-bold bg-white border border-slate-200 text-slate-700 hover:border-sky-400 hover:text-sky-600 active:scale-95 transition-all cursor-pointer"
+        >
+          <svg class="w-4 h-4 text-amber-500" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M5 4a2 2 0 012-2h6a2 2 0 012 2v14l-5-2.5L5 18V4z" />
+          </svg>
+          <span class="hidden sm:inline">保存済み</span>
+          <span id="bookmark-count" class="px-1.5 py-0.2 rounded-full bg-sky-100 text-sky-700 text-xs font-extrabold">0</span>
+        </button>
+
+        <a href="#event-list-section" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold bg-sky-500 hover:bg-sky-600 text-white shadow-sm shadow-sky-500/25 active:scale-95 transition-all">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z" />
+          </svg>
+          <span>イベント検索</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       2. スマホ用バックドロップ（ドロワー展開時のみ表示）
+  ====================================================================== -->
+  <div
+    id="mobile-backdrop"
+    aria-hidden="true"
+    class="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-[2px] hidden md:hidden transition-opacity"
+  ></div>
+
+  <!-- =====================================================================
+       3. メインレイアウト（左：開閉式ナビゲーション / 右：メインコンテンツ）
+  ====================================================================== -->
+  <div class="flex-1 flex min-w-0 relative">
+
+    <!-- 左サイドバー（スマホ：左スライドドロワー / PC：初期表示ON・折りたたみ可能） -->
+    <aside
+      id="left-sidebar"
+      aria-label="サイドナビゲーション"
+      aria-hidden="false"
+      class="fixed md:static top-0 md:top-auto left-0 z-50 md:z-auto h-full md:h-auto w-[75vw] max-w-[280px] md:max-w-none md:w-72 md:opacity-100 shrink-0 bg-slate-50/95 md:bg-slate-50/70 border-r border-slate-200/90 shadow-2xl md:shadow-none -translate-x-full md:translate-x-0 transition-all duration-300 ease-in-out"
+    >
+      <div class="h-full md:sticky md:top-16 md:h-[calc(100vh-4rem)] flex flex-col overflow-hidden">
+
+        <!-- スマホ専用ドロワーヘッダー -->
+        <div class="h-16 px-4 border-b border-slate-200/80 flex md:hidden items-center justify-between shrink-0 bg-white">
+          <span class="font-display font-extrabold text-sm text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
+            ジャンル・エリア絞り込み
+          </span>
+          <button
+            id="mobile-close-btn"
+            type="button"
+            aria-label="メニューを閉じる"
+            class="p-2 rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-800 cursor-pointer"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- サイドバーメニュー本体 -->
+        <nav aria-label="サイドメニュー項目" class="flex-1 overflow-y-auto p-4 space-y-6 w-full md:w-72">
+          <div>
+            <p class="px-2 mb-2 text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
+              アカウント
+            </p>
+            <ul class="space-y-1">
+              <li>
+                <a href="login.html"         data-close-drawer="true" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-bold transition-colors hover:bg-sky-50 hover:text-sky-600 text-slate-700 shadow-xs">
+                  <span>🔑</span>
+                  <span>ログイン</span>
+                </a>
+              </li>
+              <li>
+                <a href="adduser.html"       data-close-drawer="true" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-bold transition-colors hover:bg-sky-50 hover:text-sky-600 text-slate-700 shadow-xs">
+                  <span>✨</span>
+                  <span>新規会員登録（無料）</span>
+                </a>
+              </li>
+              <li>
+                <a href="passwordreset.html" data-close-drawer="true" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-bold transition-colors hover:bg-sky-50 hover:text-sky-600 text-slate-700 shadow-xs">
+                  <span>🔄</span>
+                  <span>パスワード再設定</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+           
+          <div id="sidebar-menu-container">
+          </div>
+
+          <div>
+            <p class="px-2 mb-2 text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
+              イベントを探す
+            </p>
+            <ul class="space-y-1">
+              <li>
+                <a href="#" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-bold text-slate-700 hover:bg-sky-50 hover:text-sky-600 transition-colors cursor-pointer text-left">
+                  <span>🎪</span>
+                  <span>オールジャンル</span>
+                  <span class="text-xs font-extrabold text-sky-600 bg-sky-50 px-2 py-0.5 rounded-full">128</span>
+                </a>
+              </li>
+              <li>
+                <a href="#" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-bold text-slate-700 hover:bg-sky-50 hover:text-sky-600 transition-colors cursor-pointer text-left">
+                  <span>🎨</span>
+                  <span>イラスト・漫画</span>
+                  <span class="text-xs font-extrabold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">94</span>
+                </a>
+              </li>
+              <li>
+                <a href="#" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-bold text-slate-700 hover:bg-sky-50 hover:text-sky-600 transition-colors cursor-pointer text-left">
+                  <span>📸</span>
+                  <span>コスプレ</span>
+                  <span class="text-xs font-extrabold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">76</span>
+                </a>
+              </li>
+              <li>
+                <a href="#" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-bold text-slate-700 hover:bg-sky-50 hover:text-sky-600 transition-colors cursor-pointer text-left">
+                  <span>🎧</span>
+                  <span>音楽・ゲーム</span>
+                  <span class="text-xs font-extrabold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full">76</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+    </aside>
+
+    <!-- ===================================================================
+         右側メインカラム（記事サンプル ＋ フル幅イベント一覧 ＋ 3カラムフッター）
+    ==================================================================== -->
+    <div class="flex-1 min-w-0 flex flex-col bg-white">
+      <main class="flex-1 w-full">
+
+        <!-- ---------------------------------------------------------------
+             上部・中部セクション：デザインサンプル（画像 → 本文 → 画像 → 本文）
+             ※ 読みやすいように中央寄せ（max-w-3xl mx-auto）
+        ---------------------------------------------------------------- -->
+        <section id="article-section" class="max-w-3xl mx-auto px-4 sm:px-6 pt-6 sm:pt-10 pb-12">
+
+          <!-- トピックラベル＆更新日 -->
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-50 border border-sky-200 text-sky-700 text-xs font-bold">
+              <span class="w-2 h-2 rounded-full bg-sky-500 animate-pulse"></span>
+              2026-2027 同人即売会特集ガイド
+            </span>
+            <span class="text-xs font-medium text-slate-400">最終更新：2026年11月29日</span>
+          </div>
+
+          <!-- ① メインビジュアル（画像 1） -->
+          <figure class="mb-7 rounded-2xl overflow-hidden border border-sky-100 shadow-md shadow-sky-500/10 bg-gradient-to-br from-sky-500 via-sky-600 to-blue-700 relative">
+            <div class="p-6 sm:p-10 text-white relative overflow-hidden">
+              <!-- ポップな幾何学デコレーション -->
+              <div class="absolute -right-12 -top-12 w-52 h-52 rounded-full bg-white/15 blur-xl pointer-events-none"></div>
+              <div class="absolute right-8 bottom-6 w-20 h-20 rounded-2xl rotate-12 bg-amber-400/30 border border-white/30 pointer-events-none hidden sm:block"></div>
+              <div class="absolute right-28 top-8 w-10 h-10 rounded-full bg-pink-400/40 border border-white/30 pointer-events-none hidden sm:block"></div>
+
+              <div class="relative z-10 max-w-xl">
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-xs text-white text-xs font-extrabold tracking-wide mb-4">
+                  <span>✨ DOUJIN EVENT PORTAL</span>
+                  <span>•</span>
+                  <span>全国スケジュール網羅</span>
+                </div>
+                <h1 class="text-2xl sm:text-4xl font-black tracking-tight leading-snug mb-3">
+                  「好き」が集まる場所へ、<br class="hidden sm:inline">次の即売会を見つけよう！
+                </h1>
+                <p class="text-sm sm:text-base text-sky-50 font-medium leading-relaxed mb-6">
+                  大型オールジャンル即売会から作品別オンリー、自宅から参加できるWeb即売会まで、クリエイターとファンのためのイベント情報ナビ。
+                </p>
+                <div class="flex flex-wrap items-center gap-3">
+                  <a href="#event-list-section" class="px-5 py-2.5 rounded-xl bg-white text-sky-600 hover:bg-sky-50 font-extrabold text-sm shadow-sm transition-all active:scale-95">
+                    開催イベント一覧を見る ↓
+                  </a>
+                  <span class="px-3.5 py-2 rounded-xl bg-sky-800/40 border border-white/25 text-xs font-bold text-white">
+                    掲載中：全国 120+ イベント
+                  </span>
+                </div>
+              </div>
+            </div>
+          </figure>
+          <!-- ② 本文ブロック 1 -->
+          <article class="mb-10 space-y-4">
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 flex items-center gap-2.5">
+              <span class="w-1.5 h-6 rounded-full bg-sky-500 inline-block"></span>
+              今シーズンの同人イベント傾向と一般参加のコツ
+            </h2>
+            <p class="text-slate-600 text-sm sm:text-base leading-8">
+              東京ビッグサイトやインテックス大阪をはじめとする大型会場でのオールジャンル即売会に加え、特定のテーマやジャンルに焦点を当てたプチオンリー併催イベントが活況を迎えています。電子チケットや事前カタログの普及により、当日の入場動線も以前より快適になっています。
+            </p>
+            <p class="text-slate-600 text-sm sm:text-base leading-8">
+              一般参加で会場を回る際は、お目当てのサークルのスペース番号と配置図を事前にメモしておき、小銭（100円玉・500円玉・千円札）やA4クリアケースを準備しておくとスムーズです。左側のナビゲーションメニューから「ジャンル」や「開催エリア」を選ぶと、下のイベントリストが即座に絞り込まれます。
+            </p>
+          </article>
+          <!-- ③ セカンドビジュアル（画像 2） -->
+          <figure class="mb-7 rounded-2xl overflow-hidden border border-slate-200 bg-sky-50/50">
+            <div class="grid grid-cols-1 sm:grid-cols-12 items-center">
+              <!-- ベクターイラストグラフィック -->
+              <div class="sm:col-span-5 bg-gradient-to-br from-sky-100 via-cyan-50 to-indigo-100 p-6 flex items-center justify-center min-h-[190px]">
+                <svg class="w-40 h-40 drop-shadow-xs" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="100" cy="100" r="82" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="3" stroke-dasharray="6 6"/>
+                  <rect x="36" y="118" width="128" height="36" rx="8" fill="#0EA5E9"/>
+                  <rect x="44" y="125" width="112" height="10" rx="4" fill="#38BDF8"/>
+                  <rect x="56" y="76" width="38" height="48" rx="5" transform="rotate(-6 56 76)" fill="#FFFFFF" stroke="#0284C7" stroke-width="3"/>
+                  <rect x="63" y="84" width="24" height="16" rx="2" transform="rotate(-6 63 84)" fill="#F59E0B"/>
+                  <line x1="65" y1="107" x2="86" y2="105" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/>
+                  <rect x="104" y="72" width="40" height="50" rx="5" transform="rotate(5 104 72)" fill="#FFFFFF" stroke="#EC4899" stroke-width="3"/>
+                  <circle cx="124" cy="91" r="9" fill="#F472B6"/>
+                  <line x1="112" y1="107" x2="134" y2="109" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/>
+                  <path d="M154 46L157 54L165 57L157 60L154 68L151 60L143 57L151 54L154 46Z" fill="#F59E0B"/>
+                  <circle cx="46" cy="54" r="5" fill="#EC4899"/>
+                </svg>
+              </div>
+              <!-- 解説テキスト -->
+              <div class="sm:col-span-7 p-6 space-y-2.5">
+                <span class="inline-block px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-800 text-xs font-extrabold">
+                  CREATOR BOOTH TIPS
+                </span>
+                <h3 class="text-lg font-extrabold text-slate-900">
+                  サークル初出展でも安心！スペース設営＆搬入ガイド
+                </h3>
+                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  1スペース（幅90cm×奥行45cm）を立体的に見せる卓上ポスタースタンドや見本誌ラベルの準備方法、印刷所からの直接搬入スケジュールも各イベント詳細から確認できます。
+                </p>
+              </div>
+            </div>
+          </figure>
+          <!-- ④ 本文ブロック 2 -->
+          <article class="space-y-4">
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 flex items-center gap-2.5">
+              <span class="w-1.5 h-6 rounded-full bg-pink-500 inline-block"></span>
+              Webオンリー即売会＆アフター企画も盛りだくさん
+            </h2>
+            <p class="text-slate-600 text-sm sm:text-base leading-8">
+              リアル会場ならではの熱気はもちろん、自宅からアバターを操作して参加できるWebオンリー即売会も毎週末のように開催されています。「遠方で現地参加が難しい」「まずは少部数やDL頒布から始めてみたい」というクリエイターにも最適です。
+            </p>
+            <div class="p-4 rounded-xl bg-sky-50/80 border border-sky-200/80 flex items-start gap-3">
+              <span class="text-lg leading-none mt-0.5">💡</span>
+              <p class="text-xs sm:text-sm text-slate-700 font-medium leading-relaxed">
+                <strong class="text-sky-700">レイアウトヒント：</strong> PC画面では左上のハンバーガーボタンで左サイドバーを折りたたむことができます。閉じると下のイベントカード一覧が画面横幅いっぱいに広がります！
+              </p>
+            </div>
+          </article>
+        </section>
+        <!-- 区切り線 -->
+        <div class="border-t border-slate-200/80"></div>
+        <!-- ---------------------------------------------------------------
+             下部セクション：フル幅レスポンシブイベントリスト
+             - スマホ縦: 1列 (grid-cols-1)
+             - タブレット: 2列 (sm:grid-cols-2)
+             - 1366px前後: 3列 (lg:grid-cols-3)
+             - それ以上: 画面幅いっぱいに自動配置 (xl:grid-cols-[repeat(auto-fill,minmax(320px,1fr))])
+        ---------------------------------------------------------------- -->
+        <section id="event-list-section" class="w-full px-4 sm:px-6 lg:px-8 py-10 sm:py-12 bg-slate-50/60">
+          <!-- セクション見出し＆クイックジャンルフィルター -->
+          <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
+            <div>
+              <div class="flex items-center gap-2 mb-1.5">
+                <span class="px-2.5 py-0.5 rounded-md bg-sky-500 text-white text-xs font-extrabold tracking-wider">EVENT LIST</span>
+                <span id="event-count-badge" class="text-xs font-bold text-slate-500">全 9 件表示中</span>
+              </div>
+              <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                開催予定の同人イベント一覧
+              </h2>
+            </div>
+            <!-- クイックジャンル切り替えピル -->
+            <div id="quick-genre-pills" class="flex flex-wrap items-center gap-1.5">
+              <button type="button" data-genre="ALL" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-sky-500 text-white shadow-xs transition-all cursor-pointer">
+                すべて
+              </button>
+              <button type="button" data-genre="オールジャンル" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:border-sky-400 hover:text-sky-600 transition-all cursor-pointer">
+                オールジャンル
+              </button>
+              <button type="button" data-genre="イラスト・漫画" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:border-sky-400 hover:text-sky-600 transition-all cursor-pointer">
+                イラスト・漫画
+              </button>
+              <button type="button" data-genre="コスプレ" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:border-sky-400 hover:text-sky-600 transition-all cursor-pointer">
+                コスプレ
+              </button>
+              <button type="button" data-genre="音楽・ゲーム" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:border-sky-400 hover:text-sky-600 transition-all cursor-pointer">
+                音楽・ゲーム
+              </button>
+            </div>
+          </div>
+
+          <!-- アクティブ絞り込み条件バー -->
+          <div id="active-filter-bar" class="hidden mb-5 px-4 py-2.5 rounded-xl bg-sky-50 border border-sky-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-sky-900">
+              <span>絞り込み中：</span>
+              <span id="active-filter-label" class="px-2.5 py-0.5 rounded-md bg-white border border-sky-200 text-sky-600"></span>
+            </div>
+            <button id="clear-filter-btn" type="button" class="text-xs font-extrabold text-sky-600 hover:text-sky-800 underline cursor-pointer">
+              条件をすべてクリア
+            </button>
+          </div>
+          <!-- 枠付きブロックレイアウトのイベントカードグリッド -->
+          <div id="event-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-5">
+            <!-- JavaScriptでカード要素を挿入 -->
+          </div>
+          <!-- 該当イベントなし表示 -->
+          <div id="empty-state" class="hidden py-14 px-4 text-center bg-white rounded-2xl border border-slate-200">
+            <p class="text-base font-bold text-slate-700 mb-1.5">条件に一致するイベントが見つかりませんでした</p>
+            <p class="text-xs text-slate-500 mb-4">別のジャンルや開催エリアを選択するか、条件をリセットしてください。</p>
+            <button id="empty-reset-btn" type="button" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold transition-colors cursor-pointer">
+              すべてのイベントを表示
+            </button>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- ===================================================================
+           4. フッター（PC 3列 / スマホ縦 1列、4項目・3項目・3項目）
+      ==================================================================== -->
+      <footer id="footer-section" class="bg-white border-t border-slate-200 pt-12 pb-8 px-4 sm:px-8">
+        <div class="max-w-6xl mx-auto">
+
+          <!-- 3カラム構成（スマホ縦1列 / PC3列） -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pb-10 border-b border-slate-100">
+
+            <!-- カラム1：4項目 -->
+            <div>
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-900 mb-4 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+                イベントを探す
+              </h3>
+              <ul class="space-y-2.5 text-sm font-medium text-slate-600">
+                <li>
+                  <a href="#event-list-section" data-footer-reset="true" class="hover:text-sky-600 transition-colors">
+                    開催スケジュール一覧
+                  </a>
+                </li>
+                <li>
+                  <a href="#event-list-section" data-footer-genre="オールジャンル" class="hover:text-sky-600 transition-colors">
+                    オールジャンル即売会
+                  </a>
+                </li>
+                <li>
+                  <a href="#event-list-section" data-footer-area="東京" class="hover:text-sky-600 transition-colors">
+                    主要会場・アクセス案内
+                  </a>
+                </li>
+                <li>
+                  <a href="#event-list-section" data-footer-area="オンライン" class="hover:text-sky-600 transition-colors">
+                    Webオンライン即売会
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            <!-- カラム2：3項目 -->
+            <div>
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-900 mb-4 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-pink-500"></span>
+                サークル・主催者向け
+              </h3>
+              <ul class="space-y-2.5 text-sm font-medium text-slate-600">
+                <li>
+                  <a href="#event-list-section" data-footer-status="募集中" class="hover:text-sky-600 transition-colors">
+                    サークル参加申込ガイド
+                  </a>
+                </li>
+                <li>
+                  <a href="#article-section" class="hover:text-sky-600 transition-colors">
+                    直接搬入・提携印刷所一覧
+                  </a>
+                </li>
+                <li>
+                  <a href="#new-ivent-section" class="hover:text-sky-600 transition-colors">
+                    新規イベント掲載依頼
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            <!-- カラム3：3項目 -->
+            <div>
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-900 mb-4 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                サポート・規約
+              </h3>
+              <ul class="space-y-2.5 text-sm font-medium text-slate-600">
+                <li>
+                  <a href="#article-section" class="hover:text-sky-600 transition-colors">
+                    初めて一般参加される方へ
+                  </a>
+                </li>
+                <li>
+                  <a href="#faq-section" class="hover:text-sky-600 transition-colors">
+                    よくある質問（FAQ）
+                  </a>
+                </li>
+                <li>
+                  <a href="#policy-section" class="hover:text-sky-600 transition-colors">
+                    利用規約・プライバシーポリシー
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+          </div>
+
+          <!-- コピーライト -->
+          <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+            <div class="flex items-center gap-2 font-display font-bold text-slate-600">
+              <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+              DOUJIN FESTA NAVI
+            </div>
+            <p>&copy; 2026 DOUJIN FESTA NAVI. All rights reserved.</p>
+          </div>
+
+        </div>
+      </footer>
+
+    </div>
+  </div>
+
+  <!-- 通知用トースト（alert不使用） -->
+  <div
+    id="toast-banner"
+    role="status"
+    class="fixed bottom-5 right-5 z-50 hidden max-w-xs px-4 py-3 rounded-xl bg-slate-900 text-white text-xs font-bold shadow-lg"
+  ></div>
+
+  <script>
+  //==========================================================================
+  //    JavaScript：イベント絞り込みほか
+  //==========================================================================
+    // サンプルイベントデータ
+    const EVENTS_DATA = [
+      {
+        id: 1,
+        title: "COMIC FRONTIER 2026 WINTER",
+        date: "2026年12月20日(日)",
+        area: "東京",
+        venue: "東京ビッグサイト 東1〜6ホール",
+        genre: "オールジャンル",
+        circles: "3,200 SP",
+        status: "一般チケット販売中",
+        isRecruit: false,
+        bannerGradient: "from-sky-400 to-blue-600",
+        badgeClass: "bg-sky-100 text-sky-700",
+        desc: "年末恒例の大型オールジャンル同人誌即売会！イラスト・漫画・小説・グッズまで多彩なサークルが集結。"
+      },
+      {
+        id: 2,
+        title: "ファンタジー創作オンリー『幻想書架 第14幕』",
+        date: "2027年1月11日(月・祝)",
+        area: "大阪",
+        venue: "インテックス大阪 4号館",
+        genre: "イラスト・漫画",
+        circles: "650 SP",
+        status: "募集中",
+        isRecruit: true,
+        bannerGradient: "from-pink-400 to-rose-500",
+        badgeClass: "bg-pink-100 text-pink-700",
+        desc: "オリジナルファンタジー・異世界・創作イラスト＆漫画中心のオンリー即売会。設定資料集の頒布も大歓迎！"
+      },
+      {
+        id: 3,
+        title: "COS-STAGE! ポートメッセ冬フェスタ",
+        date: "2027年1月24日(日)",
+        area: "名古屋",
+        venue: "ポートメッセなごや 第2展示館",
+        genre: "コスプレ",
+        circles: "400 SP",
+        status: "募集中",
+        isRecruit: true,
+        bannerGradient: "from-amber-400 to-orange-500",
+        badgeClass: "bg-amber-100 text-amber-800",
+        desc: "広々とした屋内・屋外ロケーション撮影エリア完備！コスプレROM写真集や衣装パーツ頒布ブースも併設。"
+      },
+      {
+        id: 4,
+        title: "INDIE SOUND & GAME EXPO 2027",
+        date: "2027年2月7日(日)",
+        area: "東京",
+        venue: "東京流通センター（TRC）第一展示場",
+        genre: "音楽・ゲーム",
+        circles: "520 SP",
+        status: "一般チケット販売中",
+        isRecruit: false,
+        bannerGradient: "from-indigo-400 to-purple-600",
+        badgeClass: "bg-purple-100 text-purple-700",
+        desc: "同人音楽CD・ボカロ・インディーゲームの試遊＆頒布イベント。全ブース試聴・試遊スペース付き！"
+      },
+      {
+        id: 5,
+        title: "九州クリエイターズマーケット 春の陣",
+        date: "2027年2月21日(日)",
+        area: "福岡",
+        venue: "マリンメッセ福岡 B館",
+        genre: "オールジャンル",
+        circles: "850 SP",
+        status: "募集中",
+        isRecruit: true,
+        bannerGradient: "from-cyan-400 to-teal-500",
+        badgeClass: "bg-emerald-100 text-emerald-800",
+        desc: "九州最大級の同人＆クリエイターフェスティバル。初心者向け出張編集部や画材体験コーナーも開催。"
+      },
+      {
+        id: 6,
+        title: "WEBオンリー『星屑のタイムライン Vol.8』",
+        date: "2027年2月27日(土) 21:00〜",
+        area: "オンライン",
+        venue: "特設バーチャル会場（PC・スマホ対応）",
+        genre: "イラスト・漫画",
+        circles: "300 SP",
+        status: "募集中",
+        isRecruit: true,
+        bannerGradient: "from-sky-400 to-indigo-500",
+        badgeClass: "bg-sky-100 text-sky-700",
+        desc: "自宅から24時間参加できるオンライン即売会。通販リンク連携や展示のみ参加、コアタイム記念撮影も実施！"
+      },
+      {
+        id: 7,
+        title: "学園・青春ジャンル合同祭『放課後キャンバス』",
+        date: "2027年3月14日(日)",
+        area: "東京",
+        venue: "大田区産業プラザPiO 大展示ホール",
+        genre: "イラスト・漫画",
+        circles: "380 SP",
+        status: "一般チケット販売中",
+        isRecruit: false,
+        bannerGradient: "from-blue-400 to-sky-500",
+        badgeClass: "bg-sky-100 text-sky-700",
+        desc: "学園モノ・青春群像劇をテーマにした合同オンリーイベント。記念アンソロジー企画やスタンプラリーあり。"
+      },
+      {
+        id: 8,
+        title: "関西コスプレ＆造形クリエイトフェス",
+        date: "2027年3月21日(日)",
+        area: "大阪",
+        venue: "マイドームおおさか 2F・3F",
+        genre: "コスプレ",
+        circles: "290 SP",
+        status: "募集中",
+        isRecruit: true,
+        bannerGradient: "from-fuchsia-400 to-pink-600",
+        badgeClass: "bg-pink-100 text-pink-700",
+        desc: "造形武器・ウィッグ・アクセサリーなどの頒布と撮影交流が楽しめるイベント。大型更衣室＆クローク完備。"
+      },
+      {
+        id: 9,
+        title: "CHIPTUNE & SYNTH WAVE PARTY",
+        date: "2027年3月28日(日)",
+        area: "名古屋",
+        venue: "吹上ホール 第1ファッション展示場",
+        genre: "音楽・ゲーム",
+        circles: "240 SP",
+        status: "一般チケット販売中",
+        isRecruit: false,
+        bannerGradient: "from-emerald-400 to-cyan-600",
+        badgeClass: "bg-emerald-100 text-emerald-800",
+        desc: "チップチューン、エレクトロ、ゲームアレンジ音源が集結！会場内ミニDJブースでのライブ配信も同時開催。"
+      }
+    ];
+
+	// 検索キー情報
+	const findkey = {
+      genre: "ALL",
+      area: "ALL",
+      status: "ALL",
+      onlyBookmarked: false,
+      bookmarks: new Set([1, 2])
+	};
+
+    const eventGrid = document.getElementById("event-grid");
+    const bookmarkFilterBtn = document.getElementById("bookmark-filter-btn");
+    const sidebarContainer = document.getElementById("sidebar-menu-container");
+    const eventCountBadge = document.getElementById("event-count-badge");
+    const bookmarkCountEl = document.getElementById("bookmark-count");
+    const activeFilterBar = document.getElementById("active-filter-bar");
+    const emptyState = document.getElementById("empty-state");
+    const activeFilterLabel = document.getElementById("active-filter-label");
+
+	// 検索フィルタのリセット処理
+    function resetAllFilters() {
+      findkey.genre = "ALL";
+      findkey.area = "ALL";
+      findkey.status = "ALL";
+      findkey.onlyBookmarked = false;
+      updateAll();
+    }
+
+    // サイドバー内のクリックイベント委譲(検索情報の設定)
+    sidebarContainer.addEventListener("click", e => {
+      const genreBtn = e.target.closest("[data-side-genre]");
+      if (genreBtn) {
+        findkey.genre = genreBtn.getAttribute("data-side-genre");
+        findkey.mobileDrawerOpen = false;
+        syncSidebarUI();
+        updateAll();
+        return;
+      }
+
+      const areaBtn = e.target.closest("[data-side-area]");
+      if (areaBtn) {
+        const val = areaBtn.getAttribute("data-side-area");
+        findkey.area = findkey.area === val ? "ALL" : val;
+        findkey.mobileDrawerOpen = false;
+        syncSidebarUI();
+        updateAll();
+        return;
+      }
+
+      const statusBtn = e.target.closest("[data-side-status]");
+      if (statusBtn) {
+        const val = statusBtn.getAttribute("data-side-status");
+        findkey.status = findkey.status === val ? "ALL" : val;
+        findkey.mobileDrawerOpen = false;
+        syncSidebarUI();
+        updateAll();
+        return;
+      }
+
+      const closeLink = e.target.closest("[data-close-drawer]");
+      if (closeLink) {
+        findkey.mobileDrawerOpen = false;
+        syncSidebarUI();
+      }
+    });
+
+    // クイックジャンルピル(開催予定の同人イベント一覧の右のジャンルリンク)
+    document.getElementById("quick-genre-pills").addEventListener("click", e => {
+      const btn = e.target.closest("[data-genre]");	// ジャンル名があるかを確認
+      if (!btn) return;
+      findkey.genre = btn.getAttribute("data-genre");
+      updateAll();
+    });
+
+    // イベントカード内のブックマーク・詳細クリック委譲
+    eventGrid.addEventListener("click", e => {
+      // ブックマークをクリックした場合
+      const bmBtn = e.target.closest("[data-bookmark-id]");
+      if (bmBtn) {
+        const id = Number(bmBtn.getAttribute("data-bookmark-id"));
+        if (findkey.bookmarks.has(id)) {
+          findkey.bookmarks.delete(id);
+          showToast("保存済みリストから解除しました");
+        } else {
+          findkey.bookmarks.add(id);
+          showToast("気になるイベントに保存しました");
+        }
+        renderEventGrid();
+        return;
+      }
+
+      // 詳細ボタンをクリックした場合
+      const detailBtn = e.target.closest("[data-detail-title]");
+      if (detailBtn) {
+        const title = detailBtn.getAttribute("data-detail-title");
+        showToast(`「${title}」のイベント詳細ページを開きます`);
+      }
+    });
+
+    // ヘッダーの保存済みフィルターをクリックした
+    bookmarkFilterBtn.addEventListener("click", () => {
+      findkey.onlyBookmarked = !findkey.onlyBookmarked;
+      renderEventGrid();
+      document.getElementById("event-list-section").scrollIntoView({ behavior: "smooth" });
+    });
+
+    // リセット系ボタン(絞り込み条件バーにある「条件をすべてクリア」)
+    document.getElementById("clear-filter-btn").addEventListener("click", resetAllFilters);
+    // リセット系ボタン(該当イベントなし表示の部分の「すべてのイベントを表示」)
+    document.getElementById("empty-reset-btn").addEventListener("click", resetAllFilters);
+    // リセット系ボタン(ヘッダーの本のアイコン)
+    document.getElementById("brand-logo-link").addEventListener("click", e => {
+      e.preventDefault();
+      resetAllFilters();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+
+    // 上部ナビ、検索条件「サークル募集中」
+    document.querySelectorAll("[data-nav-status]").forEach(el => {
+      el.addEventListener("click", () => {
+        findkey.status = el.getAttribute("data-nav-status");
+        updateAll();
+      });
+    });
+
+    // フッターリンク連動
+    document.getElementById("footer-section").addEventListener("click", e => {
+      // 開催スケジュール一覧
+      const resetEl = e.target.closest("[data-footer-reset]");
+      if (resetEl) {
+        resetAllFilters();
+        return;
+      }
+      // オールジャンル即売会
+      const genreEl = e.target.closest("[data-footer-genre]");
+      if (genreEl) {
+        findkey.genre = genreEl.getAttribute("data-footer-genre");
+        updateAll();
+        return;
+      }
+      // 主要会場・アクセス案内
+      const areaEl = e.target.closest("[data-footer-area]");
+      if (areaEl) {
+        findkey.area = areaEl.getAttribute("data-footer-area");
+        updateAll();
+        return;
+      }
+      // Webオンライン即売会
+      const statusEl = e.target.closest("[data-footer-status]");
+      if (statusEl) {
+        findkey.status = statusEl.getAttribute("data-footer-status");
+        updateAll();
+        return;
+      }
+    });
+
+    // サイドバーメニュー描画
+    function renderSidebarMenu() {
+      const genres = [
+        { label: "すべて表示", value: "ALL", icon: "✨" },
+        { label: "オールジャンル", value: "オールジャンル", icon: "🎪" },
+        { label: "イラスト・漫画", value: "イラスト・漫画", icon: "🎨" },
+        { label: "コスプレ", value: "コスプレ", icon: "📸" },
+        { label: "音楽・ゲーム", value: "音楽・ゲーム", icon: "🎧" }
+      ];
+      const areas = ["東京", "大阪", "名古屋", "福岡", "オンライン"];
+
+      sidebarContainer.innerHTML = `
+        <!-- ジャンル選択 -->
+        <div>
+          <p class="px-2 mb-2 text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
+            ジャンルで絞り込む
+          </p>
+          <ul class="space-y-1">
+            ${genres.map(g => {
+              const active = findkey.genre === g.value;
+              return `
+                <li>
+                  <button
+                    type="button"
+                    data-side-genre="${g.value}"
+                    class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer ${
+                      active
+                        ? "bg-sky-500 text-white shadow-xs"
+                        : "text-slate-700 hover:bg-sky-50 hover:text-sky-600"
+                    }"
+                  >
+                    <span>${g.icon}</span>
+                    <span>${g.label}</span>
+                  </button>
+                </li>
+              `;
+            }).join("")}
+          </ul>
+        </div>
+
+        <!-- 開催エリア選択 -->
+        <div>
+          <p class="px-2 mb-2 text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
+            開催エリア
+          </p>
+          <div class="flex flex-wrap gap-1.5 px-1">
+            ${areas.map(area => {
+              const active = findkey.area === area;
+              return `
+                <button
+                  type="button"
+                  data-side-area="${area}"
+                  class="px-3 py-1.5 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
+                    active
+                      ? "bg-sky-50 border-sky-500 text-sky-700"
+                      : "bg-white border-slate-200 text-slate-600 hover:border-sky-300 hover:text-sky-600"
+                  }"
+                >
+                  ${area}
+                </button>
+              `;
+            }).join("")}
+          </div>
+        </div>
+
+        <!-- 参加ステータス -->
+        <div>
+          <p class="px-2 mb-2 text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
+            参加ステータス
+          </p>
+          <ul class="space-y-1.5">
+            <li>
+              <button
+                type="button"
+                data-side-status="募集中"
+                class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                  findkey.status === "募集中"
+                    ? "bg-pink-50 border-pink-300 text-pink-700"
+                    : "bg-white border-slate-200 text-slate-600 hover:border-pink-300 hover:text-pink-600"
+                }"
+              >
+                <span>📝 サークル募集中のみ</span>
+                <span class="px-1.5 py-0.5 rounded bg-pink-100 text-pink-700 text-[10px]">受付中</span>
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                data-side-status="一般チケット販売中"
+                class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                  findkey.status === "一般チケット販売中"
+                    ? "bg-sky-50 border-sky-300 text-sky-700"
+                    : "bg-white border-slate-200 text-slate-600 hover:border-sky-300 hover:text-sky-600"
+                }"
+              >
+                <span>🎟️ 一般チケット販売中</span>
+              </button>
+            </li>
+          </ul>
+        </div>
+
+        <!-- ページ内リンク -->
+        <div class="pt-3 border-t border-slate-200/80">
+          <p class="px-2 mb-2 text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
+            セクション移動
+          </p>
+          <ul class="space-y-1 text-xs font-bold text-slate-500">
+            <li>
+              <a href="#article-section" data-close-drawer="true" class="block px-3 py-2 rounded-lg hover:bg-slate-200/60 hover:text-slate-800">
+                ↑ 特集記事・参加ガイド
+              </a>
+            </li>
+            <li>
+              <a href="#event-list-section" data-close-drawer="true" class="block px-3 py-2 rounded-lg hover:bg-slate-200/60 hover:text-slate-800">
+                ↓ 開催イベント一覧へ
+              </a>
+            </li>
+          </ul>
+        </div>
+      `;
+    }
+
+    // イベントリスト描画
+    function renderEventGrid() {
+      // イベント情報にフィルターを掛ける
+      const filtered = EVENTS_DATA.filter(ev => {
+        const matchGenre = findkey.genre === "ALL" || ev.genre === findkey.genre;
+        const matchArea = findkey.area === "ALL" || ev.area === findkey.area;
+        const matchStatus = findkey.status === "ALL" || ev.status === findkey.status;
+        const matchBookmark = !findkey.onlyBookmarked || findkey.bookmarks.has(ev.id);
+        return matchGenre && matchArea && matchStatus && matchBookmark;
+      });
+      // EVENT LIST横の件数表示欄の件数を表示
+      eventCountBadge.textContent = `全 ${filtered.length} 件表示中`;
+      // ヘッダーの保存済みボタンに件数を表示
+      bookmarkCountEl.textContent = String(findkey.bookmarks.size);
+
+      // ヘッダーの保存済みボタン見た目同期
+      if (findkey.onlyBookmarked) {
+        bookmarkFilterBtn.classList.add("bg-amber-50", "border-amber-400", "text-amber-800");
+        bookmarkFilterBtn.classList.remove("bg-white", "border-slate-200", "text-slate-700");
+      } else {
+        bookmarkFilterBtn.classList.remove("bg-amber-50", "border-amber-400", "text-amber-800");
+        bookmarkFilterBtn.classList.add("bg-white", "border-slate-200", "text-slate-700");
+      }
+
+      // クイックジャンルピルの選択中の項目の見た目を同期
+      document.querySelectorAll("#quick-genre-pills button").forEach(btn => {
+        const g = btn.getAttribute("data-genre");
+        if (g === findkey.genre) {
+          btn.className = "px-3.5 py-1.5 rounded-full text-xs font-bold bg-sky-500 text-white shadow-xs transition-all cursor-pointer";
+        } else {
+          btn.className = "px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-600 hover:border-sky-400 hover:text-sky-600 transition-all cursor-pointer";
+        }
+      });
+
+      // アクティブフィルター表示バー
+      const labels = [];
+      if (findkey.genre !== "ALL") labels.push(`ジャンル: ${findkey.genre}`);
+      if (findkey.area !== "ALL") labels.push(`エリア: ${findkey.area}`);
+      if (findkey.status !== "ALL") labels.push(`状態: ${findkey.status}`);
+      if (findkey.onlyBookmarked) labels.push("保存済みイベントのみ");
+
+      if (labels.length > 0) {
+        activeFilterBar.classList.remove("hidden");
+        activeFilterLabel.textContent = labels.join(" / ");
+      } else {
+        activeFilterBar.classList.add("hidden");
+      }
+      // フィルタ済みのイベント情報が0件なら件数ゼロの時の内容を表示する
+      if (filtered.length === 0) {
+        eventGrid.innerHTML = "";
+        emptyState.classList.remove("hidden");
+        return;
+      }
+      // フィルタ済みイベント情報が1件以上あれば件数ぜりの時の内容を非表示して、検索結果をカードとして生成する
+      emptyState.classList.add("hidden");
+      eventGrid.innerHTML = filtered.map(ev => {
+        const isSaved = findkey.bookmarks.has(ev.id);
+        return `
+          <article class="group bg-white rounded-2xl border border-slate-200 hover:border-sky-400 shadow-2xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex flex-col overflow-hidden">
+            <!-- カード上部バナー -->
+            <div class="h-28 bg-gradient-to-r ${ev.bannerGradient} p-4 flex flex-col justify-between relative overflow-hidden">
+              <div class="absolute -right-6 -bottom-6 w-24 h-24 rounded-full bg-white/15 pointer-events-none"></div>
+              <div class="flex items-center justify-between gap-2 relative z-10">
+                <span class="px-2.5 py-0.5 rounded-md bg-white/95 text-slate-800 text-[11px] font-extrabold">
+                  📍 ${ev.area}
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${
+                  ev.isRecruit
+                    ? "bg-amber-300 text-slate-900"
+                    : "bg-white/25 text-white backdrop-blur-xs border border-white/30"
+                }">
+                  ${ev.status}
+                </span>
+              </div>
+              <div class="relative z-10 text-white font-display font-extrabold text-xs tracking-wide">
+                📅 ${ev.date}
+              </div>
+            </div>
+
+            <!-- カード本文 -->
+            <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-4">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${ev.badgeClass}">
+                      ${ev.genre}
+                    </span>
+                    <span class="text-[11px] font-bold text-slate-400">
+                      規模：${ev.circles}
+                    </span>
+                  </div>
+
+                  <!-- ブックマークボタン -->
+                  <button
+                    type="button"
+                    data-bookmark-id="${ev.id}"
+                    aria-label="イベントを保存"
+                    title="${isSaved ? "保存を解除" : "気になるリストに保存"}"
+                    class="p-1.5 rounded-lg border transition-colors cursor-pointer ${
+                      isSaved
+                        ? "bg-amber-50 border-amber-300 text-amber-500"
+                        : "bg-white border-slate-200 text-slate-400 hover:text-amber-500 hover:border-amber-300"
+                    }"
+                  >
+                    <svg class="w-4 h-4" fill="${isSaved ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                    </svg>
+                  </button>
+                </div>
+
+                <h3 class="text-base font-extrabold text-slate-900 group-hover:text-sky-600 transition-colors leading-snug">
+                  ${ev.title}
+                </h3>
+                <p class="text-xs text-slate-500 leading-relaxed line-clamp-2">
+                  ${ev.desc}
+                </p>
+              </div>
+
+              <!-- 会場・詳細ボタン -->
+              <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold text-slate-600 truncate" title="${ev.venue}">
+                  🏢 ${ev.venue}
+                </span>
+                <button
+                  type="button"
+                  data-detail-title="${ev.title}"
+                  class="shrink-0 px-3 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-500 text-sky-600 hover:text-white text-xs font-extrabold transition-colors cursor-pointer"
+                >
+                  詳細 →
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    // 全体再描画
+    function updateAll() {
+      renderSidebarMenu();
+      renderEventGrid();
+    }
+
+    // 初期化（PCはサイドバー展開状態でスタート）
+    updateAll();
+
+  </script>
+  <script>
+  //=====================================================================
+  //    JavaScript：サイドバー制御
+  //====================================================================== -->
+
+    const DESKTOP_BP = 768;
+
+    // アプリケーション状態
+    const state = {
+      desktopSidebarOpen: true,
+      mobileDrawerOpen: false
+    };
+
+    // DOM参照
+    const toggleBtn = document.getElementById("sidebar-toggle-btn");
+    const leftSidebar = document.getElementById("left-sidebar");
+    const mobileBackdrop = document.getElementById("mobile-backdrop");
+    const mobileCloseBtn = document.getElementById("mobile-close-btn");
+    const toastBanner = document.getElementById("toast-banner");
+
+    // トースト表示
+    let toastTimer = null;
+    function showToast(message) {
+      toastBanner.textContent = message;
+      toastBanner.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastBanner.classList.add("hidden");
+      }, 2600);
+    }
+
+    // サイドバー開閉状態の同期（Tailwindクラスのみで制御）
+    function syncSidebarUI() {
+      const isDesktop = window.innerWidth >= DESKTOP_BP;
+
+      if (isDesktop) {
+        // PC表示時はモバイル用バックドロップ・スクロールロックを解除
+        mobileBackdrop.classList.add("hidden");
+        document.body.classList.remove("overflow-hidden");
+        leftSidebar.classList.remove("translate-x-0");
+        leftSidebar.classList.add("-translate-x-full", "md:translate-x-0");
+
+        if (state.desktopSidebarOpen) {
+          leftSidebar.classList.remove("md:w-0", "md:opacity-0", "md:overflow-hidden", "md:border-r-0");
+          leftSidebar.classList.add("md:w-72", "md:opacity-100");
+          leftSidebar.setAttribute("aria-hidden", "false");
+          toggleBtn.setAttribute("aria-expanded", "true");
+          toggleBtn.title = "サイドメニューを折りたたむ";
+          toggleBtn.classList.add("bg-sky-50", "text-sky-600");
+          toggleBtn.classList.remove("bg-slate-100", "text-slate-600");
+        } else {
+          leftSidebar.classList.remove("md:w-72", "md:opacity-100");
+          leftSidebar.classList.add("md:w-0", "md:opacity-0", "md:overflow-hidden", "md:border-r-0");
+          leftSidebar.setAttribute("aria-hidden", "true");
+          toggleBtn.setAttribute("aria-expanded", "false");
+          toggleBtn.title = "サイドメニューを開く";
+          toggleBtn.classList.remove("bg-sky-50", "text-sky-600");
+          toggleBtn.classList.add("bg-slate-100", "text-slate-600");
+        }
+      } else {
+        // モバイル表示時は左スライドドロワーとして制御
+        leftSidebar.classList.remove("md:w-0", "md:opacity-0", "md:overflow-hidden", "md:border-r-0");
+        leftSidebar.classList.add("md:w-72", "md:opacity-100");
+
+        if (state.mobileDrawerOpen) {
+          leftSidebar.classList.remove("-translate-x-full");
+          leftSidebar.classList.add("translate-x-0");
+          mobileBackdrop.classList.remove("hidden");
+          document.body.classList.add("overflow-hidden");
+          leftSidebar.setAttribute("aria-hidden", "false");
+          toggleBtn.setAttribute("aria-expanded", "true");
+          toggleBtn.title = "メニューを閉じる";
+          toggleBtn.classList.add("bg-sky-50", "text-sky-600");
+          toggleBtn.classList.remove("bg-slate-100", "text-slate-600");
+        } else {
+          leftSidebar.classList.remove("translate-x-0");
+          leftSidebar.classList.add("-translate-x-full");
+          mobileBackdrop.classList.add("hidden");
+          document.body.classList.remove("overflow-hidden");
+          leftSidebar.setAttribute("aria-hidden", "true");
+          toggleBtn.setAttribute("aria-expanded", "false");
+          toggleBtn.title = "メニューを開く";
+          toggleBtn.classList.remove("bg-sky-50", "text-sky-600");
+          toggleBtn.classList.add("bg-slate-100", "text-slate-600");
+        }
+      }
+    }
+
+    // ハンバーガーボタンクリック
+    toggleBtn.addEventListener("click", () => {
+      if (window.innerWidth >= DESKTOP_BP) {
+        state.desktopSidebarOpen = !state.desktopSidebarOpen;
+      } else {
+        state.mobileDrawerOpen = !state.mobileDrawerOpen;
+      }
+      syncSidebarUI();
+    });
+
+    // クローズボタンでスマホドロワー閉じる操作
+    mobileCloseBtn.addEventListener("click", () => {
+      state.mobileDrawerOpen = false;
+      syncSidebarUI();
+    });
+
+	// ドロワー裏の薄灰色部分をクリックされたらスマホドロワー閉じる操作
+    mobileBackdrop.addEventListener("click", () => {
+      state.mobileDrawerOpen = false;
+      syncSidebarUI();
+    });
+
+    // リサイズ時のUI再同期(PCならドロワーを閉じる)
+    window.addEventListener("resize", () => {
+      if (window.innerWidth >= DESKTOP_BP) {
+        state.mobileDrawerOpen = false;
+      }
+      syncSidebarUI();
+    });
+
+	// モバイルドロワーをESCキーで閉じる
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && state.mobileDrawerOpen) {
+        state.mobileDrawerOpen = false;
+        syncSidebarUI();
+      }
+    });
+
+	// メニューを選んだらドロワーを閉じる
+    document.querySelectorAll("[data-close-drawer]").forEach(el => {
+      el.addEventListener("click", () => {
+        state.mobileDrawerOpen = false;
+        syncSidebarUI();
+      });
+    });
+
+    // 初期化（PCはサイドバー展開状態でスタート）
+    syncSidebarUI();
+  </script>
+</body>
+</html>

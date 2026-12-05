@@ -72,7 +72,7 @@ mobs.add('poring_A', 13, 8, 110, 'player.png', 'ぽりたん')
 mobs.say('poring_1', 'こんにちわ', 180);
 mobs.emotion('poring_1', '3'); // ハート(♥)を表示
 
-gameMap.say('イベント終了まであと10分です！ログアウトの準備は大丈夫でしょうか？準備完了次第ご退場ください。');
+//gameMap.say('イベント終了まであと10分です！ログアウトの準備は大丈夫でしょうか？準備完了次第ご退場ください。');
 
 setInterval(function() {
   mobs.say('poring_1', 'こんにちわ', 180);
@@ -80,13 +80,13 @@ setInterval(function() {
 
   mobs.emotion('poring_2', '3'); // 定期的にハート(♥)を出す
 
-  gameMap.say('【緊急】まもなく臨時メンテナンスを開始します', 300);
+//  gameMap.say('【緊急】まもなく臨時メンテナンスを開始します', 300);
   
 }, 10000);
 
-setInterval(function() {
-  gameMap.say('ご来場ありがとうございます！', 300, '運営スタッフ');
-}, 15000);
+//setInterval(function() {
+//  gameMap.say('ご来場ありがとうございます！', 300, '運営スタッフ');
+//}, 15000);
 
 /*
 setInterval(function() {
