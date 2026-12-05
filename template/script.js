@@ -1,21 +1,27 @@
 document.addEventListener('DOMContentLoaded', () => {
   // 1. ビューア中央クリックでヘッダーと操作バーを開閉
+  // 1. ビューア中央クリックでヘッダー（および漫画表示時は操作バー）を開閉
   const siteHeader = document.getElementById('siteHeader');
   const viewerControls = document.getElementById('viewerControls');
   const centerTapZone = document.getElementById('centerTapZone');
+  let isMangaUnlocked = true; // 漫画本体が表示中かどうかのフラグ
 
-  if (centerTapZone && siteHeader && viewerControls) {
+  if (centerTapZone && siteHeader) {
     centerTapZone.addEventListener('click', (e) => {
       e.stopPropagation();
       siteHeader.classList.toggle('is-visible');
-      viewerControls.classList.toggle('is-visible');
+      // 漫画本体が表示中のときだけ下部操作バーも連動して開閉
+      if (isMangaUnlocked && viewerControls) {
+        viewerControls.classList.toggle('is-visible');
+      }
     });
 
-    viewerControls.addEventListener('click', (e) => {
-      e.stopPropagation();
-    });
+    if (viewerControls) {
+      viewerControls.addEventListener('click', (e) => {
+        e.stopPropagation();
+      });
+    }
   }
-
   // 2. DOM要素の取得と共通ヘルパー関数
   const worksTrack = document.getElementById('worksTrack');
   const worksPrevBtn = document.getElementById('worksPrevBtn');
@@ -188,27 +194,36 @@ document.addEventListener('DOMContentLoaded', () => {
     const viewerPasswordBox = document.getElementById('viewerPasswordBox');
     const viewerNoPermissionBox = document.getElementById('viewerNoPermissionBox');
     const viewerNoPermissionMsg = document.getElementById('viewerNoPermissionMsg');
+    const tapHintBadge = document.getElementById('tapHintBadge');
 
     if (!viewerSection) return;
 
     if (showBook === 0) {
       // 削除済み：ヘッダを常時表示し、ビューア自体を非表示
+      isMangaUnlocked = false;
       viewerSection.setAttribute('hidden', '');
       if (siteHeader) {
         siteHeader.classList.add('is-static-visible');
       }
     } else if (showBook === 1) {
       // 一般公開：通常通りビューア表示
+      isMangaUnlocked = true;
       viewerSection.removeAttribute('hidden');
       viewerActiveContent.removeAttribute('hidden');
       viewerPasswordBox.setAttribute('hidden', '');
       viewerNoPermissionBox.setAttribute('hidden', '');
+      if (tapHintBadge) tapHintBadge.textContent = '中央クリックでヘッダー・操作バー表示切替';
     } else if (showBook === 2) {
       // パスワード公開：パスワードフォームと送信ボタンのみ表示
+      isMangaUnlocked = false;
       viewerSection.removeAttribute('hidden');
       viewerActiveContent.setAttribute('hidden', '');
       viewerPasswordBox.removeAttribute('hidden');
       viewerNoPermissionBox.setAttribute('hidden', '');
+      if (tapHintBadge) {
+        tapHintBadge.textContent = '背景中央クリックでヘッダー表示切替';
+        tapHintBadge.style.marginTop = '160px'; // パスワード入力欄と重ならないよう下へ配置
+      }
 
       const pwForm = document.getElementById('viewerPasswordForm');
       const pwInput = document.getElementById('viewerPasswordInput');
@@ -218,9 +233,14 @@ document.addEventListener('DOMContentLoaded', () => {
         pwForm.addEventListener('submit', (e) => {
           e.preventDefault();
           if (pwInput.value === String(correctPassword)) {
+            isMangaUnlocked = true;
             viewerPasswordBox.setAttribute('hidden', '');
             viewerActiveContent.removeAttribute('hidden');
             if (pwError) pwError.setAttribute('hidden', '');
+            if (tapHintBadge) {
+              tapHintBadge.textContent = '中央クリックでヘッダー・操作バー表示切替';
+              tapHintBadge.style.marginTop = '80px';
+            }
           } else {
             if (pwError) pwError.removeAttribute('hidden');
           }
@@ -228,10 +248,15 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     } else if (showBook === 3) {
       // 閲覧権限なし：isLoginに応じたメッセージを表示
+      isMangaUnlocked = false;
       viewerSection.removeAttribute('hidden');
       viewerActiveContent.setAttribute('hidden', '');
       viewerPasswordBox.setAttribute('hidden', '');
       viewerNoPermissionBox.removeAttribute('hidden');
+      if (tapHintBadge) {
+        tapHintBadge.textContent = '背景中央クリックでヘッダー表示切替';
+        tapHintBadge.style.marginTop = '120px';
+      }
 
       if (viewerNoPermissionMsg) {
         viewerNoPermissionMsg.textContent =
@@ -241,7 +266,6 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
   }
-
   // 6. JSONデータの読み込みと画面反映
   async function loadPageData() {
     try {

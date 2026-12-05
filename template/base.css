@@ -193,6 +193,9 @@ button { cursor: pointer; font-family: inherit; }
   justify-content: center;
   text-align: center;
   color: #ffffff;
+  position: relative;
+  z-index: 15;
+  pointer-events: none;
 }
 
 .viewer-gate-title { font-size: 1rem; font-weight: bold; margin-bottom: 16px; }
@@ -203,6 +206,7 @@ button { cursor: pointer; font-family: inherit; }
   gap: 8px;
   width: 100%;
   max-width: 320px;
+  pointer-events: auto;
 }
 
 .viewer-password-input {

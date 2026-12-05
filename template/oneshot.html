@@ -23,13 +23,15 @@
   <section class="viewer-section" id="viewerSection">
     <div class="viewer-canvas" id="viewerCanvas">
       
+      <!-- 共通：中央クリック判定ゾーン（showBook: 1, 2, 3 すべてで機能） -->
+      <div class="viewer-center-tap-zone" id="centerTapZone" title="中央をクリックでメニュー表示切替">
+        <span class="tap-hint-badge" id="tapHintBadge">中央クリックでヘッダー・操作バー表示切替</span>
+      </div>
+
       <!-- 1. 通常の漫画ビューア表示（showBook: 1 またはパスワード認証成功時） -->
       <div class="viewer-active-content" id="viewerActiveContent">
         <p class="viewer-placeholder-text">ここに漫画ビューア（ページ画像）が表示されます</p>
         <span class="viewer-page-count">1 / 45 ページ</span>
-        <div class="viewer-center-tap-zone" id="centerTapZone" title="中央をクリックでメニュー表示切替">
-          <span class="tap-hint-badge">中央クリックでヘッダー・操作バー表示切替</span>
-        </div>
         <div class="viewer-controls" id="viewerControls">
           <button class="viewer-btn" type="button">← 次のページ</button>
           <span>横読み / 縦読み切替</span>
