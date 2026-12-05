@@ -20,10 +20,15 @@
   </header>
 
   <!-- 漫画ビューアエリア -->
-  <!-- 漫画ビューアエリア -->
   <section class="viewer-section" id="viewerSection">
     <div class="viewer-canvas" id="viewerCanvas">
       
+      <!-- 0. ローディング表示（全ページBlob取得中に表示） -->
+      <div class="viewer-loading-box" id="viewerLoadingBox" hidden>
+        <div class="viewer-spinner"></div>
+        <p class="viewer-loading-text" id="viewerLoadingText">漫画データを読み込み中... (0 / 0)</p>
+      </div>
+
       <!-- 3分割タップゾーン（左：次へ / 中央：メニュー開閉 / 右：前へ） -->
       <div class="viewer-tap-zones" id="viewerTapZones">
         <div class="tap-zone-left" id="tapZoneNext" title="次のページへ"></div>

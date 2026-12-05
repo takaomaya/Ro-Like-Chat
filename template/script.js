@@ -317,7 +317,59 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function applyViewerState(showBook, isLogin, correctPassword) {
+  // Blob URL配列（メモリ解放用に保持）
+  let blobPageUrls = [];
+
+  // 全画像をBlobとして一括ダウンロード＆進捗表示する関数
+  async function preloadPagesAsBlobs(rawUrls) {
+    const loadingBox = document.getElementById('viewerLoadingBox');
+    const loadingText = document.getElementById('viewerLoadingText');
+    const viewerActiveContent = document.getElementById('viewerActiveContent');
+
+    const total = rawUrls.length;
+    let loadedCount = 0;
+
+    if (viewerActiveContent) viewerActiveContent.setAttribute('hidden', '');
+    if (loadingBox) loadingBox.removeAttribute('hidden');
+    if (loadingText) loadingText.textContent = `漫画データを読み込み中... (0 / ${total})`;
+
+    // 既存のBlob URLがあればメモリ解放
+    blobPageUrls.forEach((u) => URL.revokeObjectURL(u));
+    blobPageUrls = [];
+
+    try {
+      const promises = rawUrls.map(async (url) => {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`Image load failed: ${url}`);
+        const blob = await res.blob();
+        const objectUrl = URL.createObjectURL(blob);
+
+        loadedCount += 1;
+        if (loadingText) {
+          loadingText.textContent = `漫画データを読み込み中... (${loadedCount} / ${total})`;
+        }
+        return objectUrl;
+      });
+
+      // 全ページのダウンロード完了を待機
+      blobPageUrls = await Promise.all(promises);
+      mangaPages = blobPageUrls;
+
+      // ローディングを隠して漫画ビューアを描画
+      if (loadingBox) loadingBox.setAttribute('hidden', '');
+      if (viewerActiveContent) viewerActiveContent.removeAttribute('hidden');
+      isMangaUnlocked = true;
+      renderMangaPages();
+    } catch (err) {
+      console.error('画像のBlob読み込みに失敗しました:', err);
+      if (loadingText) {
+        loadingText.textContent = '画像の読み込みに失敗しました。再読み込みしてください。';
+      }
+    }
+  }
+
+  // 5. 漫画ビューア表示状態（showBook: 0 / 1 / 2 / 3）の制御
+  function applyViewerState(showBook, isLogin, correctPassword, rawPages) {
     const viewerSection = document.getElementById('viewerSection');
     const viewerActiveContent = document.getElementById('viewerActiveContent');
     const viewerPasswordBox = document.getElementById('viewerPasswordBox');
@@ -331,12 +383,12 @@ document.addEventListener('DOMContentLoaded', () => {
       viewerSection.setAttribute('hidden', '');
       if (siteHeader) siteHeader.classList.add('is-static-visible');
     } else if (showBook === 1) {
-      isMangaUnlocked = true;
+      isMangaUnlocked = false; // Blob完了までは操作ロック
       viewerSection.removeAttribute('hidden');
-      viewerActiveContent.removeAttribute('hidden');
       viewerPasswordBox.setAttribute('hidden', '');
       viewerNoPermissionBox.setAttribute('hidden', '');
-      renderMangaPages();
+      // 全ページBlob読み込み開始
+      preloadPagesAsBlobs(rawPages);
     } else if (showBook === 2) {
       isMangaUnlocked = false;
       viewerSection.removeAttribute('hidden');
@@ -352,11 +404,10 @@ document.addEventListener('DOMContentLoaded', () => {
         pwForm.addEventListener('submit', (e) => {
           e.preventDefault();
           if (pwInput.value === String(correctPassword)) {
-            isMangaUnlocked = true;
             viewerPasswordBox.setAttribute('hidden', '');
-            viewerActiveContent.removeAttribute('hidden');
             if (pwError) pwError.setAttribute('hidden', '');
-            renderMangaPages();
+            // パスワード一致後に全ページBlob読み込み開始
+            preloadPagesAsBlobs(rawPages);
           } else {
             if (pwError) pwError.removeAttribute('hidden');
           }
@@ -377,7 +428,6 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
   }
-
   async function loadPageData() {
     try {
       const response = await fetch('author-works.json');
@@ -387,10 +437,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const isLogin = Number(data.isLogin ?? 0);
       const showBook = Number(data.showBook ?? 1);
       const password = data.password ?? '';
-      mangaPages = Array.isArray(data.pages) ? data.pages : [];
+      const rawPages = Array.isArray(data.pages) ? data.pages : [];
 
       if (isLogin === 1) applyLoggedInUI();
-      applyViewerState(showBook, isLogin, password);
+      applyViewerState(showBook, isLogin, password, rawPages);
 
       if (data.comment && commentHeading && commentList) {
         currentCommentCount = data.comment.count ?? 0;

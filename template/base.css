@@ -83,12 +83,48 @@ button { cursor: pointer; font-family: inherit; }
   color: #ffffff;
 }
 
+/* 非表示制御に .viewer-loading-box[hidden] を追加 */
 .viewer-section[hidden],
+.viewer-loading-box[hidden],
 .viewer-active-content[hidden],
 .viewer-gate-box[hidden],
 .viewer-password-error[hidden],
 .manga-page-slot[hidden] {
   display: none !important;
+}
+
+/* ローディングアニメーション表示 */
+.viewer-loading-box {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: #dddddd;
+  z-index: 15;
+  pointer-events: none;
+}
+.viewer-spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid rgba(255, 255, 255, 0.2);
+  border-top-color: var(--primary-color);
+  border-radius: 50%;
+  animation: viewerSpin 0.8s linear infinite;
+}
+
+.viewer-loading-text {
+  font-size: 0.85rem;
+  font-weight: bold;
+  letter-spacing: 0.05em;
+}
+
+@keyframes viewerSpin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .viewer-canvas {
