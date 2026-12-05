@@ -175,6 +175,108 @@ button { cursor: pointer; font-family: inherit; }
   overflow: hidden;
 }
 
+/* 非表示制御に .manga-end-card[hidden] と .end-card-auth-actions[hidden] を追加 */
+.manga-end-card[hidden],
+.end-card-auth-actions[hidden] {
+  display: none !important;
+}
+
+/* 読了エンドカード */
+.manga-end-card {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(17, 17, 17, 0.96);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 12; /* タップゾーン(z-index:10)より手前に配置してボタン操作を有効化 */
+  will-change: transform;
+}
+
+.end-card-inner {
+  width: 100%;
+  max-width: 440px;
+  background-color: #1f1f23;
+  border: 1px solid #38383f;
+  border-radius: 10px;
+  padding: 24px 20px;
+  text-align: center;
+  color: #ffffff;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+}
+
+.end-card-label {
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  color: var(--primary-color);
+  margin-bottom: 6px;
+}
+
+.end-card-title {
+  font-size: 1.2rem;
+  font-weight: bold;
+  line-height: 1.35;
+  margin-bottom: 4px;
+}
+
+.end-card-author {
+  font-size: 0.85rem;
+  color: #aaaaaa;
+  margin-bottom: 18px;
+}
+
+.end-card-auth-actions,
+.end-card-share-actions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.end-card-btn {
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: bold;
+  border: none;
+  color: #ffffff;
+  transition: opacity 0.2s;
+}
+
+.end-card-btn:hover { opacity: 0.85; }
+.btn-bookmark-end { background-color: var(--primary-color); }
+.btn-follow-end { background-color: #33333a; border: 1px solid #55555e; }
+.btn-share-x { background-color: #000000; border: 1px solid #444444; }
+.btn-share-line { background-color: #06c755; }
+
+.end-card-nav-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #33333a;
+}
+
+.end-card-link-btn {
+  background: none;
+  border: none;
+  color: #bbbbbb;
+  font-size: 0.8rem;
+  font-weight: bold;
+  padding: 4px 6px;
+}
+
+.end-card-link-btn:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
 /* 見開きステージ（背面・前面共通：不透明な背景色で後ろが透けないようにする） */
 .manga-spread-stage {
   position: absolute;
