@@ -43,6 +43,51 @@ document.addEventListener('DOMContentLoaded', () => {
     return window.innerWidth > window.innerHeight;
   }
 
+  // 基準となる漫画1ページの縦横比（横822 × 縦1200）
+  const PAGE_BASE_WIDTH = 822;
+  const PAGE_BASE_HEIGHT = 1200;
+  const PAGE_ASPECT_RATIO = PAGE_BASE_WIDTH / PAGE_BASE_HEIGHT;
+
+  // 現在の画面サイズと状態（通常80% / 全画面100%）からビューアと各ページ枠のpxサイズを算出
+  function updateViewerDimensions() {
+    if (!viewerCanvas) return;
+
+    const isFullscreen = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+    const viewportW = window.innerWidth;
+    const viewportH = window.innerHeight;
+    const spread = isSpreadMode();
+
+    // 1. 基準となる縦幅（全画面は100%、通常時は下にスクロール余白を残すため80%）
+    const heightRatio = isFullscreen ? 1.0 : 0.8;
+    let targetHeight = Math.floor(viewportH * heightRatio);
+
+    // 2. 縦幅と 822:1200 の比から1ページあたりの横幅を算出
+    let pageWidth = Math.floor(targetHeight * PAGE_ASPECT_RATIO);
+    let totalContentWidth = spread ? pageWidth * 2 : pageWidth;
+
+    // 3. 算出した横幅が画面の横幅を超える場合は、画面幅に収まるよう822:1200の比率を保ったまま縮小
+    if (totalContentWidth > viewportW) {
+      totalContentWidth = viewportW;
+      pageWidth = spread ? Math.floor(viewportW / 2) : viewportW;
+      targetHeight = Math.floor(pageWidth / PAGE_ASPECT_RATIO);
+    }
+
+    // 4. ビューア外枠（通常表示時）と、背面・前面の各ページスロットに計算結果を適用
+    if (!isFullscreen) {
+      viewerCanvas.style.height = `${targetHeight}px`;
+    } else {
+      viewerCanvas.style.height = '100vh';
+    }
+
+    const slots = [backLeftSlot, backRightSlot, frontLeftSlot, frontRightSlot];
+    slots.forEach((slot) => {
+      if (slot) {
+        slot.style.width = `${pageWidth}px`;
+        slot.style.height = `${targetHeight}px`;
+      }
+    });
+  }
+
   // 指定したステージにページ画像をセットする共通関数
   function applyPagesToStage(stageEl, leftSlot, rightSlot, leftImg, rightImg, pageIdx, spread) {
     const total = mangaPages.length;
@@ -85,6 +130,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (spread) {
       currentPageIndex = Math.floor(currentPageIndex / 2) * 2;
     }
+
+    // 現在の画面サイズ・全画面状態に合わせて画像サイズを再計算
+    updateViewerDimensions();
 
     if (direction === 'next' || direction === 'prev') {
       isAnimating = true;

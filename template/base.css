@@ -76,14 +76,13 @@ button { cursor: pointer; font-family: inherit; }
 .viewer-section {
   background-color: var(--bg-viewer);
   width: 100%;
-  padding: 16px 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   color: #ffffff;
 }
 
-/* 非表示制御に .viewer-loading-box[hidden] を追加 */
 .viewer-section[hidden],
 .viewer-loading-box[hidden],
 .viewer-active-content[hidden],
@@ -91,6 +90,37 @@ button { cursor: pointer; font-family: inherit; }
 .viewer-password-error[hidden],
 .manga-page-slot[hidden] {
   display: none !important;
+}
+
+.viewer-canvas {
+  width: 100%;
+  max-width: 100%;
+  min-height: 320px;
+  background-color: #111111;
+  border-bottom: 1px solid #333333;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+}
+
+/* 全画面表示時のビューアサイズ最大化・漆黒背景化 */
+.viewer-canvas:fullscreen,
+.viewer-canvas:-webkit-full-screen {
+  width: 100vw !important;
+  height: 100vh !important;
+  max-width: 100vw;
+  background-color: #000000;
+  border: none;
+}
+
+.viewer-canvas:fullscreen .viewer-controls,
+.viewer-canvas:-webkit-full-screen .viewer-controls {
+  padding: 12px 24px;
+  background-color: rgba(0, 0, 0, 0.88);
 }
 
 /* ローディングアニメーション表示 */
@@ -106,6 +136,7 @@ button { cursor: pointer; font-family: inherit; }
   z-index: 15;
   pointer-events: none;
 }
+
 .viewer-spinner {
   width: 40px;
   height: 40px;
@@ -127,49 +158,6 @@ button { cursor: pointer; font-family: inherit; }
   }
 }
 
-.viewer-canvas {
-  width: 100%;
-  max-width: 1040px;
-  height: min(78vh, 740px);
-  background-color: #111111;
-  border: 1px solid #333333;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  overflow: hidden;
-  user-select: none;
-}
-
-/* 全画面表示時のビューアサイズ最大化・漆黒背景化 */
-.viewer-canvas:fullscreen {
-  max-width: 100vw;
-  width: 100vw;
-  height: 100vh;
-  background-color: #000000;
-  border: none;
-}
-
-.viewer-canvas:-webkit-full-screen {
-  max-width: 100vw;
-  width: 100vw;
-  height: 100vh;
-  background-color: #000000;
-  border: none;
-}
-
-.viewer-canvas:fullscreen .manga-spread-stage,
-.viewer-canvas:-webkit-full-screen .manga-spread-stage {
-  padding: 0;
-}
-
-.viewer-canvas:fullscreen .viewer-controls,
-.viewer-canvas:-webkit-full-screen .viewer-controls {
-  padding: 12px 24px;
-  background-color: rgba(0, 0, 0, 0.88);
-}
-
 .viewer-active-content {
   width: 100%;
   height: 100%;
@@ -187,7 +175,7 @@ button { cursor: pointer; font-family: inherit; }
   overflow: hidden;
 }
 
-/* 見開きステージ（背面・前面共通） */
+/* 見開きステージ（背面・前面共通、サイズはJSで厳密に算出） */
 .manga-spread-stage {
   position: absolute;
   inset: 0;
@@ -196,7 +184,7 @@ button { cursor: pointer; font-family: inherit; }
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 12px;
+  padding: 0;
   background-color: inherit;
 }
 
@@ -209,35 +197,20 @@ button { cursor: pointer; font-family: inherit; }
   will-change: transform;
 }
 
-/* スライドイン時に影をつけてページが重なる立体感を出す */
 .stage-front.is-sliding {
   box-shadow: 0 0 24px rgba(0, 0, 0, 0.85);
 }
-/* 横長画面（見開き時）：左右ページを50%幅で中央にぴったり合わせる */
-.manga-spread-stage.is-spread .manga-page-slot {
-  width: 50%;
-  max-width: 50%;
-}
 
-.manga-spread-stage.is-spread .left-page {
-  justify-content: flex-end;
-}
-
-.manga-spread-stage.is-spread .right-page {
-  justify-content: flex-start;
-}
-
-/* 縦長画面（単ページ時）：1枚を100%幅で中央最大表示 */
-.manga-spread-stage.is-single .manga-page-slot {
-  width: 100%;
-  max-width: 100%;
+.manga-page-slot {
+  display: flex;
+  align-items: center;
   justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
 }
 
 .manga-page-slot img {
-  max-width: 100%;
-  max-height: 100%;
-  width: auto;
+  width: 100%;
   height: 100%;
   object-fit: contain;
   display: block;
