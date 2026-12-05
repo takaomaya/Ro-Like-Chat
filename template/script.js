@@ -89,6 +89,12 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // 見開き時の開始インデックスを正規化（0, 1, 3, 5, 7... の奇数ページ基準に揃える）
+  function normalizeSpreadIndex(idx) {
+    if (idx <= 0) return 0; // 表紙（1ページ目）は単独スタート
+    return idx % 2 === 1 ? idx : idx - 1; // 2・3ページ目→1、4・5ページ目→3
+  }
+
   // 指定したステージにページ画像をセットする共通関数
   function applyPagesToStage(stageEl, leftSlot, rightSlot, leftImg, rightImg, pageIdx, spread) {
     const total = mangaPages.length;
@@ -96,28 +102,52 @@ document.addEventListener('DOMContentLoaded', () => {
       stageEl.classList.add('is-spread');
       stageEl.classList.remove('is-single');
 
-      const rightIdx = pageIdx;
-      const leftIdx = pageIdx + 1;
+      if (pageIdx === 0) {
+        // 最初の見開き：右側は白紙（空スロット）、左側に1ページ目（表紙）を表示
+        rightSlot.removeAttribute('hidden');
+        rightImg.removeAttribute('src');
+        rightImg.alt = '';
+        rightImg.style.visibility = 'hidden';
 
-      rightSlot.removeAttribute('hidden');
-      rightImg.src = mangaPages[rightIdx];
-      rightImg.alt = `${rightIdx + 1}ページ`;
-
-      if (leftIdx < total) {
         leftSlot.removeAttribute('hidden');
-        leftImg.src = mangaPages[leftIdx];
-        leftImg.alt = `${leftIdx + 1}ページ`;
+        leftImg.src = mangaPages[0];
+        leftImg.alt = '1ページ（表紙）';
+        leftImg.style.visibility = 'visible';
       } else {
-        leftSlot.setAttribute('hidden', '');
+        // 2見開き目以降：右側に偶数ページ（2,4,6...）、左側に奇数ページ（3,5,7...）
+        const rightIdx = pageIdx;     // インデックス1 = 2ページ目
+        const leftIdx = pageIdx + 1;  // インデックス2 = 3ページ目
+
+        rightSlot.removeAttribute('hidden');
+        rightImg.src = mangaPages[rightIdx];
+        rightImg.alt = `${rightIdx + 1}ページ`;
+        rightImg.style.visibility = 'visible';
+
+        if (leftIdx < total) {
+          leftSlot.removeAttribute('hidden');
+          leftImg.src = mangaPages[leftIdx];
+          leftImg.alt = `${leftIdx + 1}ページ`;
+          leftImg.style.visibility = 'visible';
+        } else {
+          // 偶数ページで終わる場合（例：8ページ目）は左側を空スロットにする
+          leftSlot.removeAttribute('hidden');
+          leftImg.removeAttribute('src');
+          leftImg.alt = '';
+          leftImg.style.visibility = 'hidden';
+        }
       }
     } else {
+      // 縦長画面（単ページモード）：右側スロットに1枚大きく表示
       stageEl.classList.add('is-single');
       stageEl.classList.remove('is-spread');
 
       leftSlot.setAttribute('hidden', '');
+      leftImg.style.visibility = 'hidden';
+
       rightSlot.removeAttribute('hidden');
       rightImg.src = mangaPages[pageIdx];
       rightImg.alt = `${pageIdx + 1}ページ`;
+      rightImg.style.visibility = 'visible';
     }
   }
 
@@ -129,7 +159,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const spread = isSpreadMode();
     if (spread) {
-      currentPageIndex = Math.floor(currentPageIndex / 2) * 2;
+      currentPageIndex = normalizeSpreadIndex(currentPageIndex);
     }
 
     // 現在の画面サイズ・全画面状態に合わせて画像サイズを再計算
@@ -139,8 +169,20 @@ document.addEventListener('DOMContentLoaded', () => {
       isAnimating = true;
 
       // 現在の前面表示を背面ステージにコピーして固定
-      backLeftImg.src = frontLeftImg.src;
-      backRightImg.src = frontRightImg.src;
+      if (frontLeftImg.getAttribute('src')) {
+        backLeftImg.src = frontLeftImg.src;
+      } else {
+        backLeftImg.removeAttribute('src');
+      }
+      backLeftImg.style.visibility = frontLeftImg.style.visibility;
+
+      if (frontRightImg.getAttribute('src')) {
+        backRightImg.src = frontRightImg.src;
+      } else {
+        backRightImg.removeAttribute('src');
+      }
+      backRightImg.style.visibility = frontRightImg.style.visibility;
+
       if (frontLeftSlot.hasAttribute('hidden')) {
         backLeftSlot.setAttribute('hidden', '');
       } else {
@@ -178,15 +220,21 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (spread) {
-      const rightIdx = currentPageIndex;
-      const leftIdx = currentPageIndex + 1;
-      if (viewerPageIndicator) {
-        viewerPageIndicator.textContent = leftIdx < total
-          ? `${rightIdx + 1}-${leftIdx + 1} / ${total}`
-          : `${rightIdx + 1} / ${total}`;
+      if (currentPageIndex === 0) {
+        if (viewerPageIndicator) viewerPageIndicator.textContent = `1 / ${total}`;
+        if (btnPrevPage) btnPrevPage.disabled = true;
+        if (btnNextPage) btnNextPage.disabled = total <= 1;
+      } else {
+        const rightIdx = currentPageIndex;
+        const leftIdx = currentPageIndex + 1;
+        if (viewerPageIndicator) {
+          viewerPageIndicator.textContent = leftIdx < total
+            ? `${rightIdx + 1}-${leftIdx + 1} / ${total}`
+            : `${rightIdx + 1} / ${total}`;
+        }
+        if (btnPrevPage) btnPrevPage.disabled = false;
+        if (btnNextPage) btnNextPage.disabled = currentPageIndex + 2 >= total;
       }
-      if (btnPrevPage) btnPrevPage.disabled = currentPageIndex <= 0;
-      if (btnNextPage) btnNextPage.disabled = currentPageIndex + 2 >= total;
     } else {
       if (viewerPageIndicator) {
         viewerPageIndicator.textContent = `${currentPageIndex + 1} / ${total}`;
@@ -198,25 +246,35 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function goNextPage() {
     if (!isMangaUnlocked || isAnimating || mangaPages.length === 0) return;
-    const step = isSpreadMode() ? 2 : 1;
-    if (currentPageIndex + step < mangaPages.length) {
-      currentPageIndex += step;
-      renderMangaPages('next');
+    if (isSpreadMode()) {
+      // 表紙（0）の次は1（2-3ページ目）、それ以降は+2ずつ進む
+      const nextIdx = currentPageIndex === 0 ? 1 : currentPageIndex + 2;
+      if (nextIdx < mangaPages.length) {
+        currentPageIndex = nextIdx;
+        renderMangaPages('next');
+      }
+    } else {
+      if (currentPageIndex + 1 < mangaPages.length) {
+        currentPageIndex += 1;
+        renderMangaPages('next');
+      }
     }
   }
 
   function goPrevPage() {
     if (!isMangaUnlocked || isAnimating || mangaPages.length === 0) return;
-    const step = isSpreadMode() ? 2 : 1;
-    if (currentPageIndex - step >= 0) {
-      currentPageIndex -= step;
+    if (isSpreadMode()) {
+      if (currentPageIndex <= 0) return;
+      // 2-3ページ目（1）の前は表紙（0）、それ以降は-2ずつ戻る
+      currentPageIndex = currentPageIndex === 1 ? 0 : Math.max(0, currentPageIndex - 2);
       renderMangaPages('prev');
-    } else if (currentPageIndex > 0) {
-      currentPageIndex = 0;
-      renderMangaPages('prev');
+    } else {
+      if (currentPageIndex > 0) {
+        currentPageIndex -= 1;
+        renderMangaPages('prev');
+      }
     }
   }
-
   // 3. ビューアのクリック・スワイプ・キーボード・全画面イベント
   if (centerTapZone && siteHeader) {
     centerTapZone.addEventListener('click', (e) => {
