@@ -167,7 +167,7 @@ button { cursor: pointer; font-family: inherit; }
 
 .top-info-grid {
   display: grid;
-  grid-template-columns: 1fr 256px; /* 320px × 4/5 = 256px */
+  grid-template-columns: 1fr 256px;
   gap: 24px;
   align-items: stretch;
   margin-bottom: 24px;
