@@ -106,11 +106,29 @@ PC画面では、この作品紹介ボックスのすぐ右側に「作者情報
     <section class="card-box comment-section-card">
       <div class="comment-header">
         <h2 class="section-heading" id="commentHeading">応援コメント（0件）</h2>
-        <button class="post-comment-btn" type="button">＋ コメントを投稿</button>
+        <button class="post-comment-btn" id="toggleCommentFormBtn" type="button">＋ コメントを投稿</button>
       </div>
+
+      <!-- 投稿用入力フォーム（初期非表示・ボタン押下で展開） -->
+      <div class="comment-form-area" id="commentFormArea" hidden>
+        <form id="commentPostForm" class="comment-form">
+          <textarea
+            id="commentTextarea"
+            class="comment-textarea"
+            rows="3"
+            maxlength="500"
+            placeholder="コメントを書いて作品を応援しよう！(1投稿500字、1日1回応援できます。)"
+            required
+          ></textarea>
+          <div class="comment-form-footer">
+            <p class="comment-notice">※通報が一定数を超えたコメントは非表示になります</p>
+            <button type="submit" class="comment-submit-btn">投稿する</button>
+          </div>
+        </form>
+      </div>
+
       <ul class="comment-list" id="commentList"></ul>
     </section>
-
     <!-- 下段：同じ作者の作品（Amazon商品カルーセル風・横送り） -->
     <section class="card-box author-works-card">
       <div class="section-header-simple">

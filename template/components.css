@@ -129,6 +129,66 @@
 }
 
 .comment-body { font-size: 0.925rem; }
+
+/* コメント投稿用入力フォーム */
+.comment-form-area {
+  background-color: #f9f9fb;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.comment-form-area[hidden] {
+  display: none;
+}
+
+.comment-textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #cccccc;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 0.925rem;
+  line-height: 1.5;
+  resize: vertical;
+  background-color: #ffffff;
+  margin-bottom: 10px;
+}
+
+.comment-textarea:focus {
+  outline: none;
+  border-color: var(--primary-color);
+}
+
+.comment-form-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.comment-notice {
+  font-size: 0.75rem;
+  color: var(--text-sub);
+}
+
+.comment-submit-btn {
+  background-color: var(--primary-color);
+  color: #ffffff;
+  border: none;
+  padding: 8px 20px;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  font-weight: bold;
+  margin-left: auto;
+}
+
+.comment-submit-btn:hover {
+  opacity: 0.9;
+}
+
 /* 同じ作者の作品（Amazon風横送りカルーセル） */
 .section-header-simple { margin-bottom: 16px; padding-bottom: 12px; border-bottom: 2px solid #222222; }
 .carousel-wrapper { position: relative; display: flex; align-items: center; }

@@ -16,12 +16,18 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 2. カルーセルと応援コメントのDOM要素取得
+  // 2. DOM要素の取得
   const worksTrack = document.getElementById('worksTrack');
   const worksPrevBtn = document.getElementById('worksPrevBtn');
   const worksNextBtn = document.getElementById('worksNextBtn');
   const commentHeading = document.getElementById('commentHeading');
   const commentList = document.getElementById('commentList');
+  const toggleCommentFormBtn = document.getElementById('toggleCommentFormBtn');
+  const commentFormArea = document.getElementById('commentFormArea');
+  const commentPostForm = document.getElementById('commentPostForm');
+  const commentTextarea = document.getElementById('commentTextarea');
+
+  let currentCommentCount = 0;
 
   function updateCarouselButtons() {
     if (!worksTrack || !worksPrevBtn || !worksNextBtn) return;
@@ -30,7 +36,6 @@ document.addEventListener('DOMContentLoaded', () => {
     worksNextBtn.disabled = worksTrack.scrollLeft >= maxScrollLeft - 2;
   }
 
-  // XSS対策用のHTMLエスケープ関数
   function escapeHTML(str) {
     return String(str)
       .replace(/&/g, '&amp;')
@@ -40,7 +45,68 @@ document.addEventListener('DOMContentLoaded', () => {
       .replace(/'/g, '&#39;');
   }
 
-  // 3. 外部JSONファイルから作品データ・コメントデータを取得して描画
+  function createCommentItemHTML(item) {
+    return `
+      <li class="comment-item">
+        <div class="comment-meta">
+          <span>${escapeHTML(item.writer)}</span>
+          <div class="comment-meta-right">
+            <span>${escapeHTML(item.date)}</span>
+            <a href="#" class="comment-report-link">通報</a>
+          </div>
+        </div>
+        <p class="comment-body">${escapeHTML(item.comment)}</p>
+      </li>
+    `;
+  }
+
+  // 3. 投稿フォームの表示切替と送信処理
+  if (toggleCommentFormBtn && commentFormArea && commentTextarea) {
+    toggleCommentFormBtn.addEventListener('click', () => {
+      const isHidden = commentFormArea.hasAttribute('hidden');
+      if (isHidden) {
+        commentFormArea.removeAttribute('hidden');
+        toggleCommentFormBtn.textContent = '× 閉じる';
+        commentTextarea.focus();
+      } else {
+        commentFormArea.setAttribute('hidden', '');
+        toggleCommentFormBtn.textContent = '＋ コメントを投稿';
+      }
+    });
+  }
+
+  if (commentPostForm && commentTextarea && commentList && commentHeading) {
+    commentPostForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = commentTextarea.value.trim();
+      if (!text) return;
+
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      const dateStr = `${now.getFullYear()}/${pad(now.getMonth() + 1)}/${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+      // 空表示メッセージがあればクリア
+      const emptyMsg = commentList.querySelector('.empty-comment-msg');
+      if (emptyMsg) emptyMsg.remove();
+
+      // 新規コメントを一覧の先頭に挿入
+      const newItemHTML = createCommentItemHTML({
+        writer: 'ゲスト読者',
+        date: dateStr,
+        comment: text
+      });
+      commentList.insertAdjacentHTML('afterbegin', newItemHTML);
+
+      // 件数カウントを更新してフォームを閉じる
+      currentCommentCount += 1;
+      commentHeading.textContent = `応援コメント（${currentCommentCount}件）`;
+      commentTextarea.value = '';
+      commentFormArea.setAttribute('hidden', '');
+      toggleCommentFormBtn.textContent = '＋ コメントを投稿';
+    });
+  }
+
+  // 4. 外部JSONファイルから作品データ・コメントデータを取得して描画
   async function loadPageData() {
     try {
       const response = await fetch('author-works.json');
@@ -49,32 +115,21 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       const data = await response.json();
 
-      // (A) 応援コメントの描画（count と items を反映）
+      // (A) 応援コメントの描画
       if (data.comment && commentHeading && commentList) {
-        const count = data.comment.count ?? 0;
+        currentCommentCount = data.comment.count ?? 0;
         const items = Array.isArray(data.comment.items) ? data.comment.items : [];
 
-        commentHeading.textContent = `応援コメント（${count}件）`;
+        commentHeading.textContent = `応援コメント（${currentCommentCount}件）`;
 
         if (items.length === 0) {
-          commentList.innerHTML = '<li class="comment-item"><p class="comment-body">この作品へのコメントはまだありません。</p></li>';
+          commentList.innerHTML = '<li class="comment-item empty-comment-msg"><p class="comment-body">この作品へのコメントはまだありません。</p></li>';
         } else {
-          commentList.innerHTML = items.map(item => `
-            <li class="comment-item">
-              <div class="comment-meta">
-                <span>${escapeHTML(item.writer)}</span>
-                <div class="comment-meta-right">
-                  <span>${escapeHTML(item.date)}</span>
-                  <a href="#" class="comment-report-link">通報</a>
-                </div>
-              </div>
-              <p class="comment-body">${escapeHTML(item.comment)}</p>
-            </li>
-          `).join('');
+          commentList.innerHTML = items.map(createCommentItemHTML).join('');
         }
       }
 
-      // (B) 同じ作者の作品カルーセルの描画（works を反映）
+      // (B) 同じ作者の作品カルーセルの描画
       if (Array.isArray(data.works) && worksTrack && worksPrevBtn && worksNextBtn) {
         worksTrack.innerHTML = data.works.map((work, i) => `
           <a href="${escapeHTML(work.url)}" class="work-item-card">
@@ -122,6 +177,5 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('resize', updateCarouselButtons);
   }
 
-  // データ読み込み実行
   loadPageData();
 });
