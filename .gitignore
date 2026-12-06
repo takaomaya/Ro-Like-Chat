@@ -1,3 +1,6 @@
 # コメント
 
-template/*.txt		# テキストファイルすべて
+# テキストファイルすべて
+/template/todo.txt
+/template/images/image.pdn
+README.txt
