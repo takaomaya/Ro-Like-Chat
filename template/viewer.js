@@ -19,6 +19,7 @@ window.WebComic.Viewer = (() => {
       centerTapZone: document.getElementById('centerTapZone'),
       tapZoneNext: document.getElementById('tapZoneNext'),
       tapZonePrev: document.getElementById('tapZonePrev'),
+      mangaEndCard: document.getElementById('mangaEndCard'), // ← この1行を追加
       btnBackFromEndCard: document.getElementById('btnBackFromEndCard'),
       btnReadAgain: document.getElementById('btnReadAgain'),
       viewerPageIndicator: document.getElementById('viewerPageIndicator'),
@@ -187,6 +188,20 @@ window.WebComic.Viewer = (() => {
       cancelAnimationFrame(resizeRafId);
       resizeRafId = requestAnimationFrame(() => updateUIState('none'));
     }, { passive: true });
+
+    if (dom.centerTapZone && dom.siteHeader) {
+      dom.centerTapZone.addEventListener('click', (e) => { e.stopPropagation(); toggleMenus(); });
+    }
+
+    // エンドカード表示中も、カード枠の外側（余白）をクリックしたらメニュー（全画面終了ボタン等）を開閉
+    if (dom.mangaEndCard) {
+      dom.mangaEndCard.addEventListener('click', (e) => {
+        if (e.target === dom.mangaEndCard) {
+          e.stopPropagation();
+          toggleMenus();
+        }
+      });
+    }
   }
 
   function applyState(showBook, isLogin, bookId, rawPages, onAuthUnlocked) {
