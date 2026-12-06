@@ -43,20 +43,34 @@ window.WebComic.PageUI = (() => {
     return null;
   }
 
-  function renderWorkStatus(status, dateStr) {
+  const WORK_STATUS_MAP = {
+    0: 'ネーム作成中',
+    1: '下絵作業中',
+    2: '仕上げ作業中',
+    3: '校了状態'
+  };
+
+  function renderWorkStatus(statusCode, dateStr) {
     const panel = document.getElementById('workStatusPanel');
     const badgeEl = document.getElementById('workStatusBadge');
     const dateEl = document.getElementById('workStatusDate');
     const alertEl = document.getElementById('workStaleAlert');
-    if (!panel || !badgeEl || !dateEl || !alertEl || !status) return;
+    if (!panel || !badgeEl || !dateEl || !alertEl) return;
 
-    const isCompleted = status === '校了状態';
+    if (statusCode === undefined || statusCode === null || statusCode === '') return;
+
+    const code = Number(statusCode);
+    const statusLabel = WORK_STATUS_MAP[code];
+    if (!statusLabel) return;
+
+    const isCompleted = code === 3; // 3: 校了状態
     const dateLabel = isCompleted ? '発行日' : '最終更新日';
 
-    badgeEl.textContent = status;
+    badgeEl.textContent = statusLabel;
     badgeEl.classList.toggle('is-completed', isCompleted);
     dateEl.textContent = dateStr ? `${dateLabel}：${dateStr}` : '';
 
+    // 3（校了状態）以外（0, 1, 2）かつ7日以上経過で警告表示
     if (!isCompleted && dateStr) {
       const period = getStalePeriodLabel(dateStr);
       if (period) {
@@ -71,7 +85,6 @@ window.WebComic.PageUI = (() => {
 
     panel.removeAttribute('hidden');
   }
-
   function setupCommentFormEvents() {
     const toggleBtn = document.getElementById('toggleCommentFormBtn');
     const formArea = document.getElementById('commentFormArea');
