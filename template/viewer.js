@@ -468,8 +468,17 @@ window.WebComic.Viewer = (() => {
       if (pwForm && pwInput) {
         pwForm.addEventListener('submit', async (e) => {
           e.preventDefault();
-          const inputVal = pwInput.value;
-          if (!inputVal) return;
+          const inputVal = pwInput.value.trim();
+
+          // 入力値が空の場合だけフロント側でチェックしてエラー表示
+          if (!inputVal) {
+            if (pwError) {
+              pwError.textContent = 'パスワードを入力してください。';
+              pwError.removeAttribute('hidden');
+            }
+            pwInput.focus();
+            return;
+          }
 
           if (pwError) pwError.setAttribute('hidden', '');
           if (pwSubmitBtn) pwSubmitBtn.disabled = true;
@@ -480,17 +489,20 @@ window.WebComic.Viewer = (() => {
               viewerPasswordBox.setAttribute('hidden', '');
               preloadPagesAsBlobs(authorizedPages);
             } else if (pwError) {
+              pwError.textContent = 'パスワードが正しくありません。';
               pwError.removeAttribute('hidden');
             }
           } catch (err) {
             console.error('パスワード認証通信エラー:', err);
-            if (pwError) pwError.removeAttribute('hidden');
+            if (pwError) {
+              pwError.textContent = '通信エラーが発生しました。再度お試しください。';
+              pwError.removeAttribute('hidden');
+            }
           } finally {
             if (pwSubmitBtn) pwSubmitBtn.disabled = false;
           }
         });
-      }
-    } else if (showBook === 3) {
+      }    } else if (showBook === 3) {
       isMangaUnlocked = false;
       viewerSection.removeAttribute('hidden');
       viewerActiveContent.setAttribute('hidden', '');
