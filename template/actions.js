@@ -14,12 +14,76 @@ window.WebComic.Actions = (() => {
   // ===================================================
   // 1. 共通アクションの入れ物（今後API通信をここに実装）
   // ===================================================
+  // ブックマーク状態の保持とUI一括反映（作品情報カード ＋ エンドカード両方に反映）
+  let isBookmarkedState = false;
+  let isBookmarkRequesting = false;
 
+  function updateBookmarkUI(bookmarked) {
+    isBookmarkedState = Boolean(bookmarked);
+
+    // 1. 作品情報カード内のブックマークボタン
+    const mainBtn = document.querySelector('.bookmark-btn');
+    if (mainBtn) {
+      mainBtn.classList.toggle('is-active', isBookmarkedState);
+      mainBtn.innerHTML = isBookmarkedState
+        ? '<span>★</span> ブックマーク済み'
+        : '<span>☆</span> ブックマークする';
+    }
+
+    // 2. エンドカード内のブックマークボタン
+    const endBtn = document.querySelector('.btn-bookmark-end');
+    if (endBtn) {
+      endBtn.classList.toggle('is-active', isBookmarkedState);
+      endBtn.textContent = isBookmarkedState
+        ? '★ ブックマーク済み'
+        : '☆ 作品をブックマーク';
+    }
+  }
+
+ // 初回ロード時の状態セット用
+  function setBookmarkState(flag) {
+    updateBookmarkUI(Number(flag) === 1);
+  }
+
+  // ボタン押下時のサーバー問い合わせ＆状態反映
   function toggleBookmark() {
     runWithFullscreenExit(async () => {
-      const bookId = typeof BOOK_ID !== 'undefined' ? String(BOOK_ID) : '';
-      // TODO: サーバーへブックマーク登録/解除APIを送信 (bookId)
-      console.log('[Actions] ブックマーク切替処理:', bookId);
+      if (isBookmarkRequesting) return;
+      isBookmarkRequesting = true;
+
+      const mainBtn = document.querySelector('.bookmark-btn');
+      const endBtn = document.querySelector('.btn-bookmark-end');
+      if (mainBtn) mainBtn.disabled = true;
+      if (endBtn) endBtn.disabled = true;
+
+      try {
+        const bookId = typeof BOOK_ID !== 'undefined' ? String(BOOK_ID) : '';
+        const params = new URLSearchParams({
+          book_id: bookId,
+          current: isBookmarkedState ? '1' : '0'
+        });
+
+        // 本番ではサーバー側のブックマーク切替APIエンドポイントへ変更
+        const res = await fetch(`bookmark-toggle.json?${params.toString()}`, {
+          method: 'GET',
+          // credentials: 'include'
+        });
+
+        if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+        const result = await res.json();
+
+        // サーバーから返ってきた同じキー名（isBookmarked）に合わせて画面を更新
+        if (result.status !== 'ng' && result.isBookmarked !== undefined) {
+          updateBookmarkUI(Number(result.isBookmarked) === 1);
+        }
+      } catch (err) {
+        console.error('ブックマーク通信エラー:', err);
+        alert('ブックマークの更新に失敗しました。時間をおいて再度お試しください。');
+      } finally {
+        isBookmarkRequesting = false;
+        if (mainBtn) mainBtn.disabled = false;
+        if (endBtn) endBtn.disabled = false;
+      }
     });
   }
 
@@ -188,6 +252,7 @@ window.WebComic.Actions = (() => {
 
   return {
     init,
+    setBookmarkState,
     toggleBookmark,
     toggleFollow,
     openFanLetter,
@@ -195,4 +260,5 @@ window.WebComic.Actions = (() => {
     openShareMenu,
     openEmbedModal
   };
+
 })();

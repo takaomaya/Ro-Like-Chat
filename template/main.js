@@ -33,6 +33,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       PageUI.renderAuthorWorks(data.works);
     }
 
+    // 初回ロード時のブックマーク状態をボタンに反映
+    if (Actions && isLogin === 1) {
+      Actions.setBookmarkState(data.isBookmarked);
+    }
+
     // 一般公開（showBook === 1）のときのみ最初から印刷機能を有効化
     if (PrintGuide && showBook === 1) {
       PrintGuide.setup(data.status, data.print);

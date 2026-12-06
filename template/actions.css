@@ -22,6 +22,11 @@
 }
 .bookmark-btn:hover { background-color: #fff0f1; }
 .bookmark-btn.is-active { background-color: var(--primary-color); color: #ffffff; }
+.btn-bookmark-end.is-active {
+  background-color: #ffffff;
+  color: var(--primary-color);
+  border: 1.5px solid var(--primary-color);
+}
 
 .follow-btn {
   width: 100%;

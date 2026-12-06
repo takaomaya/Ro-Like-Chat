@@ -3,6 +3,7 @@
   "showBook": 2,
   "status": 3,
   "date": "2026/10/20",
+  "isBookmarked": 0,
   "print": {
     "allowPdf": 1,
     "sevenEleven": {
