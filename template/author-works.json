@@ -1,17 +1,6 @@
 {
   "isLogin": 1,
-  "showBook": 1,
-  "password": "secret123",
-  "pages": [
-    "https://takaomaya.github.io/Ro-Like-Chat/template/images/01.webp",
-    "https://takaomaya.github.io/Ro-Like-Chat/template/images/02.webp",
-    "https://takaomaya.github.io/Ro-Like-Chat/template/images/03.webp",
-    "https://takaomaya.github.io/Ro-Like-Chat/template/images/04.webp",
-    "https://takaomaya.github.io/Ro-Like-Chat/template/images/05.webp",
-    "https://takaomaya.github.io/Ro-Like-Chat/template/images/06.webp",
-    "https://takaomaya.github.io/Ro-Like-Chat/template/images/07.webp",
-    "https://takaomaya.github.io/Ro-Like-Chat/template/images/08.webp"
-  ],
+  "showBook": 2,
   "works": [
     {
       "title": "星屑のアルケミスト",

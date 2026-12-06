@@ -419,7 +419,27 @@ window.WebComic.Viewer = (() => {
     }
   }
 
-  function applyState(showBook, isLogin, correctPassword, rawPages) {
+  async function fetchAuthorizedPages(bookId, inputPassword) {
+    const params = new URLSearchParams({
+      book_id: bookId,
+      password: inputPassword
+    });
+    const authUrl = `pages-auth.json?${params.toString()}`;
+
+    const res = await fetch(authUrl, {
+      method: 'GET'
+    });
+
+    if (!res.ok) return null;
+
+    const result = await res.json();
+    if (result.status === 'ng' || !Array.isArray(result.pages) || result.pages.length === 0) {
+      return null;
+    }
+    return result.pages;
+  }
+
+  function applyState(showBook, isLogin, bookId, rawPages) {
     const { viewerSection, viewerActiveContent, viewerPasswordBox, viewerNoPermissionBox, viewerNoPermissionMsg, siteHeader } = dom;
     if (!viewerSection) return;
 
@@ -443,16 +463,30 @@ window.WebComic.Viewer = (() => {
       const pwForm = document.getElementById('viewerPasswordForm');
       const pwInput = document.getElementById('viewerPasswordInput');
       const pwError = document.getElementById('viewerPasswordError');
+      const pwSubmitBtn = pwForm ? pwForm.querySelector('button[type="submit"]') : null;
 
       if (pwForm && pwInput) {
-        pwForm.addEventListener('submit', (e) => {
+        pwForm.addEventListener('submit', async (e) => {
           e.preventDefault();
-          if (pwInput.value === correctPassword) {
-            viewerPasswordBox.setAttribute('hidden', '');
-            if (pwError) pwError.setAttribute('hidden', '');
-            preloadPagesAsBlobs(rawPages);
-          } else if (pwError) {
-            pwError.removeAttribute('hidden');
+          const inputVal = pwInput.value;
+          if (!inputVal) return;
+
+          if (pwError) pwError.setAttribute('hidden', '');
+          if (pwSubmitBtn) pwSubmitBtn.disabled = true;
+
+          try {
+            const authorizedPages = await fetchAuthorizedPages(bookId, inputVal);
+            if (authorizedPages) {
+              viewerPasswordBox.setAttribute('hidden', '');
+              preloadPagesAsBlobs(authorizedPages);
+            } else if (pwError) {
+              pwError.removeAttribute('hidden');
+            }
+          } catch (err) {
+            console.error('パスワード認証通信エラー:', err);
+            if (pwError) pwError.removeAttribute('hidden');
+          } finally {
+            if (pwSubmitBtn) pwSubmitBtn.disabled = false;
           }
         });
       }

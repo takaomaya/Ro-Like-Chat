@@ -7,7 +7,15 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (PageUI) PageUI.init();
 
   try {
-    const response = await fetch('author-works.json');
+    const bookId = typeof BOOK_ID !== 'undefined' ? String(BOOK_ID) : '';
+    const params = new URLSearchParams({ book_id: bookId });
+    const requestUrl = `author-works.json?${params.toString()}`;
+
+    const response = await fetch(requestUrl, {
+      method: 'GET',
+      // credentials: 'include'
+    });
+
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);
     }
@@ -15,7 +23,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const isLogin = Number(data.isLogin ?? 0);
     const showBook = Number(data.showBook ?? 1);
-    const password = String(data.password ?? '');
     const rawPages = Array.isArray(data.pages) ? data.pages : [];
 
     if (PageUI) {
@@ -25,7 +32,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     if (Viewer) {
-      Viewer.applyState(showBook, isLogin, password, rawPages);
+      Viewer.applyState(showBook, isLogin, bookId, rawPages);
     }
   } catch (error) {
     console.error('JSONデータの読み込みに失敗しました:', error);
