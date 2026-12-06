@@ -27,6 +27,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     if (PageUI) {
       if (isLogin === 1) PageUI.applyLoggedInUI();
+      PageUI.renderWorkStatus(data.status, data.date);
       PageUI.renderComments(data.comment);
       PageUI.renderAuthorWorks(data.works);
     }
