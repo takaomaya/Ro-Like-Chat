@@ -12,6 +12,11 @@ window.WebComic.Viewer = (() => {
   let slideTimerId = null;
   let resizeRafId = null;
 
+  let slideTimerId = null;
+  let resizeRafId = null;
+  let autoHideTimerId = null;
+  const AUTO_HIDE_DELAY = 3000; // 自動非表示までの時間（3秒）
+
   let mangaPages = [];
   let blobPageUrls = [];
   let decodedImageCache = [];
@@ -423,17 +428,73 @@ window.WebComic.Viewer = (() => {
     }
   }
 
+  // 自動非表示タイマーの解除
+  function clearAutoHideTimer() {
+    if (autoHideTimerId !== null) {
+      clearTimeout(autoHideTimerId);
+      autoHideTimerId = null;
+    }
+  }
+
+  // メニュー（ヘッダー・操作バー）を非表示にする
+  function hideMenus() {
+    clearAutoHideTimer();
+    if (dom.siteHeader && !dom.siteHeader.classList.contains('is-static-visible')) {
+      dom.siteHeader.classList.remove('is-visible');
+    }
+    if (dom.viewerControls) {
+      dom.viewerControls.classList.remove('is-visible');
+    }
+  }
+
+  // 自動非表示タイマーを開始（または延長）する
+  function startAutoHideTimer() {
+    clearAutoHideTimer();
+    autoHideTimerId = setTimeout(() => {
+      hideMenus();
+    }, AUTO_HIDE_DELAY);
+  }
+
+  // メニューの表示・非表示を切り替え、表示時はタイマーを開始する
+  function toggleMenus() {
+    const { siteHeader, viewerControls } = dom;
+    if (!siteHeader || siteHeader.classList.contains('is-static-visible')) return;
+
+    const willShow = !siteHeader.classList.contains('is-visible');
+    if (willShow) {
+      siteHeader.classList.add('is-visible');
+      if (isMangaUnlocked && viewerControls) {
+        viewerControls.classList.add('is-visible');
+      }
+      startAutoHideTimer();
+    } else {
+      hideMenus();
+    }
+  }
+
   function bindEvents() {
     const { siteHeader, viewerCanvas, viewerControls, centerTapZone, tapZoneNext, tapZonePrev, btnNextPage, btnPrevPage, btnBackFromEndCard, btnReadAgain, viewerPageSlider, btnFullscreen } = dom;
 
+    // 中央クリックでメニュー開閉（開いた瞬間から3秒タイマー作動）
     if (centerTapZone && siteHeader) {
       centerTapZone.addEventListener('click', (e) => {
         e.stopPropagation();
-        siteHeader.classList.toggle('is-visible');
-        if (isMangaUnlocked && viewerControls) {
-          viewerControls.classList.toggle('is-visible');
-        }
+        toggleMenus();
       });
+    }
+
+    // ヘッダーや操作バーを触っている間はタイマーを延長して勝手に閉じないようにする
+    if (siteHeader) {
+      siteHeader.addEventListener('pointerdown', () => {
+        if (siteHeader.classList.contains('is-visible')) startAutoHideTimer();
+      }, { passive: true });
+    }
+
+    if (viewerControls) {
+      viewerControls.addEventListener('click', (e) => e.stopPropagation());
+      viewerControls.addEventListener('pointerdown', () => {
+        if (viewerControls.classList.contains('is-visible')) startAutoHideTimer();
+      }, { passive: true });
     }
 
     if (tapZoneNext) tapZoneNext.addEventListener('click', goNextPage);
