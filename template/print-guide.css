@@ -101,11 +101,47 @@
   gap: 18px;
 }
 
+/* タブバー */
+.print-tab-bar {
+  display: flex;
+  border-bottom: 1px solid var(--border-color);
+  background-color: #f4f4f6;
+  padding: 0 12px;
+  gap: 4px;
+}
+
+.print-tab-btn {
+  flex: 1;
+  padding: 11px 10px;
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  font-size: 0.85rem;
+  font-weight: bold;
+  color: var(--text-sub);
+  transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+}
+
+.print-tab-btn:hover {
+  color: var(--text-main);
+  background-color: rgba(0, 0, 0, 0.03);
+}
+
+.print-tab-btn.is-active {
+  color: var(--primary-color);
+  border-bottom-color: var(--primary-color);
+  background-color: #ffffff;
+}
+
+/* タブパネル（非アクティブ時は非表示） */
+.print-tab-panel[hidden] {
+  display: none !important;
+}
+
 .print-section-block {
   border: 1px solid var(--border-color);
-  border-radius: 6px;
-  padding: 16px;
   background-color: #ffffff;
+  border: none; padding: 0; 
 }
 
 .print-section-heading {
