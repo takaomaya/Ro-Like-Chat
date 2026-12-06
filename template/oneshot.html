@@ -159,6 +159,15 @@
             <h1 class="work-title">サンプル読み切り漫画タイトル</h1>
             <p class="work-author">著者：山田 太郎</p>
 
+            <!-- 進捗状況・日付・未更新警告エリア（JSONから自動反映） -->
+            <div class="work-status-panel" id="workStatusPanel" hidden>
+              <div class="work-status-row">
+                <span class="work-status-badge" id="workStatusBadge"></span>
+                <span class="work-status-date" id="workStatusDate"></span>
+              </div>
+              <p class="work-stale-alert" id="workStaleAlert" hidden></p>
+            </div>
+
             <p class="work-description">ここに漫画のあらすじや解説コメントが入ります。
 PC画面では、この作品紹介ボックスのすぐ右側に「作者情報」が並び、その下に「応援コメント」がスッキリと配置されます。</p>
           </div>

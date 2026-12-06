@@ -1,6 +1,8 @@
 {
   "isLogin": 1,
   "showBook": 2,
+  "status": "下絵作業中",
+  "date": "2026/10/20",
   "works": [
     {
       "title": "星屑のアルケミスト",

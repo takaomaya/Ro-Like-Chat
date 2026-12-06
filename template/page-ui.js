@@ -186,6 +186,53 @@ window.WebComic.PageUI = (() => {
     updateButtons();
   }
 
+  // page-ui.js 内に追加する進捗・警告判定ロジック
+  function getStalePeriodLabel(dateStr) {
+    const parsed = new Date(String(dateStr).replace(/\//g, '-'));
+    if (Number.isNaN(parsed.getTime())) return null;
+
+    const diffMs = Date.now() - parsed.getTime();
+    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+    if (diffDays >= 180) return '半年';
+    if (diffDays >= 90) return '3か月';
+    if (diffDays >= 30) return '1か月';
+    if (diffDays >= 21) return '3週間';
+    if (diffDays >= 14) return '2週間';
+    if (diffDays >= 7) return '1週間';
+    return null;
+  }
+
+  function renderWorkStatus(status, dateStr) {
+    const panel = document.getElementById('workStatusPanel');
+    const badgeEl = document.getElementById('workStatusBadge');
+    const dateEl = document.getElementById('workStatusDate');
+    const alertEl = document.getElementById('workStaleAlert');
+    if (!panel || !badgeEl || !dateEl || !alertEl || !status) return;
+
+    const isCompleted = status === '校了状態';
+    const dateLabel = isCompleted ? '発行日' : '最終更新日';
+
+    badgeEl.textContent = status;
+    badgeEl.classList.toggle('is-completed', isCompleted);
+    dateEl.textContent = dateStr ? `${dateLabel}：${dateStr}` : '';
+
+    // 校了状態以外（ネーム作成中／下絵作業中／仕上げ作業中）かつ7日以上経過で警告表示
+    if (!isCompleted && dateStr) {
+      const period = getStalePeriodLabel(dateStr);
+      if (period) {
+        alertEl.textContent = `⚠ この作品は${period}以上更新が行われていません。`;
+        alertEl.removeAttribute('hidden');
+      } else {
+        alertEl.setAttribute('hidden', '');
+      }
+    } else {
+      alertEl.setAttribute('hidden', '');
+    }
+
+    panel.removeAttribute('hidden');
+  }
+
   function init() {
     // 今後ブックマーク・フォロー・埋め込みタグのイベントをここに追加可能
   }

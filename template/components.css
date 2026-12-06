@@ -54,6 +54,55 @@ a.work-series-name:hover { background-color: #ffe2e5; }
 }
 
 .work-author { font-size: 0.925rem; color: var(--text-sub); font-weight: bold; margin-bottom: 12px; }
+/* 進捗状況・最終更新日/発行日・未更新警告 */
+.work-status-panel {
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.work-status-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.work-status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 4px;
+  font-size: 0.78rem;
+  font-weight: bold;
+  background-color: #eef4ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+}
+
+/* 校了状態（完成時）のバッジ色 */
+.work-status-badge.is-completed {
+  background-color: #ecfdf5;
+  color: #047857;
+  border-color: #a7f3d0;
+}
+.work-status-date {
+  font-size: 0.85rem;
+  font-weight: bold;
+  color: var(--text-sub);
+}
+/* 未完成かつ一定期間未更新時の警告バナー */
+.work-stale-alert {
+  font-size: 0.82rem;
+  font-weight: bold;
+  color: #b45309;
+  background-color: #fffbeb;
+  border: 1px solid #fde68a;
+  border-left: 4px solid #f59e0b;
+  padding: 8px 12px;
+  border-radius: 4px;
+}
 .work-description { font-size: 0.925rem; color: #333333; white-space: pre-line; }
 
 .work-actions {
