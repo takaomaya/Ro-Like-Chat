@@ -59,8 +59,9 @@
 .follow-btn:hover { opacity: 0.85; }
 
 .follow-btn.is-active {
-  background-color: #ffffff;
-  color: #222222;
+  background-color: #2b6cb0;
+  color: #ffffff;
+  border-color: #2b6cb0;
 }
 
 /* エンドカード側のフォローボタン（未フォロー：黒地白字 ／ フォロー中：白地黒字） */
@@ -72,11 +73,10 @@
 .btn-follow-end:hover { opacity: 0.85; }
 
 .btn-follow-end.is-active {
-  background-color: #ffffff;
-  color: #222222;
-  border: 1.5px solid #ffffff;
+  background-color: #2b6cb0;
+  color: #ffffff;
+  border-color: #2b6cb0;
 }
-
 .fanletter-btn {
   background-color: #f8f9fa;
   border: 1px solid #cccccc;
