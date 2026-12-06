@@ -279,7 +279,8 @@ window.WebComic.PageUI = (() => {
     if (!commentData || !commentHeading || !commentList) return;
 
     const totalCount = Number(commentData.count ?? 0);
-    const canPost = Number(commentData.canPost ?? 1) === 1;
+    // 0: コメント可 / 1: コメント不可（発言済み）
+    const canPost = Number(commentData.canPost ?? 0) === 0;
     const items = Array.isArray(commentData.items) ? commentData.items.slice(0, MAX_VISIBLE_COMMENTS) : [];
 
     commentHeading.textContent = `応援コメント（${totalCount}件）`;
