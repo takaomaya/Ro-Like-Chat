@@ -1,0 +1,213 @@
+/* ===================================================
+   print-guide.css : コンビニ・PDF印刷ガイド＆モーダル専用
+   =================================================== */
+
+.end-card-print-action {
+  margin-top: 10px;
+}
+
+.btn-print-end {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  font-weight: bold;
+  border: 1px solid #f59e0b;
+  background-color: #b45309;
+  color: #ffffff;
+  transition: opacity 0.2s;
+}
+
+.btn-print-end:hover {
+  opacity: 0.88;
+}
+
+.print-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background-color: #fffbeb;
+  border: 1.5px solid #f59e0b;
+  color: #b45309;
+  padding: 6px 12px;
+  border-radius: 4px;
+  font-size: 0.82rem;
+  font-weight: bold;
+  transition: background-color 0.2s;
+}
+
+.print-action-btn:hover {
+  background-color: #fef3c7;
+}
+
+/* モーダル背景・本体 */
+.print-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 2000;
+}
+
+.print-modal-dialog {
+  width: 100%;
+  max-width: 560px;
+  max-height: 88vh;
+  background-color: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: var(--text-main);
+}
+
+.print-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border-color);
+  background-color: #f9f9fb;
+}
+
+.print-modal-title {
+  font-size: 1.05rem;
+  font-weight: bold;
+}
+
+.print-modal-close {
+  background: none;
+  border: none;
+  font-size: 1.4rem;
+  line-height: 1;
+  color: #666666;
+  padding: 2px 6px;
+}
+
+.print-modal-close:hover {
+  color: #000000;
+}
+
+.print-modal-body {
+  padding: 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.print-section-block {
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  padding: 16px;
+  background-color: #ffffff;
+}
+
+.print-section-heading {
+  font-size: 0.95rem;
+  font-weight: bold;
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #eeeeee;
+}
+
+.print-expire-badge {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: bold;
+  background-color: #f3f4f6;
+  color: #374151;
+  padding: 2px 8px;
+  border-radius: 4px;
+  margin-bottom: 10px;
+}
+
+.print-expired-msg {
+  font-size: 0.85rem;
+  font-weight: bold;
+  color: #dc2626;
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  padding: 10px 12px;
+  border-radius: 4px;
+}
+
+.print-code-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.print-code-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  padding: 8px 12px;
+  border-radius: 4px;
+  font-size: 0.85rem;
+}
+
+.print-code-value {
+  font-family: monospace;
+  font-size: 1.05rem;
+  font-weight: bold;
+  letter-spacing: 0.08em;
+  color: #111111;
+}
+
+.print-sheet-link {
+  display: inline-block;
+  width: 100%;
+  text-align: center;
+  padding: 8px 12px;
+  background-color: #f3f4f6;
+  hover: background-color: #e5e7eb;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  font-weight: bold;
+  color: #1f2937;
+}
+
+.print-sheet-link:hover {
+  background-color: #e5e7eb;
+}
+
+.print-pdf-desc {
+  font-size: 0.8rem;
+  color: var(--text-sub);
+  margin-bottom: 10px;
+}
+
+.print-pdf-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.print-pdf-link {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 12px;
+  background-color: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 4px;
+  color: #1d4ed8;
+  font-size: 0.85rem;
+  font-weight: bold;
+}
+
+.print-pdf-link:hover {
+  background-color: #dbeafe;
+}

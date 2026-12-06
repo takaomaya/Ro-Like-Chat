@@ -8,12 +8,13 @@
   <link rel="stylesheet" href="base.css">
   <link rel="stylesheet" href="components.css">
   <link rel="stylesheet" href="actions.css">
+  <link rel="stylesheet" href="print-guide.css">
   <link rel="icon" href="favicon.ico">
   <script>
     // 書籍ページごとに埋め込む固定の12桁書籍ID（サンプル値）
     const BOOK_ID = 'Xk9mP2vL8qR4';
   </script>
-  </head>
+</head>
 <body>
 
   <!-- ヘッダー -->
@@ -61,6 +62,9 @@
             <button type="button" class="end-card-btn btn-share-x">Xで感想をポスト</button>
             <button type="button" class="end-card-btn btn-share-line">LINEで送る</button>
           </div>
+
+          <!-- 印刷関連エリア -->
+          <div class="end-card-print-action" id="endCardPrintAction" hidden></div>
 
           <!-- ページ戻り・最初から読む -->
           <div class="end-card-nav-actions">
@@ -175,6 +179,7 @@ PC画面では、この作品紹介ボックスのすぐ右側に「作者情報
         </div>
 
         <div class="work-actions" id="workActions">
+          <div class="action-print-slot" id="actionPrintSlot" hidden></div>
           <div class="sns-share-group">
             <button class="sns-btn sns-x" type="button" title="Xでポストする">
               <svg class="sns-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
@@ -225,12 +230,15 @@ PC画面では、この作品紹介ボックスのすぐ右側に「作者情報
     <p>&copy; WEB COMIC SAMPLE. All rights reserved.</p>
   </footer>
 
+  <div id="printGuideModalMount"></div>
+
 <!-- </body> 直前のJS読み込み部分（読み込み順に注意） -->
   <script src="viewer-loader.js"></script>
   <script src="viewer-stage.js"></script>
   <script src="viewer-gate.js"></script>
   <script src="viewer.js"></script>
   <script src="page-ui.js"></script>
+  <script src="print-guide.js"></script>
   <script src="main.js"></script>
 </body>
-</html></html>
+</html>

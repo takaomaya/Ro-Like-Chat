@@ -1,7 +1,7 @@
 window.WebComic = window.WebComic || {};
 
 document.addEventListener('DOMContentLoaded', async () => {
-  const { Viewer, PageUI } = window.WebComic;
+  const { Viewer, PageUI, PrintGuide } = window.WebComic;
 
   if (Viewer) Viewer.init();
   if (PageUI) PageUI.init();
@@ -30,6 +30,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       PageUI.renderWorkStatus(data.status, data.date);
       PageUI.renderComments(data.comment);
       PageUI.renderAuthorWorks(data.works);
+    }
+
+    if (PrintGuide) {
+      PrintGuide.setup(data.status, data.print);
     }
 
     if (Viewer) {
