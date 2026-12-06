@@ -215,17 +215,8 @@ PC画面では、この作品紹介ボックスのすぐ右側に「作者情報
       <ul class="comment-list" id="commentList"></ul>
     </section>
 
-    <!-- 下段：同じ作者の作品 -->
-    <section class="card-box author-works-card">
-      <div class="section-header-simple">
-        <h2 class="section-heading">同じ作者の作品</h2>
-      </div>
-      <div class="carousel-wrapper">
-        <button class="carousel-nav-btn prev-btn" id="worksPrevBtn" type="button" aria-label="前の作品へ">‹</button>
-        <div class="works-track" id="worksTrack"></div>
-        <button class="carousel-nav-btn next-btn" id="worksNextBtn" type="button" aria-label="次の作品へ">›</button>
-      </div>
-    </section>
+    <!-- 下段：同じ作者の作品（公開作品がある場合のみJSでここに動的生成） -->
+    <div id="authorWorksMount"></div>
 
   </main>
 

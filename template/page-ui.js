@@ -211,20 +211,43 @@ window.WebComic.PageUI = (() => {
   }
 
   function renderAuthorWorks(works) {
+    const mount = document.getElementById('authorWorksMount');
+    if (!mount) return;
+
+    // worksが配列でない、または0件（非公開設定）の場合は何も生成しない
+    if (!Array.isArray(works) || works.length === 0) {
+      mount.innerHTML = '';
+      return;
+    }
+
+    // セクション全体を動的に生成
+    mount.innerHTML = `
+      <section class="card-box author-works-card">
+        <div class="section-header-simple">
+          <h2 class="section-heading">同じ作者の作品</h2>
+        </div>
+        <div class="carousel-wrapper">
+          <button class="carousel-nav-btn prev-btn" id="worksPrevBtn" type="button" aria-label="前の作品へ">‹</button>
+          <div class="works-track" id="worksTrack">
+            ${works.map((work, i) => `
+              <a href="${escapeHTML(work.url)}" class="work-item-card">
+                <div class="work-item-thumb">
+                  <img src="${escapeHTML(work.imageUrl)}" alt="${escapeHTML(work.title)}" loading="lazy" onerror="this.parentElement.innerHTML='表紙 ${i + 1}<br>(172×246)'">
+                </div>
+                <h3 class="work-item-title">${escapeHTML(work.title)}</h3>
+                <p class="work-item-comment">${escapeHTML(work.comment)}</p>
+              </a>
+            `).join('')}
+          </div>
+          <button class="carousel-nav-btn next-btn" id="worksNextBtn" type="button" aria-label="次の作品へ">›</button>
+        </div>
+      </section>
+    `;
+
     const worksTrack = document.getElementById('worksTrack');
     const worksPrevBtn = document.getElementById('worksPrevBtn');
     const worksNextBtn = document.getElementById('worksNextBtn');
-    if (!Array.isArray(works) || !worksTrack || !worksPrevBtn || !worksNextBtn) return;
-
-    worksTrack.innerHTML = works.map((work, i) => `
-      <a href="${escapeHTML(work.url)}" class="work-item-card">
-        <div class="work-item-thumb">
-          <img src="${escapeHTML(work.imageUrl)}" alt="${escapeHTML(work.title)}" loading="lazy" onerror="this.parentElement.innerHTML='表紙 ${i + 1}<br>(172×246)'">
-        </div>
-        <h3 class="work-item-title">${escapeHTML(work.title)}</h3>
-        <p class="work-item-comment">${escapeHTML(work.comment)}</p>
-      </a>
-    `).join('');
+    if (!worksTrack || !worksPrevBtn || !worksNextBtn) return;
 
     const updateButtons = () => {
       const maxScrollLeft = worksTrack.scrollWidth - worksTrack.clientWidth;
