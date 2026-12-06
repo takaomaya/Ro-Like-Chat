@@ -233,7 +233,32 @@ button { cursor: pointer; font-family: inherit; }
 .end-card-label { font-size: 0.72rem; font-weight: 900; letter-spacing: 0.12em; color: var(--primary-color); margin-bottom: 6px; }
 .end-card-title { font-size: 1.2rem; font-weight: bold; line-height: 1.35; margin-bottom: 4px; }
 .end-card-author { font-size: 0.85rem; color: #aaaaaa; margin-bottom: 18px; }
-.end-card-auth-actions, .end-card-share-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
+.end-card-auth-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
+/* エンドカードのシェアボタンは1本化のため1列（全幅） */
+.end-card-share-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+/* 作品アクションバー（左：ファンレター・印刷 ／ 右：シェアする） */
+.work-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-color);
+}
+
+.work-actions-left,
+.work-actions-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
 .end-card-btn { padding: 10px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: bold; border: none; color: #ffffff; }
 .end-card-btn:hover { opacity: 0.85; }
 .btn-bookmark-end { background-color: var(--primary-color); }

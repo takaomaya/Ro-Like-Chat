@@ -204,6 +204,22 @@ window.WebComic.Viewer = (() => {
     }
   }
 
+  // 全画面表示中であれば解除する共通ユーティリティ
+  // （SNSシェア、埋め込みタグモーダル、印刷モーダル、外部リンク遷移等の直前に呼び出す）
+  async function exitFullscreenIfActive() {
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      try {
+        if (document.exitFullscreen) {
+          await document.exitFullscreen();
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+      } catch (err) {
+        console.warn('全画面解除エラー:', err);
+      }
+    }
+  }
+
   function applyState(showBook, isLogin, bookId, rawPages, onAuthUnlocked) {
     window.WebComic.ViewerGate.applyState(showBook, isLogin, bookId, rawPages, (loadedPages) => {
       mangaPages = loadedPages;
@@ -215,7 +231,6 @@ window.WebComic.Viewer = (() => {
     });
   }
 
-
   function init() {
     window.WebComic.ViewerStage.init();
     window.WebComic.ViewerGate.init();
@@ -223,5 +238,5 @@ window.WebComic.Viewer = (() => {
     bindEvents();
   }
 
-  return { init, applyState };
+  return { init, applyState, exitFullscreenIfActive };
 })();

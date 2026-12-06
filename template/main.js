@@ -1,10 +1,11 @@
 window.WebComic = window.WebComic || {};
 
 document.addEventListener('DOMContentLoaded', async () => {
-  const { Viewer, PageUI, PrintGuide } = window.WebComic;
+  const { Viewer, PageUI, PrintGuide, Actions } = window.WebComic;
 
   if (Viewer) Viewer.init();
   if (PageUI) PageUI.init();
+  if (Actions) Actions.init();
 
   try {
     const bookId = typeof BOOK_ID !== 'undefined' ? String(BOOK_ID) : '';

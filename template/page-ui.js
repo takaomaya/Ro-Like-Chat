@@ -150,6 +150,8 @@ window.WebComic.PageUI = (() => {
         '<button class="bookmark-btn" type="button"><span>☆</span> ブックマークする</button>'
       );
     }
+	// ブックマークボタン追加直後にイベント紐づけ
+	workTopMetaRow.querySelector('.bookmark-btn')?.addEventListener('click', () => window.WebComic.Actions?.toggleBookmark());
 
     const workActions = document.getElementById('workActions');
     if (workActions) {
@@ -159,6 +161,12 @@ window.WebComic.PageUI = (() => {
         '<button class="fanletter-btn" type="button">✉ ファンレターを送る</button>'
       );
     }
+    // ファンレターボタン追加先（#workActionsLeft に挿入）とイベント紐づけ
+    const workActionsLeft = document.getElementById('workActionsLeft');
+    if (workActionsLeft) {
+      workActionsLeft.insertAdjacentHTML('afterbegin', '<button class="fanletter-btn" type="button">✉ ファンレターを送る</button>');
+      workActionsLeft.querySelector('.fanletter-btn')?.addEventListener('click', () => window.WebComic.Actions?.openFanLetter());
+    }
 
     const authorInfoCard = document.getElementById('authorInfoCard');
     if (authorInfoCard) {
@@ -167,6 +175,8 @@ window.WebComic.PageUI = (() => {
         '<button class="follow-btn" type="button">＋ フォローする</button>'
       );
     }
+    // フォローボタン追加直後にイベント紐づけ
+    authorInfoCard.querySelector('.follow-btn')?.addEventListener('click', () => window.WebComic.Actions?.toggleFollow());
 
     const endCardAuthActions = document.getElementById('endCardAuthActions');
     if (endCardAuthActions) endCardAuthActions.removeAttribute('hidden');

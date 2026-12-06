@@ -107,16 +107,8 @@ window.WebComic.PrintGuide = (() => {
 
   async function openModal() {
     // 全画面表示中の場合は、先に全画面を解除しないとモーダルが描画されないため解除する
-    if (document.fullscreenElement || document.webkitFullscreenElement) {
-      try {
-        if (document.exitFullscreen) {
-          await document.exitFullscreen();
-        } else if (document.webkitExitFullscreen) {
-          document.webkitExitFullscreen();
-        }
-      } catch (err) {
-        console.warn('全画面解除エラー:', err);
-      }
+    if (window.WebComic.Viewer?.exitFullscreenIfActive) {
+      await window.WebComic.Viewer.exitFullscreenIfActive();
     }
 
     const backdrop = document.getElementById('printModalBackdrop');

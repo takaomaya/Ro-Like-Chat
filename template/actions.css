@@ -1,8 +1,7 @@
 /* ===================================================
-   actions.css : ブックマーク・フォロー・SNS・埋め込み・通報専用
+   actions.css : ブックマーク・フォロー・アダプティブシェア・埋め込み・通報
    =================================================== */
 
-/* ブックマークボタン（通常時・登録済み時） */
 .bookmark-btn {
   display: inline-flex;
   align-items: center;
@@ -21,17 +20,9 @@
   flex-shrink: 0;
   transition: background-color 0.2s, color 0.2s;
 }
+.bookmark-btn:hover { background-color: #fff0f1; }
+.bookmark-btn.is-active { background-color: var(--primary-color); color: #ffffff; }
 
-.bookmark-btn:hover {
-  background-color: #fff0f1;
-}
-
-.bookmark-btn.is-active {
-  background-color: var(--primary-color);
-  color: #ffffff;
-}
-
-/* フォローボタン（通常時・フォロー中時） */
 .follow-btn {
   width: 100%;
   padding: 10px 16px;
@@ -43,97 +34,190 @@
   font-weight: bold;
   transition: background-color 0.2s, color 0.2s, opacity 0.2s;
 }
+.follow-btn:hover { opacity: 0.85; }
+.follow-btn.is-active { background-color: #ffffff; color: #222222; }
 
-.follow-btn:hover {
-  opacity: 0.85;
-}
-
-.follow-btn.is-active {
-  background-color: #ffffff;
-  color: #222222;
-}
-
-/* ファンレターボタン */
 .fanletter-btn {
   background-color: #f8f9fa;
   border: 1px solid #cccccc;
   color: #333333;
+  padding: 6px 12px;
+  border-radius: 4px;
+  font-size: 0.82rem;
+  font-weight: bold;
+}
+.fanletter-btn:hover { background-color: #eeeeee; }
+
+/* シェア入り口ボタン（アクションバー＆エンドカード） */
+.share-open-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background-color: #222222;
+  color: #ffffff;
+  border: none;
   padding: 7px 14px;
   border-radius: 4px;
   font-size: 0.82rem;
   font-weight: bold;
-  transition: background-color 0.2s;
+}
+.share-open-btn:hover { opacity: 0.85; }
+
+.btn-share-open {
+  background-color: #2d2d35;
+  border: 1px solid #555560;
 }
 
-.fanletter-btn:hover {
-  background-color: #eeeeee;
+/* シェアメニュー背景レイヤー */
+.share-menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2100;
+  background-color: transparent; /* PC版は背景を暗くしない */
 }
 
-/* SNSシェア・埋め込みタグボタングループ */
-.sns-share-group {
+/* PC版（1025px以上）：ボタンのそばに出るポップオーバー */
+.share-menu-panel {
+  position: fixed;
+  width: 260px;
+  background-color: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  padding: 8px 0;
+  color: var(--text-main);
+  z-index: 2101;
+}
+
+.share-menu-header {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 14px 8px;
+  border-bottom: 1px solid #eeeeee;
+  font-size: 0.78rem;
+  font-weight: bold;
+  color: var(--text-sub);
 }
 
-.sns-btn {
-  display: inline-flex;
+.share-menu-close {
+  background: none;
+  border: none;
+  font-size: 1.2rem;
+  color: #888888;
+  line-height: 1;
+}
+
+.share-menu-list {
+  list-style: none;
+  padding: 4px 0;
+}
+
+.share-menu-item-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  background: none;
+  border: none;
+  text-align: left;
+  font-size: 0.85rem;
+  font-weight: bold;
+  color: var(--text-main);
+  transition: background-color 0.15s;
+}
+.share-menu-item-btn:hover { background-color: #f4f4f6; }
+
+/* スマホ・タブレット版（1024px以下）：画面下からせり上がるボトムシート */
+@media (max-width: 1024px) {
+  .share-menu-backdrop {
+    background-color: rgba(0, 0, 0, 0.55);
+    display: flex;
+    align-items: flex-end;
+  }
+
+  .share-menu-panel {
+    position: static;
+    width: 100%;
+    max-width: 100%;
+    border-radius: 16px 16px 0 0;
+    border: none;
+    padding: 12px 0 24px;
+    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.25);
+    animation: slideUpSheet 0.22s ease-out;
+  }
+
+  .share-menu-header {
+    padding: 8px 20px 12px;
+    font-size: 0.9rem;
+  }
+
+  .share-menu-item-btn {
+    padding: 14px 20px;
+    font-size: 0.95rem;
+  }
+}
+
+@keyframes slideUpSheet {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+/* 埋め込みタグモーダル */
+.embed-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.72);
+  display: flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  padding: 6px 10px;
+  padding: 16px;
+  z-index: 2200;
+}
+
+.embed-modal-dialog {
+  width: 100%;
+  max-width: 480px;
+  background-color: #ffffff;
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+.embed-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.embed-code-textarea {
+  width: 100%;
+  height: 84px;
+  padding: 10px;
+  font-family: monospace;
+  font-size: 0.8rem;
+  border: 1px solid #cccccc;
   border-radius: 4px;
-  font-size: 0.72rem;
-  font-weight: bold;
+  background-color: #f8f9fa;
+  margin-bottom: 12px;
+  resize: none;
+}
+
+.embed-copy-btn {
+  width: 100%;
+  padding: 10px;
+  background-color: var(--primary-color);
   color: #ffffff;
   border: none;
-  line-height: 1;
-  white-space: nowrap;
-  transition: opacity 0.2s;
-}
-
-.sns-btn:hover {
-  opacity: 0.85;
-}
-
-.sns-icon {
-  width: 14px;
-  height: 14px;
-  flex-shrink: 0;
-}
-
-.sns-x {
-  background-color: #000000;
-}
-
-.sns-fb {
-  background-color: #1877f2;
-}
-
-.sns-line {
-  background-color: #06c755;
-}
-
-.sns-embed {
-  background-color: #f4f4f6;
-  color: #333333;
-  border: 1px solid #cccccc;
-}
-
-/* 埋め込みタグ展開パネル（今後の拡張用） */
-.embed-code-box {
-  margin-top: 12px;
-  padding: 12px;
-  background-color: #f8f9fa;
-  border: 1px solid var(--border-color);
   border-radius: 4px;
+  font-weight: bold;
+  font-size: 0.85rem;
 }
 
-.embed-code-box[hidden] {
-  display: none !important;
-}
-
-/* コメント投稿・通報アクション */
+/* コメント投稿・通報リンク */
 .post-comment-btn {
   background-color: var(--primary-color);
   color: #ffffff;
@@ -142,36 +226,25 @@
   border-radius: 4px;
   font-size: 0.85rem;
   font-weight: bold;
-  transition: opacity 0.2s;
 }
-
-.post-comment-btn:hover {
-  opacity: 0.9;
-}
+.post-comment-btn:hover { opacity: 0.9; }
 
 .comment-report-link {
   color: #888888;
   font-size: 0.75rem;
   text-decoration: underline;
-  transition: color 0.2s;
 }
-
-.comment-report-link:hover {
-  color: var(--primary-color);
-}
+.comment-report-link:hover { color: var(--primary-color); }
 
 @media (max-width: 768px) {
+  .work-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .work-actions-left,
+  .work-actions-right,
+  .share-open-btn,
   .fanletter-btn {
-    text-align: center;
-  }
-
-  .sns-share-group {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-  }
-
-  .sns-btn {
-    padding: 8px 10px;
+    width: 100%;
   }
 }
