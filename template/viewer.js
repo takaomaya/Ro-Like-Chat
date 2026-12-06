@@ -189,13 +189,17 @@ window.WebComic.Viewer = (() => {
     }, { passive: true });
   }
 
-  function applyState(showBook, isLogin, bookId, rawPages) {
+  function applyState(showBook, isLogin, bookId, rawPages, onAuthUnlocked) {
     window.WebComic.ViewerGate.applyState(showBook, isLogin, bookId, rawPages, (loadedPages) => {
       mangaPages = loadedPages;
       isMangaUnlocked = true;
       updateUIState('none');
+      if (typeof onAuthUnlocked === 'function') {
+        onAuthUnlocked();
+      }
     });
   }
+
 
   function init() {
     window.WebComic.ViewerStage.init();

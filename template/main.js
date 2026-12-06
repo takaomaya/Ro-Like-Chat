@@ -32,12 +32,18 @@ document.addEventListener('DOMContentLoaded', async () => {
       PageUI.renderAuthorWorks(data.works);
     }
 
-    if (PrintGuide) {
+    // 一般公開（showBook === 1）のときのみ最初から印刷機能を有効化
+    if (PrintGuide && showBook === 1) {
       PrintGuide.setup(data.status, data.print);
     }
 
     if (Viewer) {
-      Viewer.applyState(showBook, isLogin, bookId, rawPages);
+      Viewer.applyState(showBook, isLogin, bookId, rawPages, () => {
+        // パスワード認証（showBook === 2）が通過した瞬間に初めて印刷機能を解放
+        if (PrintGuide && showBook === 2) {
+          PrintGuide.setup(data.status, data.print);
+        }
+      });
     }
   } catch (error) {
     console.error('JSONデータの読み込みに失敗しました:', error);
