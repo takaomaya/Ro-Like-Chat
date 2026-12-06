@@ -2,6 +2,7 @@
    actions.css : ブックマーク・フォロー・アダプティブシェア・埋め込み・通報
    =================================================== */
 
+/* ブックマークボタン（作品情報側・エンドカード側で完全統一） */
 .bookmark-btn {
   display: inline-flex;
   align-items: center;
@@ -21,10 +22,24 @@
   transition: background-color 0.2s, color 0.2s;
 }
 .bookmark-btn:hover { background-color: #fff0f1; }
-.bookmark-btn.is-active { background-color: var(--primary-color); color: #ffffff; }
-.btn-bookmark-end.is-active {
+
+.bookmark-btn.is-active {
+  background-color: var(--primary-color);
+  color: #ffffff;
+}
+/* エンドカード側のブックマークボタン（未登録：白地赤字 ／ 登録済み：赤地白字） */
+.btn-bookmark-end {
   background-color: #ffffff;
   color: var(--primary-color);
+  border: 1.5px solid var(--primary-color);
+}
+.btn-bookmark-end:hover {
+  background-color: #fff0f1;
+}
+
+.btn-bookmark-end.is-active {
+  background-color: var(--primary-color);
+  color: #ffffff;
   border: 1.5px solid var(--primary-color);
 }
 
