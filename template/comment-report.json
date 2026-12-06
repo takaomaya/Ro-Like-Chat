@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "comment": {
+    "count": 12,
+    "canPost": 1,
+    "items": [
+      {
+        "commentId": "cmt_1003",
+        "writer": "読者A",
+        "date": "2026/12/06 23:15",
+        "comment": "ラストの展開が最高でした！連載化もぜひ期待しています！",
+        "isReported": 1
+      },
+      {
+        "commentId": "cmt_1002",
+        "writer": "読者B",
+        "date": "2026/12/06 21:40",
+        "comment": "キャラクターの表情がとても魅力的で一気に読んでしまいました。",
+        "isReported": 0
+      },
+      {
+        "commentId": "cmt_1001",
+        "writer": "読者C",
+        "date": "2026/12/06 19:12",
+        "comment": "作画の迫力がすごいです。次回作も楽しみにしています！",
+        "isReported": 0
+      }
+
+    ]
+  }
+}

@@ -11,18 +11,21 @@ window.WebComic.Actions = (() => {
     }
   }
 
-  // ===================================================
-  // 1. 共通アクションの入れ物（今後API通信をここに実装）
-  // ===================================================
+  // Cloudflare Turnstile トークン取得用ヘルパー
+  function getTurnstileToken() {
+    const tokenInput = document.querySelector('input[name="cf-turnstile-response"]');
+    return tokenInput ? tokenInput.value : '';
+  }
 
-  // ブックマーク状態の保持とUI一括反映（作品情報カード ＋ エンドカード両方に反映）
+  // ===================================================
+  // 1. ブックマーク登録・解除
+  // ===================================================
   let isBookmarkedState = false;
   let isBookmarkRequesting = false;
 
   function updateBookmarkUI(bookmarked) {
     isBookmarkedState = Boolean(bookmarked);
 
-    // 1. 作品情報カード内のブックマークボタン
     const mainBtn = document.querySelector('.bookmark-btn');
     if (mainBtn) {
       mainBtn.classList.toggle('is-active', isBookmarkedState);
@@ -31,7 +34,6 @@ window.WebComic.Actions = (() => {
         : '<span>☆</span> ブックマークする';
     }
 
-    // 2. エンドカード内のブックマークボタン
     const endBtn = document.querySelector('.btn-bookmark-end');
     if (endBtn) {
       endBtn.classList.toggle('is-active', isBookmarkedState);
@@ -41,12 +43,10 @@ window.WebComic.Actions = (() => {
     }
   }
 
- // 初回ロード時の状態セット用
   function setBookmarkState(flag) {
     updateBookmarkUI(Number(flag) === 1);
   }
 
-  // ボタン押下時のサーバー問い合わせ＆状態反映
   function toggleBookmark() {
     runWithFullscreenExit(async () => {
       if (isBookmarkRequesting) return;
@@ -64,16 +64,13 @@ window.WebComic.Actions = (() => {
           current: isBookmarkedState ? '1' : '0'
         });
 
-        // 本番ではサーバー側のブックマーク切替APIエンドポイントへ変更
         const res = await fetch(`bookmark-toggle.json?${params.toString()}`, {
-          method: 'GET',
-          // credentials: 'include'
+          method: 'GET'
         });
 
         if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
         const result = await res.json();
 
-        // サーバーから返ってきた同じキー名（isBookmarked）に合わせて画面を更新
         if (result.status !== 'ng' && result.isBookmarked !== undefined) {
           updateBookmarkUI(Number(result.isBookmarked) === 1);
         }
@@ -88,14 +85,15 @@ window.WebComic.Actions = (() => {
     });
   }
 
-  // フォロー状態の保持とUI一括反映（作者情報カード ＋ エンドカード両方に反映）
+  // ===================================================
+  // 2. 作者フォロー登録・解除
+  // ===================================================
   let isFollowedState = false;
   let isFollowRequesting = false;
 
   function updateFollowUI(followed) {
     isFollowedState = Boolean(followed);
 
-    // 1. 作者情報カード内のフォローボタン
     const mainBtn = document.querySelector('.follow-btn');
     if (mainBtn) {
       mainBtn.classList.toggle('is-active', isFollowedState);
@@ -104,7 +102,6 @@ window.WebComic.Actions = (() => {
         : '＋ フォローする';
     }
 
-    // 2. エンドカード内のフォローボタン
     const endBtn = document.querySelector('.btn-follow-end');
     if (endBtn) {
       endBtn.classList.toggle('is-active', isFollowedState);
@@ -114,12 +111,10 @@ window.WebComic.Actions = (() => {
     }
   }
 
-  // 初回ロード時の状態セット用
   function setFollowState(flag) {
     updateFollowUI(Number(flag) === 1);
   }
 
-  // ボタン押下時のサーバー問い合わせ＆状態反映
   function toggleFollow() {
     runWithFullscreenExit(async () => {
       if (isFollowRequesting) return;
@@ -137,16 +132,13 @@ window.WebComic.Actions = (() => {
           current: isFollowedState ? '1' : '0'
         });
 
-        // 本番ではサーバー側のフォロー切替APIエンドポイントへ変更
         const res = await fetch(`follow-toggle.json?${params.toString()}`, {
-          method: 'GET',
-          // credentials: 'include'
+          method: 'GET'
         });
 
         if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
         const result = await res.json();
 
-        // サーバーから返ってきた同じキー名（isFollowed）に合わせて画面を更新
         if (result.status !== 'ng' && result.isFollowed !== undefined) {
           updateFollowUI(Number(result.isFollowed) === 1);
         }
@@ -161,23 +153,80 @@ window.WebComic.Actions = (() => {
     });
   }
 
+  // ===================================================
+  // 3. ファンレター送信（入れ物）
+  // ===================================================
   function openFanLetter() {
     runWithFullscreenExit(async () => {
       const bookId = typeof BOOK_ID !== 'undefined' ? String(BOOK_ID) : '';
-      // TODO: ファンレター送信モーダルまたは遷移処理 (bookId)
+      // TODO: ファンレター送信モーダルまたは遷移処理
       console.log('[Actions] ファンレター処理:', bookId);
     });
   }
 
-  function reportComment(commentIndex) {
-    // TODO: サーバーへコメント通報APIを送信
-    console.log('[Actions] コメント通報処理:', commentIndex);
+  // ===================================================
+  // 4. 応援コメント投稿・通報API連携
+  // ===================================================
+  async function postComment(commentText) {
+    const bookId = typeof BOOK_ID !== 'undefined' ? String(BOOK_ID) : '';
+    const params = new URLSearchParams({
+      book_id: bookId,
+      comment: commentText,
+      cf_token: getTurnstileToken()
+    });
+
+    const res = await fetch(`comment-post.json?${params.toString()}`, {
+      method: 'GET'
+    });
+
+    if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+    const result = await res.json();
+
+    if (result.status === 'ng' || !result.comment) {
+      alert(result.message || 'コメントの投稿に失敗しました。');
+      return false;
+    }
+
+    window.WebComic.PageUI?.renderComments(result.comment);
+    return true;
+  }
+
+  async function reportComment(commentId) {
+    if (!commentId) return;
+    const ok = window.confirm('このコメントを不適切な内容として通報しますか？');
+    if (!ok) return;
+
+    try {
+      const bookId = typeof BOOK_ID !== 'undefined' ? String(BOOK_ID) : '';
+      const params = new URLSearchParams({
+        book_id: bookId,
+        comment_id: String(commentId),
+        cf_token: getTurnstileToken()
+      });
+
+      const res = await fetch(`comment-report.json?${params.toString()}`, {
+        method: 'GET'
+      });
+
+      if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+      const result = await res.json();
+
+      if (result.status === 'ng' || !result.comment) {
+        alert(result.message || '通報の送信に失敗しました。');
+        return;
+      }
+
+      alert('通報を受け付けました。ご協力ありがとうございます。');
+      window.WebComic.PageUI?.renderComments(result.comment);
+    } catch (err) {
+      console.error('コメント通報エラー:', err);
+      alert('通信エラーが発生しました。時間をおいて再度お試しください。');
+    }
   }
 
   // ===================================================
-  // 2. SNSシェア・URLコピー・埋め込みタグ発行（フロント完結）
+  // 5. SNSシェア・URLコピー・埋め込みタグ発行
   // ===================================================
-
   function shareToSns(platform) {
     const pageUrl = window.location.href;
     const title = document.querySelector('.work-title')?.textContent?.trim() || document.title;
@@ -242,7 +291,6 @@ window.WebComic.Actions = (() => {
     });
   }
 
-  // PC（ボタンそばポップオーバー）＆スマホ・タブレット（ボトムシート）開閉
   function openShareMenu(triggerBtn) {
     runWithFullscreenExit(() => {
       const mount = document.getElementById('shareMenuMount');
@@ -278,7 +326,6 @@ window.WebComic.Actions = (() => {
       `;
 
       const panel = document.getElementById('shareMenuPanel');
-      // PC幅（1025px以上）のときはクリックしたボタンのすぐそばに座標配置
       if (panel && triggerBtn && window.innerWidth >= 1025) {
         const rect = triggerBtn.getBoundingClientRect();
         const panelHeight = 290;
@@ -307,11 +354,9 @@ window.WebComic.Actions = (() => {
   }
 
   function init() {
-    // 入り口ボタンの紐づけ（本体アクションバー＆エンドカード）
     document.getElementById('btnShareFromAction')?.addEventListener('click', (e) => openShareMenu(e.currentTarget));
     document.getElementById('btnShareFromEnd')?.addEventListener('click', (e) => openShareMenu(e.currentTarget));
 
-    // エンドカード内のブックマーク・フォローボタン（ログイン時に表示）
     document.querySelector('.btn-bookmark-end')?.addEventListener('click', toggleBookmark);
     document.querySelector('.btn-follow-end')?.addEventListener('click', toggleFollow);
   }
@@ -320,12 +365,12 @@ window.WebComic.Actions = (() => {
     init,
     setBookmarkState,
     toggleBookmark,
-    setFollowState, 
+    setFollowState,
     toggleFollow,
     openFanLetter,
+    postComment,
     reportComment,
     openShareMenu,
     openEmbedModal
   };
-
 })();

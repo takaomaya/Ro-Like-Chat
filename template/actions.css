@@ -269,12 +269,60 @@
 }
 .post-comment-btn:hover { opacity: 0.9; }
 
+/* 通報リンク・通報済み表示 */
 .comment-report-link {
+  background: none;
+  border: none;
   color: #888888;
   font-size: 0.75rem;
   text-decoration: underline;
+  padding: 0;
 }
 .comment-report-link:hover { color: var(--primary-color); }
+
+.comment-reported-badge {
+  font-size: 0.72rem;
+  color: #999999;
+}
+
+/* コメント全件一覧モーダル */
+.all-comments-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 2150;
+}
+
+.all-comments-dialog {
+  width: 100%;
+  max-width: 680px;
+  height: 85vh;
+  background-color: #ffffff;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+.all-comments-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border-color);
+  background-color: #f9f9fb;
+}
+
+.all-comments-body {
+  padding: 8px 20px 20px;
+  overflow-y: auto;
+  flex: 1;
+}
 
 @media (max-width: 768px) {
   .work-actions {

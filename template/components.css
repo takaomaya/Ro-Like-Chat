@@ -154,13 +154,22 @@ a.work-series-name:hover { background-color: #ffe2e5; }
 .comment-body { font-size: 0.925rem; }
 
 /* コメント投稿フォーム */
-.comment-form-area { background-color: #f9f9fb; border: 1px solid var(--border-color); border-radius: 6px; padding: 16px; margin-bottom: 16px; }
-.comment-textarea { width: 100%; padding: 12px; border: 1px solid #cccccc; border-radius: 4px; font-family: inherit; font-size: 0.925rem; line-height: 1.5; resize: vertical; background-color: #ffffff; margin-bottom: 10px; }
-.comment-textarea:focus { outline: none; border-color: var(--primary-color); }
-.comment-form-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+/* コメント投稿フォーム（1行入力・140字制限） */
+.comment-form-area { background-color: #f9f9fb; border: 1px solid var(--border-color); border-radius: 6px; padding: 14px 16px; margin-bottom: 16px; }
+.comment-input-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+.comment-text-input { flex: 1; min-width: 0; height: 38px; padding: 0 12px; border: 1px solid #cccccc; border-radius: 4px; font-family: inherit; font-size: 0.9rem; background-color: #ffffff; }
+.comment-text-input:focus { outline: none; border-color: var(--primary-color); }
+.comment-form-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
 .comment-notice { font-size: 0.75rem; color: var(--text-sub); }
-.comment-submit-btn { background-color: var(--primary-color); color: #ffffff; border: none; padding: 8px 20px; border-radius: 4px; font-size: 0.85rem; font-weight: bold; margin-left: auto; }
-.comment-submit-btn:hover { opacity: 0.9; }
+.comment-char-count { font-size: 0.75rem; font-weight: bold; color: var(--text-sub); }
+.comment-submit-btn { height: 38px; background-color: var(--primary-color); color: #ffffff; border: none; padding: 0 18px; border-radius: 4px; font-size: 0.85rem; font-weight: bold; white-space: nowrap; flex-shrink: 0; }
+.comment-submit-btn:hover:not(:disabled) { opacity: 0.9; }
+.comment-submit-btn:disabled { opacity: 0.45; cursor: default; }
+
+/* すべてのコメントを見るボタン（10件超時） */
+.comment-more-wrap { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border-color); text-align: center; }
+.comment-more-btn { width: 100%; max-width: 340px; padding: 9px 16px; background-color: #f4f4f6; border: 1px solid #cccccc; border-radius: 4px; font-size: 0.85rem; font-weight: bold; color: #333333; }
+.comment-more-btn:hover { background-color: #e8e8ec; }
 
 /* 同じ作者の作品カルーセル */
 .section-header-simple { margin-bottom: 16px; padding-bottom: 12px; border-bottom: 2px solid #222222; }

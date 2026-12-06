@@ -1,7 +1,15 @@
 window.WebComic = window.WebComic || {};
 
 window.WebComic.PageUI = (() => {
-  let currentCommentCount = 0;
+  const MAX_VISIBLE_COMMENTS = 10;
+  const WORK_STATUS_MAP = {
+    0: 'ネーム作成中',
+    1: '下絵作業中',
+    2: '仕上げ作業中',
+    3: '校了状態'
+  };
+
+  let isLoggedInUser = false;
 
   function escapeHTML(str) {
     return String(str)
@@ -10,21 +18,6 @@ window.WebComic.PageUI = (() => {
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
-  }
-
-  function createCommentItemHTML(item) {
-    return `
-      <li class="comment-item">
-        <div class="comment-meta">
-          <span>${escapeHTML(item.writer)}</span>
-          <div class="comment-meta-right">
-            <span>${escapeHTML(item.date)}</span>
-            <a href="#" class="comment-report-link">通報</a>
-          </div>
-        </div>
-        <p class="comment-body">${escapeHTML(item.comment)}</p>
-      </li>
-    `;
   }
 
   function getStalePeriodLabel(dateStr) {
@@ -43,13 +36,6 @@ window.WebComic.PageUI = (() => {
     return null;
   }
 
-  const WORK_STATUS_MAP = {
-    0: 'ネーム作成中',
-    1: '下絵作業中',
-    2: '仕上げ作業中',
-    3: '校了状態'
-  };
-
   function renderWorkStatus(statusCode, dateStr) {
     const panel = document.getElementById('workStatusPanel');
     const badgeEl = document.getElementById('workStatusBadge');
@@ -63,14 +49,13 @@ window.WebComic.PageUI = (() => {
     const statusLabel = WORK_STATUS_MAP[code];
     if (!statusLabel) return;
 
-    const isCompleted = code === 3; // 3: 校了状態
+    const isCompleted = code === 3;
     const dateLabel = isCompleted ? '発行日' : '最終更新日';
 
     badgeEl.textContent = statusLabel;
     badgeEl.classList.toggle('is-completed', isCompleted);
     dateEl.textContent = dateStr ? `${dateLabel}：${dateStr}` : '';
 
-    // 3（校了状態）以外（0, 1, 2）かつ7日以上経過で警告表示
     if (!isCompleted && dateStr) {
       const period = getStalePeriodLabel(dateStr);
       if (period) {
@@ -85,56 +70,84 @@ window.WebComic.PageUI = (() => {
 
     panel.removeAttribute('hidden');
   }
+
+  function createCommentItemHTML(item) {
+    const reported = Number(item.isReported ?? 0) === 1;
+    let reportControl = '';
+    if (isLoggedInUser) {
+      reportControl = reported
+        ? '<span class="comment-reported-badge">通報済み</span>'
+        : `<button type="button" class="comment-report-link" data-report-id="${escapeHTML(item.commentId)}">通報</button>`;
+    }
+
+    return `
+      <li class="comment-item">
+        <div class="comment-meta">
+          <span>${escapeHTML(item.writer)}</span>
+          <div class="comment-meta-right">
+            <span>${escapeHTML(item.date)}</span>
+            ${reportControl}
+          </div>
+        </div>
+        <p class="comment-body">${escapeHTML(item.comment)}</p>
+      </li>
+    `;
+  }
+
   function setupCommentFormEvents() {
     const toggleBtn = document.getElementById('toggleCommentFormBtn');
     const formArea = document.getElementById('commentFormArea');
     const postForm = document.getElementById('commentPostForm');
-    const textarea = document.getElementById('commentTextarea');
-    const commentList = document.getElementById('commentList');
-    const commentHeading = document.getElementById('commentHeading');
+    const textInput = document.getElementById('commentTextInput');
+    const charCount = document.getElementById('commentCharCount');
+    const submitBtn = postForm?.querySelector('button[type="submit"]');
 
-    if (toggleBtn && formArea && textarea) {
+    if (toggleBtn && formArea && textInput) {
       toggleBtn.addEventListener('click', () => {
+        if (toggleBtn.disabled) return;
         const isHidden = formArea.hasAttribute('hidden');
         if (isHidden) {
           formArea.removeAttribute('hidden');
           toggleBtn.textContent = '× 閉じる';
-          textarea.focus();
+          textInput.focus();
         } else {
           formArea.setAttribute('hidden', '');
           toggleBtn.textContent = '＋ コメントを投稿';
         }
       });
+
+      textInput.addEventListener('input', () => {
+        if (charCount) charCount.textContent = `${textInput.value.length} / 140`;
+      });
     }
 
-    if (postForm && textarea && commentList && commentHeading) {
-      postForm.addEventListener('submit', (e) => {
+    if (postForm && textInput) {
+      postForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const text = textarea.value.trim();
+        const text = textInput.value.trim();
         if (!text) return;
 
-        const now = new Date();
-        const pad = (n) => String(n).padStart(2, '0');
-        const dateStr = `${now.getFullYear()}/${pad(now.getMonth() + 1)}/${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
-
-        const emptyMsg = commentList.querySelector('.empty-comment-msg');
-        if (emptyMsg) emptyMsg.remove();
-
-        commentList.insertAdjacentHTML(
-          'afterbegin',
-          createCommentItemHTML({ writer: 'ゲスト読者', date: dateStr, comment: text })
-        );
-
-        currentCommentCount += 1;
-        commentHeading.textContent = `応援コメント（${currentCommentCount}件）`;
-        textarea.value = '';
-        formArea.setAttribute('hidden', '');
-        toggleBtn.textContent = '＋ コメントを投稿';
+        if (submitBtn) submitBtn.disabled = true;
+        try {
+          const success = await window.WebComic.Actions?.postComment(text);
+          if (success) {
+            textInput.value = '';
+            if (charCount) charCount.textContent = '0 / 140';
+            formArea?.setAttribute('hidden', '');
+          }
+        } catch (err) {
+          console.error('コメント投稿エラー:', err);
+          alert('通信エラーが発生しました。時間をおいて再度お試しください。');
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
+        }
       });
     }
   }
 
   function applyLoggedInUI() {
+    isLoggedInUser = true;
+
     const headerAuthLink = document.getElementById('headerAuthLink');
     if (headerAuthLink) headerAuthLink.textContent = 'マイページ';
 
@@ -149,23 +162,20 @@ window.WebComic.PageUI = (() => {
         'beforeend',
         '<button class="bookmark-btn" type="button"><span>☆</span> ブックマークする</button>'
       );
+      workTopMetaRow.querySelector('.bookmark-btn')?.addEventListener('click', () => {
+        window.WebComic.Actions?.toggleBookmark();
+      });
     }
-	// ブックマークボタン追加直後にイベント紐づけ
-	workTopMetaRow.querySelector('.bookmark-btn')?.addEventListener('click', () => window.WebComic.Actions?.toggleBookmark());
 
-    const workActions = document.getElementById('workActions');
-    if (workActions) {
-      workActions.classList.add('has-fanletter');
-      workActions.insertAdjacentHTML(
+    const workActionsLeft = document.getElementById('workActionsLeft');
+    if (workActionsLeft) {
+      workActionsLeft.insertAdjacentHTML(
         'afterbegin',
         '<button class="fanletter-btn" type="button">✉ ファンレターを送る</button>'
       );
-    }
-    // ファンレターボタン追加先（#workActionsLeft に挿入）とイベント紐づけ
-    const workActionsLeft = document.getElementById('workActionsLeft');
-    if (workActionsLeft) {
-      workActionsLeft.insertAdjacentHTML('afterbegin', '<button class="fanletter-btn" type="button">✉ ファンレターを送る</button>');
-      workActionsLeft.querySelector('.fanletter-btn')?.addEventListener('click', () => window.WebComic.Actions?.openFanLetter());
+      workActionsLeft.querySelector('.fanletter-btn')?.addEventListener('click', () => {
+        window.WebComic.Actions?.openFanLetter();
+      });
     }
 
     const authorInfoCard = document.getElementById('authorInfoCard');
@@ -174,9 +184,10 @@ window.WebComic.PageUI = (() => {
         'beforeend',
         '<button class="follow-btn" type="button">＋ フォローする</button>'
       );
+      authorInfoCard.querySelector('.follow-btn')?.addEventListener('click', () => {
+        window.WebComic.Actions?.toggleFollow();
+      });
     }
-    // フォローボタン追加直後にイベント紐づけ
-    authorInfoCard.querySelector('.follow-btn')?.addEventListener('click', () => window.WebComic.Actions?.toggleFollow());
 
     const endCardAuthActions = document.getElementById('endCardAuthActions');
     if (endCardAuthActions) endCardAuthActions.removeAttribute('hidden');
@@ -193,10 +204,20 @@ window.WebComic.PageUI = (() => {
         `
         <div class="comment-form-area" id="commentFormArea" hidden>
           <form id="commentPostForm" class="comment-form">
-            <textarea id="commentTextarea" class="comment-textarea" rows="3" maxlength="500" placeholder="コメントを書いて作品を応援しよう！(1投稿500字、1日1回応援できます。)" required></textarea>
+            <div class="comment-input-row">
+              <input
+                type="text"
+                id="commentTextInput"
+                class="comment-text-input"
+                maxlength="140"
+                placeholder="コメントを書いて作品を応援しよう！(1投稿140字、1日1回応援できます。)"
+                required
+              >
+              <button type="submit" class="comment-submit-btn">投稿する</button>
+            </div>
             <div class="comment-form-footer">
               <p class="comment-notice">※通報が一定数を超えたコメントは非表示になります</p>
-              <button type="submit" class="comment-submit-btn">投稿する</button>
+              <span class="comment-char-count" id="commentCharCount">0 / 140</span>
             </div>
           </form>
         </div>
@@ -206,31 +227,110 @@ window.WebComic.PageUI = (() => {
     }
   }
 
+  function openAllCommentsModal(totalCount) {
+    const mount = document.getElementById('shareMenuMount');
+    if (!mount) return;
+
+    const bookId = typeof BOOK_ID !== 'undefined' ? String(BOOK_ID) : '';
+    mount.innerHTML = `
+      <div class="all-comments-backdrop" id="allCommentsBackdrop">
+        <div class="all-comments-dialog" role="dialog" aria-modal="true">
+          <div class="all-comments-header">
+            <h3 style="font-size:1rem;font-weight:bold;">すべての応援コメント（${totalCount}件）</h3>
+            <button type="button" class="share-menu-close" id="btnCloseAllComments">×</button>
+          </div>
+          <div class="all-comments-body" id="allCommentsBody">
+            <p style="padding:20px;text-align:center;color:#666;">コメントを読み込み中...</p>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const closeModal = () => { mount.innerHTML = ''; };
+    document.getElementById('btnCloseAllComments')?.addEventListener('click', closeModal);
+    document.getElementById('allCommentsBackdrop')?.addEventListener('click', (e) => {
+      if (e.target.id === 'allCommentsBackdrop') closeModal();
+    });
+
+    fetch(`author-works.json?book_id=${encodeURIComponent(bookId)}&all_comments=1`)
+      .then((res) => res.json())
+      .then((data) => {
+        const items = Array.isArray(data.comment?.items) ? data.comment.items : [];
+        const bodyEl = document.getElementById('allCommentsBody');
+        if (!bodyEl) return;
+        bodyEl.innerHTML = `<ul class="comment-list">${items.map(createCommentItemHTML).join('')}</ul>`;
+        bodyEl.querySelectorAll('[data-report-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            closeModal();
+            window.WebComic.Actions?.reportComment(btn.getAttribute('data-report-id'));
+          });
+        });
+      })
+      .catch(() => {
+        const bodyEl = document.getElementById('allCommentsBody');
+        if (bodyEl) bodyEl.innerHTML = '<p style="padding:20px;text-align:center;color:#dc2626;">読み込みに失敗しました。</p>';
+      });
+  }
+
   function renderComments(commentData) {
     const commentHeading = document.getElementById('commentHeading');
     const commentList = document.getElementById('commentList');
+    const sectionCard = document.getElementById('commentSectionCard');
     if (!commentData || !commentHeading || !commentList) return;
 
-    currentCommentCount = Number(commentData.count ?? 0);
-    const items = Array.isArray(commentData.items) ? commentData.items : [];
-    commentHeading.textContent = `応援コメント（${currentCommentCount}件）`;
+    const totalCount = Number(commentData.count ?? 0);
+    const canPost = Number(commentData.canPost ?? 1) === 1;
+    const items = Array.isArray(commentData.items) ? commentData.items.slice(0, MAX_VISIBLE_COMMENTS) : [];
+
+    commentHeading.textContent = `応援コメント（${totalCount}件）`;
+
+    const toggleBtn = document.getElementById('toggleCommentFormBtn');
+    if (toggleBtn) {
+      toggleBtn.disabled = !canPost;
+      toggleBtn.textContent = canPost ? '＋ コメントを投稿' : '本日は応援済みです';
+      toggleBtn.style.opacity = canPost ? '1' : '0.5';
+      toggleBtn.style.cursor = canPost ? 'pointer' : 'default';
+    }
 
     commentList.innerHTML = items.length === 0
       ? '<li class="comment-item empty-comment-msg"><p class="comment-body">この作品へのコメントはまだありません。</p></li>'
       : items.map(createCommentItemHTML).join('');
+
+    commentList.querySelectorAll('[data-report-id]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        window.WebComic.Actions?.reportComment(btn.getAttribute('data-report-id'));
+      });
+    });
+
+    const existingMore = sectionCard?.querySelector('.comment-more-wrap');
+    if (existingMore) existingMore.remove();
+
+    if (totalCount > MAX_VISIBLE_COMMENTS && sectionCard) {
+      sectionCard.insertAdjacentHTML(
+        'beforeend',
+        `
+        <div class="comment-more-wrap">
+          <button type="button" class="comment-more-btn" id="btnShowAllComments">
+            すべてのコメントを見る（全${totalCount}件）
+          </button>
+        </div>
+        `
+      );
+      document.getElementById('btnShowAllComments')?.addEventListener('click', () => {
+        openAllCommentsModal(totalCount);
+      });
+    }
   }
 
   function renderAuthorWorks(works) {
     const mount = document.getElementById('authorWorksMount');
     if (!mount) return;
 
-    // worksが配列でない、または0件（非公開設定）の場合は何も生成しない
     if (!Array.isArray(works) || works.length === 0) {
       mount.innerHTML = '';
       return;
     }
 
-    // セクション全体を動的に生成
     mount.innerHTML = `
       <section class="card-box author-works-card">
         <div class="section-header-simple">
