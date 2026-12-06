@@ -13,7 +13,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const response = await fetch(requestUrl, {
       method: 'GET',
-      // credentials: 'include'
+      credentials: 'include'
     });
 
     if (!response.ok) {
