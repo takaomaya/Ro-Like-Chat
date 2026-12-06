@@ -14,6 +14,7 @@ window.WebComic.Actions = (() => {
   // ===================================================
   // 1. 共通アクションの入れ物（今後API通信をここに実装）
   // ===================================================
+
   // ブックマーク状態の保持とUI一括反映（作品情報カード ＋ エンドカード両方に反映）
   let isBookmarkedState = false;
   let isBookmarkRequesting = false;
@@ -87,11 +88,76 @@ window.WebComic.Actions = (() => {
     });
   }
 
+  // フォロー状態の保持とUI一括反映（作者情報カード ＋ エンドカード両方に反映）
+  let isFollowedState = false;
+  let isFollowRequesting = false;
+
+  function updateFollowUI(followed) {
+    isFollowedState = Boolean(followed);
+
+    // 1. 作者情報カード内のフォローボタン
+    const mainBtn = document.querySelector('.follow-btn');
+    if (mainBtn) {
+      mainBtn.classList.toggle('is-active', isFollowedState);
+      mainBtn.textContent = isFollowedState
+        ? '✓ フォロー中'
+        : '＋ フォローする';
+    }
+
+    // 2. エンドカード内のフォローボタン
+    const endBtn = document.querySelector('.btn-follow-end');
+    if (endBtn) {
+      endBtn.classList.toggle('is-active', isFollowedState);
+      endBtn.textContent = isFollowedState
+        ? '✓ フォロー中'
+        : '＋ 作者をフォロー';
+    }
+  }
+
+  // 初回ロード時の状態セット用
+  function setFollowState(flag) {
+    updateFollowUI(Number(flag) === 1);
+  }
+
+  // ボタン押下時のサーバー問い合わせ＆状態反映
   function toggleFollow() {
     runWithFullscreenExit(async () => {
-      const bookId = typeof BOOK_ID !== 'undefined' ? String(BOOK_ID) : '';
-      // TODO: サーバーへ作者フォロー/解除APIを送信 (bookId)
-      console.log('[Actions] フォロー切替処理:', bookId);
+      if (isFollowRequesting) return;
+      isFollowRequesting = true;
+
+      const mainBtn = document.querySelector('.follow-btn');
+      const endBtn = document.querySelector('.btn-follow-end');
+      if (mainBtn) mainBtn.disabled = true;
+      if (endBtn) endBtn.disabled = true;
+
+      try {
+        const bookId = typeof BOOK_ID !== 'undefined' ? String(BOOK_ID) : '';
+        const params = new URLSearchParams({
+          book_id: bookId,
+          current: isFollowedState ? '1' : '0'
+        });
+
+        // 本番ではサーバー側のフォロー切替APIエンドポイントへ変更
+        const res = await fetch(`follow-toggle.json?${params.toString()}`, {
+          method: 'GET',
+          // credentials: 'include'
+        });
+
+        if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+        const result = await res.json();
+
+        // サーバーから返ってきた同じキー名（isFollowed）に合わせて画面を更新
+        if (result.status !== 'ng' && result.isFollowed !== undefined) {
+          updateFollowUI(Number(result.isFollowed) === 1);
+        }
+      } catch (err) {
+        console.error('フォロー通信エラー:', err);
+        alert('フォローの更新に失敗しました。時間をおいて再度お試しください。');
+      } finally {
+        isFollowRequesting = false;
+        if (mainBtn) mainBtn.disabled = false;
+        if (endBtn) endBtn.disabled = false;
+      }
     });
   }
 
@@ -254,6 +320,7 @@ window.WebComic.Actions = (() => {
     init,
     setBookmarkState,
     toggleBookmark,
+    setFollowState, 
     toggleFollow,
     openFanLetter,
     reportComment,

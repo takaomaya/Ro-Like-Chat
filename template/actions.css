@@ -43,6 +43,8 @@
   border: 1.5px solid var(--primary-color);
 }
 
+
+/* フォローボタン（作者情報側・エンドカード側で完全統一） */
 .follow-btn {
   width: 100%;
   padding: 10px 16px;
@@ -55,7 +57,25 @@
   transition: background-color 0.2s, color 0.2s, opacity 0.2s;
 }
 .follow-btn:hover { opacity: 0.85; }
-.follow-btn.is-active { background-color: #ffffff; color: #222222; }
+
+.follow-btn.is-active {
+  background-color: #ffffff;
+  color: #222222;
+}
+
+/* エンドカード側のフォローボタン（未フォロー：黒地白字 ／ フォロー中：白地黒字） */
+.btn-follow-end {
+  background-color: #222222;
+  color: #ffffff;
+  border: 1.5px solid #55555e;
+}
+.btn-follow-end:hover { opacity: 0.85; }
+
+.btn-follow-end.is-active {
+  background-color: #ffffff;
+  color: #222222;
+  border: 1.5px solid #ffffff;
+}
 
 .fanletter-btn {
   background-color: #f8f9fa;
