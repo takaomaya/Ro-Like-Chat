@@ -105,7 +105,7 @@ window.WebComic.PrintGuide = (() => {
     `;
   }
 
-  function openModal() {
+  async function openModal() {
     // 全画面表示中の場合は、先に全画面を解除しないとモーダルが描画されないため解除する
     if (document.fullscreenElement || document.webkitFullscreenElement) {
       try {
