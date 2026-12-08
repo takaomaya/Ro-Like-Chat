@@ -1,0 +1,155 @@
+:root {
+  --primary-color: #e60012;
+}
+
+/* 共通非表示制御 */
+[hidden] {
+  display: none !important;
+}
+
+/* ヘッダー表示状態（JSで .is-visible / .is-static-visible を制御） */
+.site-header.is-visible,
+.site-header.is-static-visible {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.site-header.is-static-visible {
+  position: sticky;
+}
+
+/* ビューア全画面時 */
+.viewer-canvas:fullscreen,
+.viewer-canvas:-webkit-full-screen {
+  width: 100vw !important;
+  height: 100vh !important;
+  background-color: #000000;
+  border: none;
+}
+
+.viewer-canvas:fullscreen .manga-spread-stage,
+.viewer-canvas:-webkit-full-screen .manga-spread-stage {
+  background-color: #000000;
+}
+
+.viewer-canvas:fullscreen .viewer-controls,
+.viewer-canvas:-webkit-full-screen .viewer-controls {
+  padding: 12px 24px;
+  background-color: rgba(0, 0, 0, 0.88);
+}
+
+/* ローディングスピナー */
+.viewer-spinner {
+  animation: viewerSpin 0.8s linear infinite;
+}
+
+@keyframes viewerSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ステージスライド中の影・背面ステージレイアウト保持 */
+.manga-spread-stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #111111;
+}
+
+.stage-front.is-sliding {
+  box-shadow: 0 0 24px rgba(0, 0, 0, 0.85);
+}
+
+/* 下部操作バー表示状態 */
+.viewer-controls.is-visible {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* 右開きレンジスライダー（RTL & カスタムthumb） */
+.viewer-page-slider {
+  direction: rtl;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.viewer-page-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--primary-color);
+  border: 2px solid #ffffff;
+  cursor: pointer;
+}
+
+.viewer-page-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--primary-color);
+  border: 2px solid #ffffff;
+  cursor: pointer;
+}
+
+/* 進捗ステータス（校了状態） */
+.work-status-badge.is-completed {
+  background-color: #ecfdf5;
+  color: #047857;
+  border-color: #a7f3d0;
+}
+
+/* ブックマーク・フォロー（登録済み状態） */
+.bookmark-btn.is-active,
+.btn-bookmark-end.is-active {
+  background-color: var(--primary-color);
+  color: #ffffff;
+  border-color: var(--primary-color);
+}
+
+.follow-btn.is-active,
+.btn-follow-end.is-active {
+  background-color: #2b6cb0;
+  color: #ffffff;
+  border-color: #2b6cb0;
+}
+
+/* 印刷モーダルタブ（アクティブ状態） */
+.print-tab-btn.is-active {
+  color: var(--primary-color);
+  border-bottom-color: var(--primary-color);
+  background-color: #ffffff;
+}
+
+/* カルーセルスクロールバー非表示 */
+.works-track {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.works-track::-webkit-scrollbar {
+  display: none;
+}
+
+/* スマホ・タブレット向けシェアボトムシートアニメーション */
+@media (max-width: 1024px) {
+  .share-menu-panel {
+    animation: slideUpSheet 0.22s ease-out;
+  }
+}
+
+@keyframes slideUpSheet {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}

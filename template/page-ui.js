@@ -76,20 +76,20 @@ window.WebComic.PageUI = (() => {
     let reportControl = '';
     if (isLoggedInUser) {
       reportControl = reported
-        ? '<span class="comment-reported-badge">通報済み</span>'
-        : `<button type="button" class="comment-report-link" data-report-id="${escapeHTML(item.commentId)}">通報</button>`;
+        ? '<span class="text-[0.72rem] text-[#999999]">通報済み</span>'
+        : `<button type="button" class="cursor-pointer border-0 bg-transparent p-0 text-[0.75rem] text-[#888888] underline hover:text-[#e60012]" data-report-id="${escapeHTML(item.commentId)}">通報</button>`;
     }
 
     return `
-      <li class="comment-item">
-        <div class="comment-meta">
+      <li class="border-b border-[#e0e0e0] py-[14px] last:border-b-0">
+        <div class="mb-1 flex items-center justify-between text-[0.8rem] text-[#666666]">
           <span>${escapeHTML(item.writer)}</span>
-          <div class="comment-meta-right">
+          <div class="flex items-center gap-3">
             <span>${escapeHTML(item.date)}</span>
             ${reportControl}
           </div>
         </div>
-        <p class="comment-body">${escapeHTML(item.comment)}</p>
+        <p class="text-[0.925rem]">${escapeHTML(item.comment)}</p>
       </li>
     `;
   }
@@ -153,14 +153,14 @@ window.WebComic.PageUI = (() => {
 
     const workSeriesContainer = document.getElementById('workSeriesContainer');
     if (workSeriesContainer) {
-      workSeriesContainer.innerHTML = '<a href="#" class="work-series-name">〇〇シリーズ ／ 短期集中企画</a>';
+      workSeriesContainer.innerHTML = '<a href="#" class="work-series-name inline-flex h-[26px] items-center whitespace-nowrap rounded border border-[#ffd1d5] bg-[#fff0f1] px-2.5 text-[0.78rem] font-bold text-[#e60012] no-underline hover:bg-[#ffe2e5]">〇〇シリーズ ／ 短期集中企画</a>';
     }
 
     const workTopMetaRow = document.getElementById('workTopMetaRow');
     if (workTopMetaRow) {
       workTopMetaRow.insertAdjacentHTML(
         'beforeend',
-        '<button class="bookmark-btn" type="button"><span>☆</span> ブックマークする</button>'
+        '<button class="bookmark-btn inline-flex h-[26px] shrink-0 cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-[13px] border-[1.5px] border-[#e60012] bg-white px-3 text-[0.75rem] font-bold leading-none text-[#e60012] transition-colors duration-200 hover:bg-[#fff0f1]" type="button"><span>☆</span> ブックマークする</button>'
       );
       workTopMetaRow.querySelector('.bookmark-btn')?.addEventListener('click', () => {
         window.WebComic.Actions?.toggleBookmark();
@@ -171,7 +171,7 @@ window.WebComic.PageUI = (() => {
     if (workActionsLeft) {
       workActionsLeft.insertAdjacentHTML(
         'afterbegin',
-        '<button class="fanletter-btn" type="button">✉ ファンレターを送る</button>'
+        '<button class="fanletter-btn w-full cursor-pointer rounded border border-[#cccccc] bg-[#f8f9fa] px-3 py-1.5 text-[0.82rem] font-bold text-[#333333] hover:bg-[#eeeeee] md:w-auto" type="button">✉ ファンレターを送る</button>'
       );
       workActionsLeft.querySelector('.fanletter-btn')?.addEventListener('click', () => {
         window.WebComic.Actions?.openFanLetter();
@@ -182,7 +182,7 @@ window.WebComic.PageUI = (() => {
     if (authorInfoCard) {
       authorInfoCard.insertAdjacentHTML(
         'beforeend',
-        '<button class="follow-btn" type="button">＋ フォローする</button>'
+        '<button class="follow-btn w-full cursor-pointer rounded-[24px] border-[1.5px] border-[#222222] bg-[#222222] px-4 py-2.5 text-[0.9rem] font-bold text-white transition-[background-color,color,opacity] duration-200 hover:opacity-85" type="button">＋ フォローする</button>'
       );
       authorInfoCard.querySelector('.follow-btn')?.addEventListener('click', () => {
         window.WebComic.Actions?.toggleFollow();
@@ -196,28 +196,28 @@ window.WebComic.PageUI = (() => {
     if (commentHeader) {
       commentHeader.insertAdjacentHTML(
         'beforeend',
-        '<button class="post-comment-btn" id="toggleCommentFormBtn" type="button">＋ コメントを投稿</button>'
+        '<button class="cursor-pointer rounded border-0 bg-[#e60012] px-4 py-2 text-[0.85rem] font-bold text-white hover:opacity-90" id="toggleCommentFormBtn" type="button">＋ コメントを投稿</button>'
       );
 
       commentHeader.insertAdjacentHTML(
         'afterend',
         `
-        <div class="comment-form-area" id="commentFormArea" hidden>
-          <form id="commentPostForm" class="comment-form">
-            <div class="comment-input-row">
+        <div class="mb-4 rounded-[6px] border border-[#e0e0e0] bg-[#f9f9fb] px-4 py-[14px]" id="commentFormArea" hidden>
+          <form id="commentPostForm">
+            <div class="mb-2 flex items-center gap-2">
               <input
                 type="text"
                 id="commentTextInput"
-                class="comment-text-input"
+                class="h-[38px] min-w-0 flex-1 rounded border border-[#cccccc] bg-white px-3 text-[0.9rem] focus:border-[#e60012] focus:outline-none"
                 maxlength="140"
                 placeholder="コメントを書いて作品を応援しよう！(1投稿140字、1日1回応援できます。)"
                 required
               >
-              <button type="submit" class="comment-submit-btn">投稿する</button>
+              <button type="submit" class="h-[38px] shrink-0 cursor-pointer whitespace-nowrap rounded border-0 bg-[#e60012] px-[18px] text-[0.85rem] font-bold text-white hover:enabled:opacity-90 disabled:cursor-default disabled:opacity-45">投稿する</button>
             </div>
-            <div class="comment-form-footer">
-              <p class="comment-notice">※通報が一定数を超えたコメントは非表示になります</p>
-              <span class="comment-char-count" id="commentCharCount">0 / 140</span>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="text-[0.75rem] text-[#666666]">※通報が一定数を超えたコメントは非表示になります</p>
+              <span class="text-[0.75rem] font-bold text-[#666666]" id="commentCharCount">0 / 140</span>
             </div>
           </form>
         </div>
@@ -233,14 +233,14 @@ window.WebComic.PageUI = (() => {
 
     const bookId = typeof BOOK_ID !== 'undefined' ? String(BOOK_ID) : '';
     mount.innerHTML = `
-      <div class="all-comments-backdrop" id="allCommentsBackdrop">
-        <div class="all-comments-dialog" role="dialog" aria-modal="true">
-          <div class="all-comments-header">
-            <h3 style="font-size:1rem;font-weight:bold;">すべての応援コメント（${totalCount}件）</h3>
-            <button type="button" class="share-menu-close" id="btnCloseAllComments">×</button>
+      <div class="fixed inset-0 z-[2150] flex items-center justify-center bg-black/72 p-4" id="allCommentsBackdrop">
+        <div class="flex h-[85vh] w-full max-w-[680px] flex-col overflow-hidden rounded-lg bg-white shadow-[0_12px_32px_rgba(0,0,0,0.35)]" role="dialog" aria-modal="true">
+          <div class="flex items-center justify-between border-b border-[#e0e0e0] bg-[#f9f9fb] px-5 py-[14px]">
+            <h3 class="text-[1rem] font-bold">すべての応援コメント（${totalCount}件）</h3>
+            <button type="button" class="cursor-pointer border-0 bg-transparent text-[1.2rem] leading-none text-[#888888]" id="btnCloseAllComments">×</button>
           </div>
-          <div class="all-comments-body" id="allCommentsBody">
-            <p style="padding:20px;text-align:center;color:#666;">コメントを読み込み中...</p>
+          <div class="flex-1 overflow-y-auto px-5 pt-2 pb-5" id="allCommentsBody">
+            <p class="p-5 text-center text-[#666666]">コメントを読み込み中...</p>
           </div>
         </div>
       </div>
@@ -258,7 +258,7 @@ window.WebComic.PageUI = (() => {
         const items = Array.isArray(data.comment?.items) ? data.comment.items : [];
         const bodyEl = document.getElementById('allCommentsBody');
         if (!bodyEl) return;
-        bodyEl.innerHTML = `<ul class="comment-list">${items.map(createCommentItemHTML).join('')}</ul>`;
+        bodyEl.innerHTML = `<ul class="list-none">${items.map(createCommentItemHTML).join('')}</ul>`;
         bodyEl.querySelectorAll('[data-report-id]').forEach((btn) => {
           btn.addEventListener('click', () => {
             closeModal();
@@ -268,7 +268,7 @@ window.WebComic.PageUI = (() => {
       })
       .catch(() => {
         const bodyEl = document.getElementById('allCommentsBody');
-        if (bodyEl) bodyEl.innerHTML = '<p style="padding:20px;text-align:center;color:#dc2626;">読み込みに失敗しました。</p>';
+        if (bodyEl) bodyEl.innerHTML = '<p class="p-5 text-center text-[#dc2626]">読み込みに失敗しました。</p>';
       });
   }
 
@@ -294,7 +294,7 @@ window.WebComic.PageUI = (() => {
     }
 
     commentList.innerHTML = items.length === 0
-      ? '<li class="comment-item empty-comment-msg"><p class="comment-body">この作品へのコメントはまだありません。</p></li>'
+      ? '<li class="border-b border-[#e0e0e0] py-[14px] last:border-b-0"><p class="text-[0.925rem]">この作品へのコメントはまだありません。</p></li>'
       : items.map(createCommentItemHTML).join('');
 
     commentList.querySelectorAll('[data-report-id]').forEach((btn) => {
@@ -310,8 +310,8 @@ window.WebComic.PageUI = (() => {
       sectionCard.insertAdjacentHTML(
         'beforeend',
         `
-        <div class="comment-more-wrap">
-          <button type="button" class="comment-more-btn" id="btnShowAllComments">
+        <div class="comment-more-wrap mt-4 border-t border-[#e0e0e0] pt-3 text-center">
+          <button type="button" class="w-full max-w-[340px] cursor-pointer rounded border border-[#cccccc] bg-[#f4f4f6] px-4 py-[9px] text-[0.85rem] font-bold text-[#333333] hover:bg-[#e8e8ec]" id="btnShowAllComments">
             すべてのコメントを見る（全${totalCount}件）
           </button>
         </div>
@@ -333,24 +333,24 @@ window.WebComic.PageUI = (() => {
     }
 
     mount.innerHTML = `
-      <section class="card-box author-works-card">
-        <div class="section-header-simple">
-          <h2 class="section-heading">同じ作者の作品</h2>
+      <section class="mb-4 rounded-[6px] border border-[#e0e0e0] bg-white p-4 md:mb-6 md:p-6">
+        <div class="mb-4 border-b-2 border-[#222222] pb-3">
+          <h2 class="text-[1.1rem] font-bold">同じ作者の作品</h2>
         </div>
-        <div class="carousel-wrapper">
-          <button class="carousel-nav-btn prev-btn" id="worksPrevBtn" type="button" aria-label="前の作品へ">‹</button>
-          <div class="works-track" id="worksTrack">
+        <div class="relative flex items-center">
+          <button class="absolute -left-2 top-[90px] z-[15] flex h-16 w-[34px] cursor-pointer items-center justify-center rounded-r-[6px] border border-[#cccccc] bg-white/95 text-[1.8rem] font-bold text-[#333333] shadow-[0_2px_6px_rgba(0,0,0,0.18)] hover:enabled:bg-white hover:enabled:text-[#e60012] disabled:cursor-default disabled:opacity-35 md:-left-3 md:h-[76px] md:w-10" id="worksPrevBtn" type="button" aria-label="前の作品へ">‹</button>
+          <div class="works-track flex w-full gap-[18px] overflow-x-auto scroll-smooth px-0.5 py-1" id="worksTrack">
             ${works.map((work, i) => `
-              <a href="${escapeHTML(work.url)}" class="work-item-card">
-                <div class="work-item-thumb">
-                  <img src="${escapeHTML(work.imageUrl)}" alt="${escapeHTML(work.title)}" loading="lazy" onerror="this.parentElement.innerHTML='表紙 ${i + 1}<br>(172×246)'">
+              <a href="${escapeHTML(work.url)}" class="flex w-[172px] shrink-0 flex-col text-inherit no-underline hover:opacity-85">
+                <div class="mb-2 flex h-[246px] w-[172px] items-center justify-center overflow-hidden rounded border border-[#e0e0e0] bg-[#eeeeee] text-center text-[0.8rem] font-bold text-[#777777]">
+                  <img src="${escapeHTML(work.imageUrl)}" alt="${escapeHTML(work.title)}" loading="lazy" class="h-full w-full object-cover" onerror="this.parentElement.innerHTML='表紙 ${i + 1}<br>(172×246)'">
                 </div>
-                <h3 class="work-item-title">${escapeHTML(work.title)}</h3>
-                <p class="work-item-comment">${escapeHTML(work.comment)}</p>
+                <h3 class="mb-1 truncate text-[0.925rem] font-bold leading-[1.35] text-[#222222]">${escapeHTML(work.title)}</h3>
+                <p class="truncate text-[0.8rem] leading-[1.4] text-[#666666]">${escapeHTML(work.comment)}</p>
               </a>
             `).join('')}
           </div>
-          <button class="carousel-nav-btn next-btn" id="worksNextBtn" type="button" aria-label="次の作品へ">›</button>
+          <button class="absolute -right-2 top-[90px] z-[15] flex h-16 w-[34px] cursor-pointer items-center justify-center rounded-l-[6px] border border-[#cccccc] bg-white/95 text-[1.8rem] font-bold text-[#333333] shadow-[0_2px_6px_rgba(0,0,0,0.18)] hover:enabled:bg-white hover:enabled:text-[#e60012] disabled:cursor-default disabled:opacity-35 md:-right-3 md:h-[76px] md:w-10" id="worksNextBtn" type="button" aria-label="次の作品へ">›</button>
         </div>
       </section>
     `;

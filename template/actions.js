@@ -263,15 +263,15 @@ window.WebComic.Actions = (() => {
     const iframeTag = `<iframe src="${embedUrl}" width="100%" height="600" frameborder="0" allowfullscreen></iframe>`;
 
     mount.innerHTML = `
-      <div class="embed-modal-backdrop" id="embedModalBackdrop">
-        <div class="embed-modal-dialog" role="dialog" aria-modal="true">
-          <div class="embed-modal-header">
-            <h3 style="font-size:1rem;font-weight:bold;">ブログ・サイトに埋め込む</h3>
-            <button type="button" class="share-menu-close" id="btnCloseEmbedModal">×</button>
+      <div class="fixed inset-0 z-[2200] flex items-center justify-center bg-black/72 p-4" id="embedModalBackdrop">
+        <div class="w-full max-w-[480px] rounded-lg bg-white p-5 shadow-[0_12px_32px_rgba(0,0,0,0.35)]" role="dialog" aria-modal="true">
+          <div class="mb-3 flex items-center justify-between">
+            <h3 class="text-[1rem] font-bold">ブログ・サイトに埋め込む</h3>
+            <button type="button" class="cursor-pointer border-0 bg-transparent text-[1.2rem] leading-none text-[#888888]" id="btnCloseEmbedModal">×</button>
           </div>
-          <p style="font-size:0.8rem;color:#666;margin-bottom:8px;">以下のHTMLタグをコピーして貼り付けてください。</p>
-          <textarea class="embed-code-textarea" id="embedCodeTextarea" readonly>${iframeTag}</textarea>
-          <button type="button" class="embed-copy-btn" id="btnCopyEmbedCode">タグをコピーする</button>
+          <p class="mb-2 text-[0.8rem] text-[#666666]">以下のHTMLタグをコピーして貼り付けてください。</p>
+          <textarea class="mb-3 h-[84px] w-full resize-none rounded border border-[#cccccc] bg-[#f8f9fa] p-2.5 font-mono text-[0.8rem]" id="embedCodeTextarea" readonly>${iframeTag}</textarea>
+          <button type="button" class="w-full cursor-pointer rounded border-0 bg-[#e60012] p-2.5 text-[0.85rem] font-bold text-white" id="btnCopyEmbedCode">タグをコピーする</button>
         </div>
       </div>
     `;
@@ -306,16 +306,16 @@ window.WebComic.Actions = (() => {
       ];
 
       mount.innerHTML = `
-        <div class="share-menu-backdrop" id="shareMenuBackdrop">
-          <div class="share-menu-panel" id="shareMenuPanel" role="menu">
-            <div class="share-menu-header">
+        <div class="fixed inset-0 z-[2100] bg-transparent max-lg:flex max-lg:items-end max-lg:bg-black/55" id="shareMenuBackdrop">
+          <div class="share-menu-panel fixed z-[2101] w-[260px] rounded-lg border border-[#e0e0e0] bg-white py-2 text-[#222222] shadow-[0_8px_24px_rgba(0,0,0,0.18)] max-lg:static max-lg:w-full max-lg:max-w-full max-lg:rounded-t-2xl max-lg:rounded-b-none max-lg:border-0 max-lg:pt-3 max-lg:pb-6 max-lg:shadow-[0_-6px_24px_rgba(0,0,0,0.25)]" id="shareMenuPanel" role="menu">
+            <div class="flex items-center justify-between border-b border-[#eeeeee] px-[14px] pt-1.5 pb-2 text-[0.78rem] font-bold text-[#666666] max-lg:px-5 max-lg:pt-2 max-lg:pb-3 max-lg:text-[0.9rem]">
               <span>この作品をシェアする</span>
-              <button type="button" class="share-menu-close" id="btnCloseShareMenu">×</button>
+              <button type="button" class="cursor-pointer border-0 bg-transparent text-[1.2rem] leading-none text-[#888888]" id="btnCloseShareMenu">×</button>
             </div>
-            <ul class="share-menu-list">
+            <ul class="list-none py-1">
               ${items.map((item) => `
                 <li>
-                  <button type="button" class="share-menu-item-btn" data-share-type="${item.id}">
+                  <button type="button" class="flex w-full cursor-pointer items-center gap-2.5 border-0 bg-transparent px-4 py-2.5 text-left text-[0.85rem] font-bold text-[#222222] transition-colors duration-150 hover:bg-[#f4f4f6] max-lg:px-5 max-lg:py-[14px] max-lg:text-[0.95rem]" data-share-type="${item.id}">
                     ${item.label}
                   </button>
                 </li>

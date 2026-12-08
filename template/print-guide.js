@@ -36,7 +36,7 @@ window.WebComic.PrintGuide = (() => {
     const expired = isCodeExpired(sevenEleven.expireDate);
     if (expired) {
       return `
-        <p class="print-expired-msg">コードの有効期限が切れています（期限：${escapeHTML(sevenEleven.expireDate || '')}）</p>
+        <p class="rounded border border-[#fecaca] bg-[#fef2f2] px-3 py-2.5 text-[0.85rem] font-bold text-[#dc2626]">コードの有効期限が切れています（期限：${escapeHTML(sevenEleven.expireDate || '')}）</p>
       `;
     }
 
@@ -44,22 +44,22 @@ window.WebComic.PrintGuide = (() => {
     const sheetUrl = buildPrintSheetUrl(sevenEleven);
 
     return `
-      ${sevenEleven.expireDate ? `<p class="print-expire-badge">有効期限：${escapeHTML(sevenEleven.expireDate)} まで</p>` : ''}
-      <ul class="print-code-list">
+      ${sevenEleven.expireDate ? `<p class="mb-2.5 inline-block rounded bg-[#f3f4f6] px-2 py-0.5 text-[0.78rem] font-bold text-[#374151]">有効期限：${escapeHTML(sevenEleven.expireDate)} まで</p>` : ''}
+      <ul class="mb-3 flex list-none flex-col gap-2">
         ${sevenEleven.coverCode ? `
-          <li class="print-code-item">
+          <li class="flex items-center justify-between rounded border border-[#e2e8f0] bg-[#f8fafc] px-3 py-2 text-[0.85rem]">
             <span>表紙用 予約番号</span>
-            <span class="print-code-value">${escapeHTML(sevenEleven.coverCode)}</span>
+            <span class="font-mono text-[1.05rem] font-bold tracking-[0.08em] text-[#111111]">${escapeHTML(sevenEleven.coverCode)}</span>
           </li>
         ` : ''}
         ${bodyCodes.map((code, idx) => `
-          <li class="print-code-item">
+          <li class="flex items-center justify-between rounded border border-[#e2e8f0] bg-[#f8fafc] px-3 py-2 text-[0.85rem]">
             <span>本文用 予約番号${bodyCodes.length > 1 ? ` (${idx + 1})` : ''}</span>
-            <span class="print-code-value">${escapeHTML(code)}</span>
+            <span class="font-mono text-[1.05rem] font-bold tracking-[0.08em] text-[#111111]">${escapeHTML(code)}</span>
           </li>
         `).join('')}
       </ul>
-      <a href="${escapeHTML(sheetUrl)}" target="_blank" rel="noopener" class="print-sheet-link">
+      <a href="${escapeHTML(sheetUrl)}" target="_blank" rel="noopener" class="inline-block w-full rounded border border-[#d1d5db] bg-[#f3f4f6] px-3 py-2 text-center text-[0.8rem] font-bold text-[#1f2937] no-underline hover:bg-[#e5e7eb]">
         📄 A4操作手順シート（予約番号入り）を表示・印刷する
       </a>
     `;
@@ -72,11 +72,11 @@ window.WebComic.PrintGuide = (() => {
     if (!pdfFiles.cover && bodies.length === 0) return '';
 
     return `
-      <p class="print-pdf-desc">下記より表紙・本文のPDFファイルをダウンロードし、各コンビニのネットワークプリントまたは自宅プリンタで印刷してください。</p>
-      <ul class="print-pdf-list">
+      <p class="mb-2.5 text-[0.8rem] text-[#666666]">下記より表紙・本文のPDFファイルをダウンロードし、各コンビニのネットワークプリントまたは自宅プリンタで印刷してください。</p>
+      <ul class="flex list-none flex-col gap-2">
         ${pdfFiles.cover ? `
           <li>
-            <a href="${escapeHTML(pdfFiles.cover)}" target="_blank" rel="noopener" class="print-pdf-link">
+            <a href="${escapeHTML(pdfFiles.cover)}" target="_blank" rel="noopener" class="flex items-center justify-between rounded border border-[#bfdbfe] bg-[#eff6ff] px-3 py-[9px] text-[0.85rem] font-bold text-[#1d4ed8] no-underline hover:bg-[#dbeafe]">
               <span>表紙用 PDFファイル</span>
               <span>⬇ ダウンロード</span>
             </a>
@@ -84,7 +84,7 @@ window.WebComic.PrintGuide = (() => {
         ` : ''}
         ${bodies.map((item, idx) => `
           <li>
-            <a href="${escapeHTML(item.url)}" target="_blank" rel="noopener" class="print-pdf-link">
+            <a href="${escapeHTML(item.url)}" target="_blank" rel="noopener" class="flex items-center justify-between rounded border border-[#bfdbfe] bg-[#eff6ff] px-3 py-[9px] text-[0.85rem] font-bold text-[#1d4ed8] no-underline hover:bg-[#dbeafe]">
               <span>${escapeHTML(item.label || `本文用 PDF (${idx + 1})`)}</span>
               <span>⬇ ダウンロード</span>
             </a>
@@ -121,14 +121,14 @@ window.WebComic.PrintGuide = (() => {
     // 入り口ボタンの生成（エンドカード＆作品情報アクションバー）
     const endCardSlot = document.getElementById('endCardPrintAction');
     if (endCardSlot) {
-      endCardSlot.innerHTML = '<button type="button" class="btn-print-end" id="btnOpenPrintFromEnd">🖨 この作品をコンビニ・自宅で印刷する</button>';
+      endCardSlot.innerHTML = '<button type="button" class="w-full cursor-pointer rounded-[6px] border border-[#f59e0b] bg-[#b45309] px-3 py-2.5 text-[0.82rem] font-bold text-white transition-opacity duration-200 hover:opacity-88" id="btnOpenPrintFromEnd">🖨 この作品をコンビニ・自宅で印刷する</button>';
       endCardSlot.removeAttribute('hidden');
       document.getElementById('btnOpenPrintFromEnd')?.addEventListener('click', openModal);
     }
 
     const actionSlot = document.getElementById('actionPrintSlot');
     if (actionSlot) {
-      actionSlot.innerHTML = '<button type="button" class="print-action-btn" id="btnOpenPrintFromAction">🖨 印刷する</button>';
+      actionSlot.innerHTML = '<button type="button" class="inline-flex cursor-pointer items-center justify-center gap-[5px] rounded border-[1.5px] border-[#f59e0b] bg-[#fffbeb] px-3 py-1.5 text-[0.82rem] font-bold text-[#b45309] transition-colors duration-200 hover:bg-[#fef3c7]" id="btnOpenPrintFromAction">🖨 印刷する</button>';
       actionSlot.removeAttribute('hidden');
       document.getElementById('btnOpenPrintFromAction')?.addEventListener('click', openModal);
     }
@@ -136,27 +136,27 @@ window.WebComic.PrintGuide = (() => {
     // 両方有効な場合はタブバーを生成、片方のみの場合はシングル表示
     const hasBoth = Boolean(sevenHTML && pdfHTML);
     const tabBarHTML = hasBoth ? `
-      <div class="print-tab-bar" role="tablist">
-        <button type="button" class="print-tab-btn is-active" role="tab" aria-selected="true" data-print-tab="seven">
+      <div class="flex gap-1 border-b border-[#e0e0e0] bg-[#f4f4f6] px-3" role="tablist">
+        <button type="button" class="print-tab-btn is-active flex-1 cursor-pointer border-0 border-b-[3px] border-transparent bg-transparent px-2.5 py-[11px] text-[0.85rem] font-bold text-[#666666] transition-[color,border-color,background-color] duration-150 hover:bg-black/3 hover:text-[#222222]" role="tab" aria-selected="true" data-print-tab="seven">
           セブン-イレブン
         </button>
-        <button type="button" class="print-tab-btn" role="tab" aria-selected="false" data-print-tab="other">
+        <button type="button" class="print-tab-btn flex-1 cursor-pointer border-0 border-b-[3px] border-transparent bg-transparent px-2.5 py-[11px] text-[0.85rem] font-bold text-[#666666] transition-[color,border-color,background-color] duration-150 hover:bg-black/3 hover:text-[#222222]" role="tab" aria-selected="false" data-print-tab="other">
           ローソン・ファミマ他 ／ 自宅
         </button>
       </div>
     ` : '';
 
     const bodyHTML = hasBoth ? `
-      <div class="print-tab-panel" id="printTabPanelSeven">${sevenHTML}</div>
-      <div class="print-tab-panel" id="printTabPanelOther" hidden>${pdfHTML}</div>
+      <div id="printTabPanelSeven">${sevenHTML}</div>
+      <div id="printTabPanelOther" hidden>${pdfHTML}</div>
     ` : (sevenHTML ? `
-      <div class="print-section-block">
-        <h3 class="print-section-heading">セブン-イレブン マルチコピー機で印刷</h3>
+      <div class="bg-white p-0">
+        <h3 class="mb-2 border-b border-[#eeeeee] pb-1.5 text-[0.95rem] font-bold">セブン-イレブン マルチコピー機で印刷</h3>
         ${sevenHTML}
       </div>
     ` : `
-      <div class="print-section-block">
-        <h3 class="print-section-heading">ローソン・ファミマ・ポプラ・ミニストップ ／ 自宅プリンタ</h3>
+      <div class="bg-white p-0">
+        <h3 class="mb-2 border-b border-[#eeeeee] pb-1.5 text-[0.95rem] font-bold">ローソン・ファミマ・ポプラ・ミニストップ ／ 自宅プリンタ</h3>
         ${pdfHTML}
       </div>
     `);
@@ -164,14 +164,14 @@ window.WebComic.PrintGuide = (() => {
     const modalMount = document.getElementById('printGuideModalMount');
     if (modalMount) {
       modalMount.innerHTML = `
-        <div class="print-modal-backdrop" id="printModalBackdrop" hidden>
-          <div class="print-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="printModalTitle">
-            <div class="print-modal-header">
-              <h2 class="print-modal-title" id="printModalTitle">🖨 この作品の印刷方法</h2>
-              <button type="button" class="print-modal-close" id="btnClosePrintModal" aria-label="閉じる">×</button>
+        <div class="fixed inset-0 z-[2000] flex items-center justify-center bg-black/72 p-4" id="printModalBackdrop" hidden>
+          <div class="flex max-h-[88vh] w-full max-w-[560px] flex-col overflow-hidden rounded-lg bg-white text-[#222222] shadow-[0_12px_32px_rgba(0,0,0,0.35)]" role="dialog" aria-modal="true" aria-labelledby="printModalTitle">
+            <div class="flex items-center justify-between border-b border-[#e0e0e0] bg-[#f9f9fb] px-5 py-[14px]">
+              <h2 class="text-[1.05rem] font-bold" id="printModalTitle">🖨 この作品の印刷方法</h2>
+              <button type="button" class="cursor-pointer border-0 bg-transparent px-1.5 py-0.5 text-[1.4rem] leading-none text-[#666666] hover:text-black" id="btnClosePrintModal" aria-label="閉じる">×</button>
             </div>
             ${tabBarHTML}
-            <div class="print-modal-body">
+            <div class="flex flex-col gap-[18px] overflow-y-auto p-5">
               ${bodyHTML}
             </div>
           </div>

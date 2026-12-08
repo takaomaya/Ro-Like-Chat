@@ -1,212 +1,207 @@
 <!DOCTYPE html>
 <html lang="ja">
-<!-- <head> 内のCSS読み込み部分 -->
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>読み切り作品タイトル | ウェブコミックサイト</title>
-  <link rel="stylesheet" href="base.css">
-  <link rel="stylesheet" href="components.css">
-  <link rel="stylesheet" href="actions.css">
-  <link rel="stylesheet" href="print-guide.css">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="stylesheet" href="custom.css">
   <link rel="icon" href="favicon.ico">
   <script>
     // 書籍ページごとに埋め込む固定の12桁書籍ID（サンプル値）
     const BOOK_ID = 'Xk9mP2vL8qR4';
   </script>
 </head>
-<body>
+<body class="bg-[#f4f4f6] text-[#222222] leading-[1.6] font-[-apple-system,BlinkMacSystemFont,'Hiragino_Kaku_Gothic_ProN','Hiragino_Sans',Meiryo,sans-serif] antialiased">
 
   <!-- ヘッダー -->
-  <header class="site-header" id="siteHeader">
-    <a href="#" class="site-logo">WEB COMIC</a>
-    <nav class="header-nav">
-      <a href="#">連載一覧</a>
-      <a href="#">読み切り</a>
-      <a href="#" id="headerAuthLink">ログイン</a>
+  <header class="site-header fixed top-0 left-0 z-[1000] flex h-14 w-full -translate-y-full items-center justify-between border-b border-[#e0e0e0] bg-white/96 px-5 opacity-0 pointer-events-none shadow-[0_2px_8px_rgba(0,0,0,0.12)] transition-[transform,opacity] duration-250 ease-in-out" id="siteHeader">
+    <a href="#" class="text-[1.25rem] font-black tracking-[-0.05em] text-[#e60012] no-underline">WEB COMIC</a>
+    <nav class="flex gap-4 text-[0.875rem] font-bold">
+      <a href="#" class="text-inherit no-underline hover:opacity-80">連載一覧</a>
+      <a href="#" class="text-inherit no-underline hover:opacity-80">読み切り</a>
+      <a href="#" id="headerAuthLink" class="text-inherit no-underline hover:opacity-80">ログイン</a>
     </nav>
   </header>
 
   <!-- 漫画ビューアエリア -->
-  <section class="viewer-section" id="viewerSection">
-    <div class="viewer-canvas" id="viewerCanvas">
-      
+  <section class="flex w-full flex-col items-center bg-[#1a1a1a] text-white" id="viewerSection">
+    <div class="viewer-canvas relative flex min-h-[320px] w-full select-none flex-col items-center justify-center overflow-hidden border-b border-[#333333] bg-[#111111]" id="viewerCanvas">
+
       <!-- 0. ローディング表示（全ページBlob取得中に表示） -->
-      <div class="viewer-loading-box" id="viewerLoadingBox" hidden>
-        <div class="viewer-spinner"></div>
-        <p class="viewer-loading-text" id="viewerLoadingText">漫画データを読み込み中... (0 / 0)</p>
+      <div class="z-[15] pointer-events-none flex h-full w-full flex-col items-center justify-center gap-[14px] text-[#dddddd]" id="viewerLoadingBox" hidden>
+        <div class="viewer-spinner h-10 w-10 rounded-full border-[3px] border-white/20 border-t-[#e60012]"></div>
+        <p class="text-[0.85rem] font-bold tracking-[0.05em]" id="viewerLoadingText">漫画データを読み込み中... (0 / 0)</p>
       </div>
 
       <!-- 3分割タップゾーン（左：次へ / 中央：メニュー開閉 / 右：前へ） -->
-      <div class="viewer-tap-zones" id="viewerTapZones">
-        <div class="tap-zone-left" id="tapZoneNext" title="次のページへ"></div>
-        <div class="tap-zone-center" id="centerTapZone" title="メニュー表示切替"></div>
-        <div class="tap-zone-right" id="tapZonePrev" title="前のページへ"></div>
+      <div class="absolute inset-0 z-10 flex" id="viewerTapZones">
+        <div class="h-full w-[33%] cursor-pointer" id="tapZoneNext" title="次のページへ"></div>
+        <div class="h-full w-[34%] cursor-pointer" id="centerTapZone" title="メニュー表示切替"></div>
+        <div class="h-full w-[33%] cursor-pointer" id="tapZonePrev" title="前のページへ"></div>
       </div>
 
       <!-- 読了エンドカード（#viewerCanvas 直下に配置して確実に最前面へ） -->
-      <div class="manga-end-card" id="mangaEndCard" hidden>
-        <div class="end-card-inner">
-          <p class="end-card-label">THANK YOU FOR READING!</p>
-          <h2 class="end-card-title">サンプル読み切り漫画タイトル</h2>
-          <p class="end-card-author">著者：山田 太郎</p>
+      <div class="absolute inset-0 z-[15] flex items-center justify-center bg-[#111111]/96 p-5 will-change-transform" id="mangaEndCard" hidden>
+        <div class="w-full max-w-[440px] rounded-[10px] border border-[#38383f] bg-[#1f1f23] px-5 py-6 text-center text-white shadow-[0_10px_30px_rgba(0,0,0,0.6)]">
+          <p class="mb-1.5 text-[0.72rem] font-black tracking-[0.12em] text-[#e60012]">THANK YOU FOR READING!</p>
+          <h2 class="mb-1 text-[1.2rem] font-bold leading-[1.35]">サンプル読み切り漫画タイトル</h2>
+          <p class="mb-[18px] text-[0.85rem] text-[#aaaaaa]">著者：山田 太郎</p>
 
           <!-- ログイン時（isLogin: 1）のみ表示されるアクション -->
-          <div class="end-card-auth-actions" id="endCardAuthActions" hidden>
-            <button type="button" class="end-card-btn btn-bookmark-end">☆ 作品をブックマーク</button>
-            <button type="button" class="end-card-btn btn-follow-end">＋ 作者をフォロー</button>
+          <div class="mb-2.5 grid grid-cols-2 gap-2" id="endCardAuthActions" hidden>
+            <button type="button" class="btn-bookmark-end cursor-pointer rounded-[6px] border-[1.5px] border-[#e60012] bg-white px-3 py-2.5 text-[0.8rem] font-bold text-[#e60012] hover:bg-[#fff0f1]">☆ 作品をブックマーク</button>
+            <button type="button" class="btn-follow-end cursor-pointer rounded-[6px] border-[1.5px] border-[#55555e] bg-[#222222] px-3 py-2.5 text-[0.8rem] font-bold text-white hover:opacity-85">＋ 作者をフォロー</button>
           </div>
 
           <!-- シェアボタン -->
-          <div class="end-card-share-actions">
-            <button type="button" class="end-card-btn btn-share-open" id="btnShareFromEnd">📤 この作品をシェアする</button>
+          <div class="mb-2.5 grid grid-cols-1 gap-2">
+            <button type="button" class="btn-share-open cursor-pointer rounded-[6px] border border-[#555560] bg-[#2d2d35] px-3 py-2.5 text-[0.8rem] font-bold text-white hover:opacity-85" id="btnShareFromEnd">📤 この作品をシェアする</button>
           </div>
 
           <!-- 印刷関連エリア -->
-          <div class="end-card-print-action" id="endCardPrintAction" hidden></div>
+          <div class="mt-2.5" id="endCardPrintAction" hidden></div>
 
           <!-- ページ戻り・最初から読む -->
-          <div class="end-card-nav-actions">
-            <button type="button" class="end-card-link-btn" id="btnBackFromEndCard">前のページへ戻る →</button>
-            <button type="button" class="end-card-link-btn" id="btnReadAgain">↺ 最初からもう一度読む</button>
+          <div class="mt-4 flex items-center justify-between gap-2 border-t border-[#33333a] pt-[14px]">
+            <button type="button" class="cursor-pointer border-0 bg-transparent px-1.5 py-1 text-[0.8rem] font-bold text-[#bbbbbb] hover:text-white hover:underline" id="btnBackFromEndCard">前のページへ戻る →</button>
+            <button type="button" class="cursor-pointer border-0 bg-transparent px-1.5 py-1 text-[0.8rem] font-bold text-[#bbbbbb] hover:text-white hover:underline" id="btnReadAgain">↺ 最初からもう一度読む</button>
           </div>
         </div>
       </div>
 
       <!-- 1. 通常の漫画ビューア表示（2層ステージによるスライドイン切替） -->
-      <div class="viewer-active-content" id="viewerActiveContent" hidden>
-        <div class="manga-stage-container" id="mangaStageContainer">
+      <div class="relative h-full w-full overflow-hidden" id="viewerActiveContent" hidden>
+        <div class="relative h-full w-full overflow-hidden" id="mangaStageContainer">
           <!-- 背面ステージ -->
-          <div class="manga-spread-stage stage-back" id="stageBack">
-            <div class="manga-page-slot left-page" id="backLeftSlot">
-              <img id="backLeftImg" alt="">
+          <div class="manga-spread-stage stage-back absolute inset-0 z-[1] flex h-full w-full items-center justify-center bg-[#111111]" id="stageBack">
+            <div class="manga-page-slot left-page flex shrink-0 items-center justify-center overflow-hidden" id="backLeftSlot">
+              <img id="backLeftImg" alt="" class="block h-full w-full bg-white object-contain">
             </div>
-            <div class="manga-page-slot right-page" id="backRightSlot">
-              <img id="backRightImg" alt="">
+            <div class="manga-page-slot right-page flex shrink-0 items-center justify-center overflow-hidden" id="backRightSlot">
+              <img id="backRightImg" alt="" class="block h-full w-full bg-white object-contain">
             </div>
           </div>
 
           <!-- 前面ステージ（スライドイン側） -->
-          <div class="manga-spread-stage stage-front" id="stageFront">
-            <div class="manga-page-slot left-page" id="frontLeftSlot">
-              <img id="frontLeftImg" alt="">
+          <div class="manga-spread-stage stage-front absolute inset-0 z-[2] flex h-full w-full items-center justify-center bg-[#111111] will-change-transform" id="stageFront">
+            <div class="manga-page-slot left-page flex shrink-0 items-center justify-center overflow-hidden" id="frontLeftSlot">
+              <img id="frontLeftImg" alt="" class="block h-full w-full bg-white object-contain">
             </div>
-            <div class="manga-page-slot right-page" id="frontRightSlot">
-              <img id="frontRightImg" alt="">
+            <div class="manga-page-slot right-page flex shrink-0 items-center justify-center overflow-hidden" id="frontRightSlot">
+              <img id="frontRightImg" alt="" class="block h-full w-full bg-white object-contain">
             </div>
           </div>
         </div>
 
         <!-- 下部操作バー（初期非表示・中央クリックでヘッダーと連動表示） -->
-        <div class="viewer-controls" id="viewerControls">
-          <button class="viewer-btn" id="btnNextPage" type="button">← 次へ</button>
-          
-          <div class="viewer-slider-group">
+        <div class="viewer-controls absolute bottom-0 left-0 z-20 flex w-full translate-y-full items-center justify-between gap-2 border-t border-[#444444] bg-[#121212]/92 px-3 py-2.5 text-[0.85rem] text-[#cccccc] opacity-0 pointer-events-none transition-[transform,opacity] duration-250 ease-in-out md:px-4" id="viewerControls">
+          <button class="cursor-pointer whitespace-nowrap rounded border border-[#555555] bg-[#333333] px-3 py-1.5 text-[0.8rem] text-white hover:enabled:bg-[#444444] disabled:cursor-default disabled:opacity-40" id="btnNextPage" type="button">← 次へ</button>
+
+          <div class="mx-1 flex min-w-0 max-w-[480px] flex-1 items-center gap-2.5">
             <input
               type="range"
               id="viewerPageSlider"
-              class="viewer-page-slider"
+              class="viewer-page-slider h-[5px] min-w-[60px] flex-1 cursor-pointer rounded-[3px] bg-[#555555] outline-none"
               min="1"
               max="1"
               value="1"
               step="1"
               aria-label="ページ移動スライダー"
             >
-            <span class="viewer-page-indicator" id="viewerPageIndicator">1 / 1</span>
+            <span class="shrink-0 whitespace-nowrap text-[0.8rem] font-bold text-white" id="viewerPageIndicator">1 / 1</span>
           </div>
 
-          <div class="viewer-controls-right">
-            <button class="viewer-btn" id="btnPrevPage" type="button">前へ →</button>
-            <button class="viewer-btn" id="btnFullscreen" type="button">全画面</button>
+          <div class="flex items-center gap-2">
+            <button class="cursor-pointer whitespace-nowrap rounded border border-[#555555] bg-[#333333] px-3 py-1.5 text-[0.8rem] text-white hover:enabled:bg-[#444444] disabled:cursor-default disabled:opacity-40" id="btnPrevPage" type="button">前へ →</button>
+            <button class="cursor-pointer whitespace-nowrap rounded border border-[#555555] bg-[#333333] px-3 py-1.5 text-[0.8rem] text-white hover:enabled:bg-[#444444] disabled:cursor-default disabled:opacity-40" id="btnFullscreen" type="button">全画面</button>
           </div>
         </div>
       </div>
 
       <!-- 2. パスワード入力画面（showBook: 2） -->
-      <div class="viewer-gate-box" id="viewerPasswordBox" hidden>
-        <p class="viewer-gate-title">この作品はパスワードで保護されています</p>
-        <form id="viewerPasswordForm" class="viewer-password-form">
-          <input type="password" id="viewerPasswordInput" class="viewer-password-input" placeholder="パスワードを入力" required>
-          <button type="submit" class="viewer-password-submit">送信</button>
+      <div class="relative z-[15] pointer-events-none flex h-full w-full flex-col items-center justify-center p-6 text-center text-white" id="viewerPasswordBox" hidden>
+        <p class="mb-4 text-[1rem] font-bold">この作品はパスワードで保護されています</p>
+        <form id="viewerPasswordForm" class="pointer-events-auto flex w-full max-w-[320px] gap-2">
+          <input type="password" id="viewerPasswordInput" class="flex-1 rounded border border-[#555555] bg-[#1a1a1a] px-3 py-2 text-[0.9rem] text-white" placeholder="パスワードを入力" required>
+          <button type="submit" class="cursor-pointer rounded border-0 bg-[#e60012] px-[18px] py-2 text-[0.9rem] font-bold text-white">送信</button>
         </form>
-        <p class="viewer-password-error" id="viewerPasswordError" hidden>パスワードが正しくありません。</p>
+        <p class="mt-2.5 text-[0.8rem] text-[#ff6b6b]" id="viewerPasswordError" hidden>パスワードが正しくありません。</p>
       </div>
 
       <!-- 3. 閲覧権限なしメッセージ画面（showBook: 3） -->
-      <div class="viewer-gate-box" id="viewerNoPermissionBox" hidden>
-        <p class="viewer-gate-message" id="viewerNoPermissionMsg"></p>
+      <div class="relative z-[15] pointer-events-none flex h-full w-full flex-col items-center justify-center p-6 text-center text-white" id="viewerNoPermissionBox" hidden>
+        <p class="mb-4 text-[1rem] font-bold" id="viewerNoPermissionMsg"></p>
       </div>
 
     </div>
   </section>
 
   <!-- メインコンテンツ -->
-  <main class="main-container">
-    
+  <main class="mx-auto my-4 max-w-[1140px] px-4 md:my-6">
+
     <!-- 上段：作品情報（左） ＋ 作者情報（右に回り込み） -->
-    <div class="top-info-grid">
-      
+    <div class="mb-4 grid grid-cols-1 items-stretch gap-4 md:mb-6 md:grid-cols-[1fr_256px] md:gap-6">
+
       <!-- 1. 作品情報 -->
-      <section class="card-box work-info-card">
-        <div class="work-top-layout">
-          <div class="work-thumbnail">
-            <div class="thumbnail-placeholder">表紙サムネ<br>(172×246)</div>
+      <section class="flex flex-col justify-between rounded-[6px] border border-[#e0e0e0] bg-white p-4 md:p-6">
+        <div class="mb-5 flex flex-col items-center gap-5 md:flex-row md:items-start">
+          <div class="w-[140px] shrink-0 md:w-[150px]">
+            <div class="flex aspect-[172/246] w-full items-center justify-center rounded border border-[#e0e0e0] bg-[#eeeeee] text-center text-[0.8rem] font-bold text-[#777777]">表紙サムネ<br>(172×246)</div>
           </div>
 
-          <div class="work-detail-area">
-            <div class="work-top-meta-row" id="workTopMetaRow">
-              <div class="work-meta-tags" id="workSeriesContainer">
-                <span class="work-series-name">〇〇シリーズ</span>
+          <div class="w-full min-w-0 flex-1">
+            <div class="mb-2 flex flex-wrap items-center justify-between gap-2 md:flex-nowrap" id="workTopMetaRow">
+              <div class="flex flex-wrap items-center gap-1.5" id="workSeriesContainer">
+                <span class="work-series-name inline-flex h-[26px] items-center whitespace-nowrap rounded border border-[#ffd1d5] bg-[#fff0f1] px-2.5 text-[0.78rem] font-bold text-[#e60012]">〇〇シリーズ</span>
               </div>
             </div>
 
-            <h1 class="work-title">サンプル読み切り漫画タイトル</h1>
-            <p class="work-author">著者：山田 太郎</p>
+            <h1 class="work-title mb-1.5 break-keep text-[1.2rem] font-bold leading-[1.35] [overflow-wrap:break-word] md:text-[clamp(1.15rem,2.2vw,1.4rem)]">サンプル読み切り漫画タイトル</h1>
+            <p class="mb-3 text-[0.925rem] font-bold text-[#666666]">著者：山田 太郎</p>
 
             <!-- 進捗状況・日付・未更新警告エリア（JSONから自動反映） -->
-            <div class="work-status-panel" id="workStatusPanel" hidden>
-              <div class="work-status-row">
-                <span class="work-status-badge" id="workStatusBadge"></span>
-                <span class="work-status-date" id="workStatusDate"></span>
+            <div class="mb-[14px] flex flex-col gap-2" id="workStatusPanel" hidden>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <span class="work-status-badge inline-flex items-center rounded border border-[#bfdbfe] bg-[#eef4ff] px-2.5 py-[3px] text-[0.78rem] font-bold text-[#1d4ed8]" id="workStatusBadge"></span>
+                <span class="text-[0.85rem] font-bold text-[#666666]" id="workStatusDate"></span>
               </div>
-              <p class="work-stale-alert" id="workStaleAlert" hidden></p>
+              <p class="rounded border border-[#fde68a] border-l-4 border-l-[#f59e0b] bg-[#fffbeb] px-3 py-2 text-[0.82rem] font-bold text-[#b45309]" id="workStaleAlert" hidden></p>
             </div>
 
-            <p class="work-description">ここに漫画のあらすじや解説コメントが入ります。
+            <p class="whitespace-pre-line text-[0.925rem] text-[#333333]">ここに漫画のあらすじや解説コメントが入ります。
 PC画面では、この作品紹介ボックスのすぐ右側に「作者情報」が並び、その下に「応援コメント」がスッキリと配置されます。</p>
           </div>
         </div>
 
-        <div class="work-actions" id="workActions">
-          <div class="work-actions-left" id="workActionsLeft">
-            <div class="action-print-slot" id="actionPrintSlot" hidden></div>
+        <div class="flex flex-col items-stretch justify-between gap-3 border-t border-[#e0e0e0] pt-4 md:flex-row md:flex-wrap md:items-center" id="workActions">
+          <div class="flex w-full flex-wrap items-center gap-2 md:w-auto" id="workActionsLeft">
+            <div id="actionPrintSlot" hidden></div>
           </div>
-          <div class="work-actions-right">
-            <button type="button" class="share-open-btn" id="btnShareFromAction">📤 シェアする</button>
+          <div class="flex w-full flex-wrap items-center gap-2 md:w-auto">
+            <button type="button" class="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded border-0 bg-[#222222] px-[14px] py-[7px] text-[0.82rem] font-bold text-white hover:opacity-85 md:w-auto" id="btnShareFromAction">📤 シェアする</button>
           </div>
         </div>
-
-
       </section>
 
       <!-- 2. 作者情報（右側に回り込み） -->
-      <aside class="card-box author-info-card" id="authorInfoCard">
-        <h2 class="author-card-title">作者情報</h2>
-        <div class="author-profile">
-          <div class="author-avatar"><span>作者近影</span></div>
-          <div class="author-name-box"><p class="author-name">山田 太郎</p></div>
+      <aside class="flex flex-col rounded-[6px] border border-[#e0e0e0] bg-white p-4 md:p-6" id="authorInfoCard">
+        <h2 class="mb-4 border-b border-[#e0e0e0] pb-2 text-[1rem] font-bold">作者情報</h2>
+        <div class="mb-[14px] flex items-center gap-[14px]">
+          <div class="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#e0e0e0] bg-[#eeeeee] text-[0.75rem] font-bold text-[#777777]"><span>作者近影</span></div>
+          <div class="flex-1"><p class="text-[1.05rem] font-bold text-[#222222]">山田 太郎</p></div>
         </div>
-        <p class="author-bio">ここに作者の紹介文が入ります。代表作や受賞歴、執筆ジャンル、読者へのメッセージなどを掲載します。</p>
+        <p class="mb-4 flex-1 text-[0.875rem] leading-[1.6] text-[#444444]">ここに作者の紹介文が入ります。代表作や受賞歴、執筆ジャンル、読者へのメッセージなどを掲載します。</p>
       </aside>
 
     </div>
 
     <!-- 中段：応援コメントエリア -->
-    <section class="card-box comment-section-card" id="commentSectionCard">
-      <div class="comment-header" id="commentHeader">
-        <h2 class="section-heading" id="commentHeading">応援コメント（0件）</h2>
+    <section class="mb-4 rounded-[6px] border border-[#e0e0e0] bg-white p-4 md:mb-6 md:p-6" id="commentSectionCard">
+      <div class="mb-4 flex items-center justify-between border-b-2 border-[#222222] pb-3" id="commentHeader">
+        <h2 class="text-[1.1rem] font-bold" id="commentHeading">応援コメント（0件）</h2>
       </div>
-      <ul class="comment-list" id="commentList"></ul>
+      <ul class="list-none" id="commentList"></ul>
     </section>
 
     <!-- 下段：同じ作者の作品（公開作品がある場合のみJSでここに動的生成） -->
@@ -214,7 +209,7 @@ PC画面では、この作品紹介ボックスのすぐ右側に「作者情報
 
   </main>
 
-  <footer class="site-footer">
+  <footer class="mt-10 bg-[#222222] px-4 py-6 text-center text-[0.8rem] text-[#aaaaaa]">
     <p>&copy; WEB COMIC SAMPLE. All rights reserved.</p>
   </footer>
 
