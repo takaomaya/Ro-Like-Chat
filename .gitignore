@@ -3,4 +3,6 @@
 # テキストファイルすべて
 /template/todo.txt
 /template/images/image.pdn
+/template/GEMINI.md
+.gemini/
 README.txt
