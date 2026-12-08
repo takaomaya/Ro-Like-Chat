@@ -189,10 +189,6 @@ window.WebComic.Viewer = (() => {
       resizeRafId = requestAnimationFrame(() => updateUIState('none'));
     }, { passive: true });
 
-    if (dom.centerTapZone && dom.siteHeader) {
-      dom.centerTapZone.addEventListener('click', (e) => { e.stopPropagation(); toggleMenus(); });
-    }
-
     // エンドカード表示中も、カード枠の外側（余白）をクリックしたらメニュー（全画面終了ボタン等）を開閉
     if (dom.mangaEndCard) {
       dom.mangaEndCard.addEventListener('click', (e) => {
