@@ -6,6 +6,7 @@ window.WebComic.ViewerZoom = (() => {
   const USE_ALERT_ON_HIT = false;
 
   let containerEl = null;
+  let canvasEl = null;
   let targetEl = null;
   let levelIndex = 0;
   let panX = 0;
@@ -44,9 +45,10 @@ window.WebComic.ViewerZoom = (() => {
 
   function clampPan(nextX, nextY) {
     const scale = getScale();
-    if (scale <= 1 || !containerEl) return { x: 0, y: 0 };
+    const boundsEl = containerEl || canvasEl;
+    if (scale <= 1 || !boundsEl) return { x: 0, y: 0 };
 
-    const rect = containerEl.getBoundingClientRect();
+    const rect = boundsEl.getBoundingClientRect();
     const maxPanX = (rect.width * (scale - 1)) / 2;
     const maxPanY = (rect.height * (scale - 1)) / 2;
 
@@ -68,8 +70,9 @@ window.WebComic.ViewerZoom = (() => {
   }
 
   function setOriginFromPoint(clientX, clientY) {
-    if (!containerEl || !targetEl) return;
-    const rect = containerEl.getBoundingClientRect();
+    const boundsEl = containerEl || canvasEl;
+    if (!boundsEl || !targetEl) return;
+    const rect = boundsEl.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return;
 
     const ox = Math.max(0, Math.min(rect.width, clientX - rect.left));
@@ -125,11 +128,21 @@ window.WebComic.ViewerZoom = (() => {
     isDragging = false;
     movedDuringDrag = false;
     if (targetEl) targetEl.style.transformOrigin = '50% 50%';
-    console.log('[ViewerZoom] reset')
     applyTransform(withTransition);
   }
 
-function startPan(clientX, clientY, source = 'pointer') {
+  function isPanStartTarget(target) {
+    if (!target) return false;
+    if (target.closest('#viewerControls, #siteHeader, button, input, a, select, textarea')) {
+      return false;
+    }
+    if (canvasEl) {
+      return canvasEl.contains(target);
+    }
+    return containerEl ? containerEl.contains(target) : false;
+  }
+
+  function startPan(clientX, clientY, source = 'pointer') {
     isDragging = true;
     movedDuringDrag = false;
     dragStartX = clientX;
@@ -161,27 +174,16 @@ function startPan(clientX, clientY, source = 'pointer') {
   }
 
   function bindEvents() {
-    if (!containerEl || !targetEl) return;
+    if (!targetEl) return;
 
-    // 拡大中はブラウザのドラッグ画像ゴーストを抑止
-    containerEl.addEventListener('dragstart', (e) => {
+    (canvasEl || containerEl)?.addEventListener('dragstart', (e) => {
       if (isZoomed()) e.preventDefault();
     });
 
-    // document キャプチャ側で拾うことで前面レイヤーによるブロックを防ぐ
     document.addEventListener('pointerdown', (e) => {
-const zoomed = isZoomed();
-      const inside = containerEl.contains(e.target);
-      if (!zoomed || !inside) {
-        if (zoomed) {
-          console.log('[ViewerZoom] pan skipped (outside container):', {
-            targetId: e.target?.id,
-            targetClass: e.target?.className
-          });
-        }
-        return;
-      }
+      if (!isZoomed()) return;
       if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (!isPanStartTarget(e.target)) return;
       startPan(e.clientX, e.clientY, `pointer:${e.pointerType}`);
     }, { capture: true });
 
@@ -191,21 +193,17 @@ const zoomed = isZoomed();
 
     window.addEventListener('pointerup', endPan, { passive: true });
     window.addEventListener('pointercancel', endPan, { passive: true });
-
-    window.addEventListener('pointerup', () => {
-      if (!isDragging) return;
-      console.log('[ViewerZoom] pan end:', { panX: Math.round(panX), panY: Math.round(panY), movedDuringDrag });
-      isDragging = false;
-      if (movedDuringDrag) {
-        setTimeout(() => { movedDuringDrag = false; }, 0);
-      }
-    }, { passive: true });
   }
 
   function init() {
     containerEl = document.getElementById('mangaStageContainer');
+    canvasEl = document.getElementById('viewerCanvas');
     targetEl = document.getElementById('stageFront');
-    console.log('[ViewerZoom] init:', { containerEl: Boolean(containerEl), targetEl: Boolean(targetEl) });
+    console.log('[ViewerZoom] init:', {
+      containerEl: Boolean(containerEl),
+      canvasEl: Boolean(canvasEl),
+      targetEl: Boolean(targetEl)
+    });
     reset(false);
     bindEvents();
   }
