@@ -128,6 +128,37 @@ window.WebComic.ViewerZoom = (() => {
     applyTransform(withTransition);
   }
 
+function startPan(clientX, clientY, source = 'pointer') {
+    isDragging = true;
+    movedDuringDrag = false;
+    dragStartX = clientX;
+    dragStartY = clientY;
+    panStartX = panX;
+    panStartY = panY;
+    console.log('[ViewerZoom] pan start:', { source, x: dragStartX, y: dragStartY, scale: getScale() });
+  }
+
+  function movePan(clientX, clientY) {
+    if (!isDragging || !isZoomed()) return;
+    const dx = clientX - dragStartX;
+    const dy = clientY - dragStartY;
+    if (Math.hypot(dx, dy) > 4) movedDuringDrag = true;
+
+    const clamped = clampPan(panStartX + dx, panStartY + dy);
+    panX = clamped.x;
+    panY = clamped.y;
+    applyTransform(false);
+  }
+
+  function endPan() {
+    if (!isDragging) return;
+    console.log('[ViewerZoom] pan end:', { panX: Math.round(panX), panY: Math.round(panY), movedDuringDrag });
+    isDragging = false;
+    if (movedDuringDrag) {
+      setTimeout(() => { movedDuringDrag = false; }, 0);
+    }
+  }
+
   function bindEvents() {
     if (!containerEl || !targetEl) return;
 
@@ -138,30 +169,27 @@ window.WebComic.ViewerZoom = (() => {
 
     // document キャプチャ側で拾うことで前面レイヤーによるブロックを防ぐ
     document.addEventListener('pointerdown', (e) => {
-      if (!isZoomed()) return;
+const zoomed = isZoomed();
+      const inside = containerEl.contains(e.target);
+      if (!zoomed || !inside) {
+        if (zoomed) {
+          console.log('[ViewerZoom] pan skipped (outside container):', {
+            targetId: e.target?.id,
+            targetClass: e.target?.className
+          });
+        }
+        return;
+      }
       if (e.pointerType === 'mouse' && e.button !== 0) return;
-      if (!containerEl.contains(e.target)) return;
-
-      isDragging = true;
-      movedDuringDrag = false;
-      dragStartX = e.clientX;
-      dragStartY = e.clientY;
-      panStartX = panX;
-      panStartY = panY;
-      console.log('[ViewerZoom] pan start:', { x: dragStartX, y: dragStartY, scale: getScale() });
+      startPan(e.clientX, e.clientY, `pointer:${e.pointerType}`);
     }, { capture: true });
 
     window.addEventListener('pointermove', (e) => {
-      if (!isDragging || !isZoomed()) return;
-      const dx = e.clientX - dragStartX;
-      const dy = e.clientY - dragStartY;
-      if (Math.hypot(dx, dy) > 4) movedDuringDrag = true;
-
-      const clamped = clampPan(panStartX + dx, panStartY + dy);
-      panX = clamped.x;
-      panY = clamped.y;
-      applyTransform(false);
+      movePan(e.clientX, e.clientY);
     }, { passive: true });
+
+    window.addEventListener('pointerup', endPan, { passive: true });
+    window.addEventListener('pointercancel', endPan, { passive: true });
 
     window.addEventListener('pointerup', () => {
       if (!isDragging) return;
