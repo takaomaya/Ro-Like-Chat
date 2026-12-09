@@ -2,7 +2,8 @@ window.WebComic = window.WebComic || {};
 
 window.WebComic.ViewerZoom = (() => {
   const ZOOM_LEVELS = [1, 2, 3];
-  const DOUBLE_CLICK_WINDOW = 300;
+  const DOUBLE_CLICK_WINDOW = 380;
+  const DOUBLE_CLICK_MAX_DIST = 80;
   const PAN_MARGIN_Y = 48;
 
   let containerEl = null;
@@ -66,11 +67,6 @@ window.WebComic.ViewerZoom = (() => {
         savedImgVisibilities = [];
       }
     }
-    console.log('[ViewerZoom] layer state:', {
-      scale: getScale(),
-      backImgCount: backImgEls.length,
-      backImgVis: backImgEls.map((el) => el.style.visibility)
-    });
   }
 
   function clearSingleTapTimer() {
@@ -173,7 +169,7 @@ window.WebComic.ViewerZoom = (() => {
       scale: getScale()
     });
 
-    if (singleTapTimerId !== null && dt <= DOUBLE_CLICK_WINDOW && dist <= 45) {
+    if (singleTapTimerId !== null && dt <= DOUBLE_CLICK_WINDOW && dist <= DOUBLE_CLICK_MAX_DIST) {
       cycleZoomAt(x, y);
       return;
     }
