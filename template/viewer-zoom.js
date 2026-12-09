@@ -8,9 +8,9 @@ window.WebComic.ViewerZoom = (() => {
   let containerEl = null;
   let canvasEl = null;
   let targetEl = null;
-  let backSlotEls = [];
+  let backImgEls = [];
   let savedTargetZIndex = '';
-  let savedSlotVisibilities = [];
+  let savedImgVisibilities = [];
   let levelIndex = 0;
   let originX = 0;
   let originY = 0;
@@ -40,21 +40,21 @@ window.WebComic.ViewerZoom = (() => {
       }
       targetEl.style.zIndex = '10';
 
-      if (savedSlotVisibilities.length === 0 && backSlotEls.length > 0) {
-        savedSlotVisibilities = backSlotEls.map((el) => el.style.visibility);
+      if (savedImgVisibilities.length === 0 && backImgEls.length > 0) {
+        savedImgVisibilities = backImgEls.map((el) => el.style.visibility);
       }
-      backSlotEls.forEach((el) => {
+      backImgEls.forEach((el) => {
         el.style.visibility = 'hidden';
       });
     } else {
       targetEl.style.zIndex = savedTargetZIndex;
       savedTargetZIndex = '';
 
-      if (backSlotEls.length > 0) {
-        backSlotEls.forEach((el, idx) => {
-          el.style.visibility = savedSlotVisibilities[idx] || '';
+      if (backImgEls.length > 0) {
+        backImgEls.forEach((el, idx) => {
+          el.style.visibility = savedImgVisibilities[idx] || '';
         });
-        savedSlotVisibilities = [];
+        savedImgVisibilities = [];
       }
     }
   }
@@ -246,7 +246,7 @@ window.WebComic.ViewerZoom = (() => {
     containerEl = document.getElementById('mangaStageContainer');
     canvasEl = document.getElementById('viewerCanvas');
     targetEl = document.getElementById('stageFront');
-    backSlotEls = ['backLeftSlot', 'backRightSlot']
+    backImgEls = ['backLeftImg', 'backRightImg']
       .map((id) => document.getElementById(id))
       .filter(Boolean);
     reset(false);
