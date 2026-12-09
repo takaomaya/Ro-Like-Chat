@@ -18,24 +18,29 @@ window.WebComic.ViewerLoader = (() => {
     revokeAll();
     if (onProgress) onProgress(0, total);
 
-    const promises = rawUrls.map(async (url) => {
-      const res = await fetch(url);
-      if (!res.ok) throw new Error(`Image load failed: ${url}`);
-      const blob = await res.blob();
-      const objectUrl = URL.createObjectURL(blob);
+    try {
+      const promises = rawUrls.map(async (url) => {
+        const res = await fetch(url, { credentials: 'include' });
+        if (!res.ok) throw new Error(`Image load failed: ${url}`);
+        const blob = await res.blob();
+        const objectUrl = URL.createObjectURL(blob);
+        blobPageUrls.push(objectUrl);
 
-      const img = new Image();
-      img.src = objectUrl;
-      if (img.decode) await img.decode();
-      decodedImageCache.push(img);
+        const img = new Image();
+        img.src = objectUrl;
+        if (img.decode) await img.decode();
+        decodedImageCache.push(img);
 
-      loadedCount += 1;
-      if (onProgress) onProgress(loadedCount, total);
-      return objectUrl;
-    });
+        loadedCount += 1;
+        if (onProgress) onProgress(loadedCount, total);
+        return objectUrl;
+      });
 
-    blobPageUrls = await Promise.all(promises);
-    return blobPageUrls;
+      return await Promise.all(promises);
+    } catch (err) {
+      revokeAll();
+      throw err;
+    }
   }
 
   // パスワード認証APIへ問い合わせてpages配列を取得する
@@ -44,7 +49,10 @@ window.WebComic.ViewerLoader = (() => {
       book_id: bookId,
       password: inputPassword
     });
-    const res = await fetch(`pages-auth.json?${params.toString()}`, { method: 'GET' });
+    const res = await fetch(`pages-auth.json?${params.toString()}`, {
+      method: 'GET',
+      credentials: 'include'
+    });
     if (!res.ok) return null;
 
     const result = await res.json();

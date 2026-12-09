@@ -11,6 +11,8 @@ window.WebComic.Viewer = (() => {
   let mangaPages = [];
   let currentPageIndex = 0;
 
+  const isFullscreenActive = () => Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+
   function cacheDOM() {
     dom = {
       siteHeader: document.getElementById('siteHeader'),
@@ -19,7 +21,7 @@ window.WebComic.Viewer = (() => {
       centerTapZone: document.getElementById('centerTapZone'),
       tapZoneNext: document.getElementById('tapZoneNext'),
       tapZonePrev: document.getElementById('tapZonePrev'),
-      mangaEndCard: document.getElementById('mangaEndCard'), // ← この1行を追加
+      mangaEndCard: document.getElementById('mangaEndCard'),
       btnBackFromEndCard: document.getElementById('btnBackFromEndCard'),
       btnReadAgain: document.getElementById('btnReadAgain'),
       viewerPageIndicator: document.getElementById('viewerPageIndicator'),
@@ -62,8 +64,10 @@ window.WebComic.Viewer = (() => {
   }
 
   function goNextPage() {
-    const { ViewerStage } = window.WebComic;
+    const { ViewerStage, ViewerZoom } = window.WebComic;
+    if (ViewerZoom?.wasDragged) return;
     if (!isMangaUnlocked || ViewerStage.animating || isEndCardVisible || mangaPages.length === 0) return;
+    ViewerZoom?.reset(false);
 
     const nextIdx = ViewerStage.isSpreadMode()
       ? (currentPageIndex === 0 ? 1 : currentPageIndex + 2)
@@ -82,8 +86,10 @@ window.WebComic.Viewer = (() => {
   }
 
   function goPrevPage() {
-    const { ViewerStage } = window.WebComic;
+    const { ViewerStage, ViewerZoom } = window.WebComic;
+    if (ViewerZoom?.wasDragged) return;
     if (!isMangaUnlocked || ViewerStage.animating || mangaPages.length === 0) return;
+    ViewerZoom?.reset(false);
 
     if (isEndCardVisible) {
       isEndCardVisible = false;
@@ -113,6 +119,7 @@ window.WebComic.Viewer = (() => {
   }
 
   function toggleMenus() {
+    if (window.WebComic.ViewerZoom?.isZoomed()) return;
     if (!dom.siteHeader || dom.siteHeader.classList.contains('is-static-visible')) return;
     if (!dom.siteHeader.classList.contains('is-visible')) {
       dom.siteHeader.classList.add('is-visible');
@@ -128,7 +135,11 @@ window.WebComic.Viewer = (() => {
   };
 
   function bindEvents() {
-    dom.centerTapZone?.addEventListener('click', (e) => { e.stopPropagation(); toggleMenus(); });
+    dom.centerTapZone?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (window.WebComic.ViewerZoom?.isZoomed() || window.WebComic.ViewerZoom?.wasDragged) return;
+      toggleMenus();
+    });
     dom.siteHeader?.addEventListener('pointerdown', extendTimer, { passive: true });
     dom.viewerControls?.addEventListener('click', (e) => e.stopPropagation());
     dom.viewerControls?.addEventListener('pointerdown', extendTimer, { passive: true });
@@ -138,6 +149,7 @@ window.WebComic.Viewer = (() => {
     dom.btnPrevPage?.addEventListener('click', () => { extendTimer(); goPrevPage(); });
     dom.btnBackFromEndCard?.addEventListener('click', goPrevPage);
     dom.btnReadAgain?.addEventListener('click', () => {
+      window.WebComic.ViewerZoom?.reset(false);
       isEndCardVisible = false;
       window.WebComic.ViewerStage.hideEndCard(false);
       currentPageIndex = 0;
@@ -148,6 +160,7 @@ window.WebComic.Viewer = (() => {
       const onSlide = (e) => {
         if (!isMangaUnlocked || mangaPages.length === 0) return;
         extendTimer();
+        window.WebComic.ViewerZoom?.reset(false);
         if (isEndCardVisible) { isEndCardVisible = false; window.WebComic.ViewerStage.hideEndCard(false); }
         const raw = Number(e.target.value);
         if (raw >= 1 && raw <= mangaPages.length) {
@@ -162,12 +175,14 @@ window.WebComic.Viewer = (() => {
 
     dom.btnFullscreen?.addEventListener('click', () => {
       extendTimer();
-      if (!document.fullscreenElement) dom.viewerCanvas?.requestFullscreen().catch(() => {});
-      else document.exitFullscreen();
+      if (!isFullscreenActive()) dom.viewerCanvas?.requestFullscreen?.().catch(() => {});
+      else document.exitFullscreen?.().catch(() => {});
     });
 
     document.addEventListener('fullscreenchange', () => {
-      if (dom.btnFullscreen) dom.btnFullscreen.textContent = document.fullscreenElement ? '全画面終了' : '全画面表示';
+      window.WebComic.ViewerZoom?.reset(false);
+      const active = isFullscreenActive();
+      if (dom.btnFullscreen) dom.btnFullscreen.textContent = active ? '全画面終了' : '全画面表示';
       updateUIState('none');
     });
 
@@ -180,16 +195,17 @@ window.WebComic.Viewer = (() => {
     let touchX = 0;
     dom.viewerCanvas?.addEventListener('touchstart', (e) => { touchX = e.changedTouches[0].screenX; }, { passive: true });
     dom.viewerCanvas?.addEventListener('touchend', (e) => {
+      if (window.WebComic.ViewerZoom?.isZoomed()) return;
       const dx = e.changedTouches[0].screenX - touchX;
       if (Math.abs(dx) > 40) dx > 0 ? goNextPage() : goPrevPage();
     }, { passive: true });
 
     window.addEventListener('resize', () => {
+      window.WebComic.ViewerZoom?.reset(false);
       cancelAnimationFrame(resizeRafId);
       resizeRafId = requestAnimationFrame(() => updateUIState('none'));
     }, { passive: true });
 
-    // エンドカード表示中も、カード枠の外側（余白）をクリックしたらメニュー（全画面終了ボタン等）を開閉
     if (dom.mangaEndCard) {
       dom.mangaEndCard.addEventListener('click', (e) => {
         if (e.target === dom.mangaEndCard) {
@@ -200,10 +216,8 @@ window.WebComic.Viewer = (() => {
     }
   }
 
-  // 全画面表示中であれば解除する共通ユーティリティ
-  // （SNSシェア、埋め込みタグモーダル、印刷モーダル、外部リンク遷移等の直前に呼び出す）
   async function exitFullscreenIfActive() {
-    if (document.fullscreenElement || document.webkitFullscreenElement) {
+    if (isFullscreenActive()) {
       try {
         if (document.exitFullscreen) {
           await document.exitFullscreen();
@@ -230,6 +244,7 @@ window.WebComic.Viewer = (() => {
   function init() {
     window.WebComic.ViewerStage.init();
     window.WebComic.ViewerGate.init();
+    window.WebComic.ViewerZoom?.init();
     cacheDOM();
     bindEvents();
   }

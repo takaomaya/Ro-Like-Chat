@@ -2,6 +2,8 @@ window.WebComic = window.WebComic || {};
 
 window.WebComic.ViewerGate = (() => {
   let dom = {};
+  let currentBookId = '';
+  let currentOnUnlocked = null;
 
   function init() {
     dom = {
@@ -39,12 +41,16 @@ window.WebComic.ViewerGate = (() => {
   }
 
   function setupPasswordForm(bookId, onUnlocked) {
+    currentBookId = bookId;
+    currentOnUnlocked = onUnlocked;
+
     const pwForm = document.getElementById('viewerPasswordForm');
     const pwInput = document.getElementById('viewerPasswordInput');
     const pwError = document.getElementById('viewerPasswordError');
     const pwBtn = pwForm?.querySelector('button[type="submit"]');
-    if (!pwForm || !pwInput) return;
+    if (!pwForm || !pwInput || pwForm.dataset.bound === '1') return;
 
+    pwForm.dataset.bound = '1';
     pwForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const val = pwInput.value.trim();
@@ -61,10 +67,10 @@ window.WebComic.ViewerGate = (() => {
       if (pwBtn) pwBtn.disabled = true;
 
       try {
-        const pages = await window.WebComic.ViewerLoader.fetchAuthorizedPages(bookId, val);
+        const pages = await window.WebComic.ViewerLoader.fetchAuthorizedPages(currentBookId, val);
         if (pages) {
           dom.viewerPasswordBox?.setAttribute('hidden', '');
-          startPreload(pages, onUnlocked);
+          startPreload(pages, currentOnUnlocked);
         } else if (pwError) {
           pwError.textContent = 'パスワードが正しくありません。';
           pwError.removeAttribute('hidden');

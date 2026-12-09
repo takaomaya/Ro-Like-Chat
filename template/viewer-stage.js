@@ -26,6 +26,13 @@ window.WebComic.ViewerStage = (() => {
     };
   }
 
+  function clearSlideTimer() {
+    if (slideTimerId !== null) {
+      clearTimeout(slideTimerId);
+      slideTimerId = null;
+    }
+  }
+
   function isSpreadMode() {
     return window.innerWidth > window.innerHeight;
   }
@@ -103,10 +110,7 @@ window.WebComic.ViewerStage = (() => {
   }
 
   function finishSlide() {
-    if (slideTimerId !== null) {
-      clearTimeout(slideTimerId);
-      slideTimerId = null;
-    }
+    clearSlideTimer();
     if (dom.stageFront) {
       dom.stageFront.style.transition = 'none';
       dom.stageFront.style.transform = 'translateX(0)';
@@ -166,7 +170,10 @@ window.WebComic.ViewerStage = (() => {
     dom.mangaEndCard.style.transition = 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1)';
     dom.mangaEndCard.style.transform = 'translateX(0)';
 
-    slideTimerId = setTimeout(() => { isAnimating = false; slideTimerId = null; }, 290);
+    slideTimerId = setTimeout(() => {
+      isAnimating = false;
+      slideTimerId = null;
+    }, 290);
   }
 
   function hideEndCard(animate = true) {
