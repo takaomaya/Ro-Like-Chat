@@ -3,7 +3,7 @@ window.WebComic = window.WebComic || {};
 window.WebComic.ViewerZoom = (() => {
   const ZOOM_LEVELS = [1, 2, 3];
   const SINGLE_TAP_DELAY = 250;
-  const USE_ALERT_ON_HIT = false; // true にするとヒット時に alert() も表示
+  const USE_ALERT_ON_HIT = false;
 
   let containerEl = null;
   let targetEl = null;
@@ -89,10 +89,12 @@ window.WebComic.ViewerZoom = (() => {
     notifyHit(source, clientX, clientY);
   }
 
-  function scheduleSingleTap(fn) {
+  function scheduleSingleTap(fn, label = 'single-tap') {
     clearSingleTapTimer();
+    console.log(`[ViewerZoom] scheduleSingleTap(${label}) queued`);
     singleTapTimerId = setTimeout(() => {
       singleTapTimerId = null;
+      console.log(`[ViewerZoom] scheduleSingleTap(${label}) fired`);
       if (typeof fn === 'function') fn();
     }, SINGLE_TAP_DELAY);
   }
@@ -118,7 +120,12 @@ window.WebComic.ViewerZoom = (() => {
       return;
     }
 
+    containerEl.addEventListener('click', (e) => {
+      console.log('[ViewerZoom] container click target:', e.target?.id || e.target?.tagName);
+    });
+
     containerEl.addEventListener('dblclick', (e) => {
+      console.log('[ViewerZoom] container dblclick target:', e.target?.id || e.target?.tagName);
       e.preventDefault();
       e.stopPropagation();
       cycleZoomAt(e.clientX, e.clientY, 'dblclick');
@@ -129,6 +136,7 @@ window.WebComic.ViewerZoom = (() => {
       const t = e.changedTouches[0];
       const now = Date.now();
       const dist = Math.hypot(t.clientX - lastTouchX, t.clientY - lastTouchY);
+      console.log('[ViewerZoom] container touchend dt:', now - lastTouchTime, 'dist:', Math.round(dist));
 
       if (lastTouchTime > 0 && now - lastTouchTime <= 320 && dist <= 40) {
         lastTouchTime = 0;
@@ -143,6 +151,7 @@ window.WebComic.ViewerZoom = (() => {
     }, { passive: false });
 
     containerEl.addEventListener('pointerdown', (e) => {
+      console.log('[ViewerZoom] container pointerdown type:', e.pointerType, 'target:', e.target?.id || e.target?.tagName);
       if (!isZoomed()) return;
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       isDragging = true;

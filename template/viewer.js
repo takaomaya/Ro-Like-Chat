@@ -140,7 +140,7 @@ window.WebComic.Viewer = (() => {
       const zoom = window.WebComic.ViewerZoom;
       if (zoom?.isZoomed() || zoom?.wasDragged) return;
       if (zoom?.scheduleSingleTap) {
-        zoom.scheduleSingleTap(toggleMenus);
+        zoom.scheduleSingleTap(toggleMenus, 'center-menu');
       } else {
         toggleMenus();
       }
@@ -150,7 +150,7 @@ window.WebComic.Viewer = (() => {
       const zoom = window.WebComic.ViewerZoom;
       if (zoom?.wasDragged) return;
       if (!zoom?.isZoomed() && zoom?.scheduleSingleTap) {
-        zoom.scheduleSingleTap(goNextPage);
+        zoom.scheduleSingleTap(goNextPage, 'next-page');
       } else {
         goNextPage();
       }
@@ -160,7 +160,7 @@ window.WebComic.Viewer = (() => {
       const zoom = window.WebComic.ViewerZoom;
       if (zoom?.wasDragged) return;
       if (!zoom?.isZoomed() && zoom?.scheduleSingleTap) {
-        zoom.scheduleSingleTap(goPrevPage);
+        zoom.scheduleSingleTap(goPrevPage, 'prev-page');
       } else {
         goPrevPage();
       }
