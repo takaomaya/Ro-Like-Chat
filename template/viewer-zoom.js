@@ -12,6 +12,8 @@ window.WebComic.ViewerZoom = (() => {
   let backImgEls = [];
   let savedTargetPosition = null;
   let savedTargetZIndex = null;
+  let savedTargetTouchAction = null;
+  let savedBoundsTouchAction = null;
   let savedImgVisibilities = [];
   let levelIndex = 0;
   let originX = 0;
@@ -35,23 +37,10 @@ window.WebComic.ViewerZoom = (() => {
   const isZoomed = () => getScale() > 1;
   const getBoundsEl = () => containerEl || canvasEl;
 
-function preventQuickDownloadOnTargetImages() {
-    const targetIds = ['frontLeftImg', 'frontRightImg', 'backLeftImg', 'backRightImg'];
-    targetIds.forEach((id) => {
-      const img = document.getElementById(id);
-      if (!img) return;
-      img.draggable = false;
-      img.addEventListener('contextmenu', (e) => {
-        e.preventDefault();
-      });
-      img.addEventListener('dragstart', (e) => {
-        e.preventDefault();
-      });
-    });
-  }
-
   function syncZoomLayerState() {
     if (!targetEl) return;
+    const boundsEl = getBoundsEl();
+
     if (isZoomed()) {
       if (savedTargetPosition === null) {
         savedTargetPosition = targetEl.style.position;
@@ -59,10 +48,19 @@ function preventQuickDownloadOnTargetImages() {
       if (savedTargetZIndex === null) {
         savedTargetZIndex = targetEl.style.zIndex;
       }
+      if (savedTargetTouchAction === null) {
+        savedTargetTouchAction = targetEl.style.touchAction;
+      }
       if (!targetEl.style.position) {
         targetEl.style.position = 'relative';
       }
       targetEl.style.zIndex = '20';
+      targetEl.style.touchAction = 'none';
+
+      if (boundsEl && savedBoundsTouchAction === null) {
+        savedBoundsTouchAction = boundsEl.style.touchAction;
+        boundsEl.style.touchAction = 'none';
+      }
 
       if (savedImgVisibilities.length === 0 && backImgEls.length > 0) {
         savedImgVisibilities = backImgEls.map((el) => el.style.visibility);
@@ -75,6 +73,15 @@ function preventQuickDownloadOnTargetImages() {
       targetEl.style.zIndex = savedTargetZIndex ?? '';
       savedTargetPosition = null;
       savedTargetZIndex = null;
+
+      if (savedTargetTouchAction !== null) {
+        targetEl.style.touchAction = savedTargetTouchAction;
+        savedTargetTouchAction = null;
+      }
+      if (boundsEl && savedBoundsTouchAction !== null) {
+        boundsEl.style.touchAction = savedBoundsTouchAction;
+        savedBoundsTouchAction = null;
+      }
 
       if (backImgEls.length > 0) {
         backImgEls.forEach((el, idx) => {
@@ -264,6 +271,21 @@ function preventQuickDownloadOnTargetImages() {
     }
   }
 
+  function preventQuickDownloadOnTargetImages() {
+    const targetIds = ['frontLeftImg', 'frontRightImg', 'backLeftImg', 'backRightImg'];
+    targetIds.forEach((id) => {
+      const img = document.getElementById(id);
+      if (!img) return;
+      img.draggable = false;
+      img.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+      });
+      img.addEventListener('dragstart', (e) => {
+        e.preventDefault();
+      });
+    });
+  }
+
   function bindEvents() {
     if (!targetEl) return;
 
@@ -294,8 +316,11 @@ function preventQuickDownloadOnTargetImages() {
     }, { capture: true });
 
     window.addEventListener('pointermove', (e) => {
+      if (isDragging && isZoomed()) {
+        e.preventDefault();
+      }
       movePan(e.clientX, e.clientY);
-    }, { passive: true });
+    }, { passive: false });
 
     window.addEventListener('pointerup', endPan, { passive: true });
     window.addEventListener('pointercancel', endPan, { passive: true });
