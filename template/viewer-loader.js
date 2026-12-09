@@ -20,7 +20,7 @@ window.WebComic.ViewerLoader = (() => {
 
     try {
       const promises = rawUrls.map(async (url) => {
-        const res = await fetch(url, { credentials: 'include' });
+        const res = await fetch(url);
         if (!res.ok) throw new Error(`Image load failed: ${url}`);
         const blob = await res.blob();
         const objectUrl = URL.createObjectURL(blob);
