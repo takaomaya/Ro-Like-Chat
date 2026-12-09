@@ -3,6 +3,7 @@ window.WebComic = window.WebComic || {};
 window.WebComic.ViewerZoom = (() => {
   const ZOOM_LEVELS = [1, 2, 3];
   const DOUBLE_CLICK_WINDOW = 300;
+  const PAN_MARGIN_Y = 48; // 上下方向に持たせる余裕（px）
 
   let containerEl = null;
   let canvasEl = null;
@@ -45,13 +46,12 @@ window.WebComic.ViewerZoom = (() => {
     if (rect.width <= 0 || rect.height <= 0) return { x: 0, y: 0 };
 
     const k = scale - 1;
-    // 左端を枠左端(0)に合わせる panX 上限 / 右端を枠右端(rect.width)に合わせる panX 下限
     const maxPanX = originX * k;
     const minPanX = -(rect.width - originX) * k;
 
-    // 上端を枠上端(0)に合わせる panY 上限 / 下端を枠下端(rect.height)に合わせる panY 下限
-    const maxPanY = originY * k;
-    const minPanY = -(rect.height - originY) * k;
+    // 上下に PAN_MARGIN_Y 分の余裕を追加
+    const maxPanY = originY * k + PAN_MARGIN_Y;
+    const minPanY = -(rect.height - originY) * k - PAN_MARGIN_Y;
 
     const clampedX = minPanX <= maxPanX
       ? Math.max(minPanX, Math.min(maxPanX, nextX))
