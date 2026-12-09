@@ -3,12 +3,13 @@ window.WebComic = window.WebComic || {};
 window.WebComic.ViewerZoom = (() => {
   const ZOOM_LEVELS = [1, 2, 3];
   const DOUBLE_CLICK_WINDOW = 300;
-  const USE_ALERT_ON_HIT = false;
 
   let containerEl = null;
   let canvasEl = null;
   let targetEl = null;
   let levelIndex = 0;
+  let originX = 0;
+  let originY = 0;
   let panX = 0;
   let panY = 0;
   let isDragging = false;
@@ -25,15 +26,7 @@ window.WebComic.ViewerZoom = (() => {
 
   const getScale = () => ZOOM_LEVELS[levelIndex] || 1;
   const isZoomed = () => getScale() > 1;
-
-  function notifyHit(source, x, y) {
-    const scale = getScale();
-    const msg = `[ViewerZoom HIT] via=${source} scale=${scale}x pos=(${Math.round(x)}, ${Math.round(y)})`;
-    console.log(msg);
-    if (USE_ALERT_ON_HIT) {
-      alert(msg);
-    }
-  }
+  const getBoundsEl = () => containerEl || canvasEl;
 
   function clearSingleTapTimer() {
     if (singleTapTimerId !== null) {
@@ -45,17 +38,30 @@ window.WebComic.ViewerZoom = (() => {
 
   function clampPan(nextX, nextY) {
     const scale = getScale();
-    const boundsEl = containerEl || canvasEl;
+    const boundsEl = getBoundsEl();
     if (scale <= 1 || !boundsEl) return { x: 0, y: 0 };
 
     const rect = boundsEl.getBoundingClientRect();
-    const maxPanX = (rect.width * (scale - 1)) / 2;
-    const maxPanY = (rect.height * (scale - 1)) / 2;
+    if (rect.width <= 0 || rect.height <= 0) return { x: 0, y: 0 };
 
-    return {
-      x: Math.max(-maxPanX, Math.min(maxPanX, nextX)),
-      y: Math.max(-maxPanY, Math.min(maxPanY, nextY))
-    };
+    const k = scale - 1;
+    // 左端を枠左端(0)に合わせる panX 上限 / 右端を枠右端(rect.width)に合わせる panX 下限
+    const maxPanX = originX * k;
+    const minPanX = -(rect.width - originX) * k;
+
+    // 上端を枠上端(0)に合わせる panY 上限 / 下端を枠下端(rect.height)に合わせる panY 下限
+    const maxPanY = originY * k;
+    const minPanY = -(rect.height - originY) * k;
+
+    const clampedX = minPanX <= maxPanX
+      ? Math.max(minPanX, Math.min(maxPanX, nextX))
+      : (minPanX + maxPanX) / 2;
+
+    const clampedY = minPanY <= maxPanY
+      ? Math.max(minPanY, Math.min(maxPanY, nextY))
+      : (minPanY + maxPanY) / 2;
+
+    return { x: clampedX, y: clampedY };
   }
 
   function applyTransform(withTransition = true) {
@@ -70,39 +76,51 @@ window.WebComic.ViewerZoom = (() => {
   }
 
   function setOriginFromPoint(clientX, clientY) {
-    const boundsEl = containerEl || canvasEl;
+    const boundsEl = getBoundsEl();
     if (!boundsEl || !targetEl) return;
     const rect = boundsEl.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return;
 
-    const ox = Math.max(0, Math.min(rect.width, clientX - rect.left));
-    const oy = Math.max(0, Math.min(rect.height, clientY - rect.top));
-    targetEl.style.transformOrigin = `${ox}px ${oy}px`;
+    originX = Math.max(0, Math.min(rect.width, clientX - rect.left));
+    originY = Math.max(0, Math.min(rect.height, clientY - rect.top));
+    targetEl.style.transformOrigin = `${originX}px ${originY}px`;
   }
 
-  function cycleZoomAt(clientX, clientY, source = 'double-click') {
+  function resetOriginToCenter() {
+    const boundsEl = getBoundsEl();
+    if (boundsEl) {
+      const rect = boundsEl.getBoundingClientRect();
+      originX = rect.width / 2;
+      originY = rect.height / 2;
+    } else {
+      originX = 0;
+      originY = 0;
+    }
+    if (targetEl) targetEl.style.transformOrigin = '50% 50%';
+  }
+
+  function cycleZoomAt(clientX, clientY) {
     clearSingleTapTimer();
     lastClickTime = 0;
     levelIndex = (levelIndex + 1) % ZOOM_LEVELS.length;
     if (!isZoomed()) {
       panX = 0;
       panY = 0;
-      if (targetEl) targetEl.style.transformOrigin = '50% 50%';
+      resetOriginToCenter();
     } else {
       setOriginFromPoint(clientX, clientY);
     }
     applyTransform(true);
-    notifyHit(source, clientX, clientY);
   }
 
-  function handleTapClick(e, singleFn, label = 'single-tap') {
+  function handleTapClick(e, singleFn) {
     const x = e?.clientX ?? e?.changedTouches?.[0]?.clientX ?? 0;
     const y = e?.clientY ?? e?.changedTouches?.[0]?.clientY ?? 0;
     const now = Date.now();
     const dist = Math.hypot(x - lastClickX, y - lastClickY);
 
     if (singleTapTimerId !== null && now - lastClickTime <= DOUBLE_CLICK_WINDOW && dist <= 45) {
-      cycleZoomAt(x, y, `${label}:double`);
+      cycleZoomAt(x, y);
       return;
     }
 
@@ -127,7 +145,7 @@ window.WebComic.ViewerZoom = (() => {
     panY = 0;
     isDragging = false;
     movedDuringDrag = false;
-    if (targetEl) targetEl.style.transformOrigin = '50% 50%';
+    resetOriginToCenter();
     applyTransform(withTransition);
   }
 
@@ -142,14 +160,13 @@ window.WebComic.ViewerZoom = (() => {
     return containerEl ? containerEl.contains(target) : false;
   }
 
-  function startPan(clientX, clientY, source = 'pointer') {
+  function startPan(clientX, clientY) {
     isDragging = true;
     movedDuringDrag = false;
     dragStartX = clientX;
     dragStartY = clientY;
     panStartX = panX;
     panStartY = panY;
-    console.log('[ViewerZoom] pan start:', { source, x: dragStartX, y: dragStartY, scale: getScale() });
   }
 
   function movePan(clientX, clientY) {
@@ -166,7 +183,6 @@ window.WebComic.ViewerZoom = (() => {
 
   function endPan() {
     if (!isDragging) return;
-    console.log('[ViewerZoom] pan end:', { panX: Math.round(panX), panY: Math.round(panY), movedDuringDrag });
     isDragging = false;
     if (movedDuringDrag) {
       setTimeout(() => { movedDuringDrag = false; }, 0);
@@ -184,7 +200,7 @@ window.WebComic.ViewerZoom = (() => {
       if (!isZoomed()) return;
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       if (!isPanStartTarget(e.target)) return;
-      startPan(e.clientX, e.clientY, `pointer:${e.pointerType}`);
+      startPan(e.clientX, e.clientY);
     }, { capture: true });
 
     window.addEventListener('pointermove', (e) => {
@@ -199,11 +215,6 @@ window.WebComic.ViewerZoom = (() => {
     containerEl = document.getElementById('mangaStageContainer');
     canvasEl = document.getElementById('viewerCanvas');
     targetEl = document.getElementById('stageFront');
-    console.log('[ViewerZoom] init:', {
-      containerEl: Boolean(containerEl),
-      canvasEl: Boolean(canvasEl),
-      targetEl: Boolean(targetEl)
-    });
     reset(false);
     bindEvents();
   }
