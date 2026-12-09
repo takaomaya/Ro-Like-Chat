@@ -274,10 +274,20 @@ window.WebComic.ViewerZoom = (() => {
       cycleZoomAt(e.clientX, e.clientY);
     });
 
+//    document.addEventListener('click', (e) => {
+//      if (isZoomed()) return;
+//      console.log('[ViewerZoom] click at 1x target:', e.target?.id || e.target?.tagName);
+//    }, { capture: true });
+
     document.addEventListener('click', (e) => {
-      if (isZoomed()) return;
-      console.log('[ViewerZoom] click at 1x target:', e.target?.id || e.target?.tagName);
+      console.log('[ViewerZoom] doc click:', {
+        scale: getScale(),
+        wasDragged: movedDuringDrag,
+        targetId: e.target?.id || '',
+        targetTag: e.target?.tagName || ''
+      });
     }, { capture: true });
+
 
     document.addEventListener('pointerdown', (e) => {
       if (!isZoomed()) return;
