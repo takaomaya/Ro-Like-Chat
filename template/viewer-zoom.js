@@ -125,6 +125,7 @@ window.WebComic.ViewerZoom = (() => {
     isDragging = false;
     movedDuringDrag = false;
     if (targetEl) targetEl.style.transformOrigin = '50% 50%';
+    console.log('[ViewerZoom] reset')
     applyTransform(withTransition);
   }
 
