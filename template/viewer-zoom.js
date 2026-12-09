@@ -35,6 +35,21 @@ window.WebComic.ViewerZoom = (() => {
   const isZoomed = () => getScale() > 1;
   const getBoundsEl = () => containerEl || canvasEl;
 
+function preventQuickDownloadOnTargetImages() {
+    const targetIds = ['frontLeftImg', 'frontRightImg', 'backLeftImg', 'backRightImg'];
+    targetIds.forEach((id) => {
+      const img = document.getElementById(id);
+      if (!img) return;
+      img.draggable = false;
+      img.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+      });
+      img.addEventListener('dragstart', (e) => {
+        e.preventDefault();
+      });
+    });
+  }
+
   function syncZoomLayerState() {
     if (!targetEl) return;
     if (isZoomed()) {
@@ -295,6 +310,7 @@ window.WebComic.ViewerZoom = (() => {
       .filter(Boolean);
     reset(false);
     bindEvents();
+    preventQuickDownloadOnTargetImages();
   }
 
   return {

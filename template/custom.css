@@ -155,3 +155,13 @@
     transform: translateY(0);
   }
 }
+
+/* ドラッグによるダウンロードの阻止 */
+#frontLeftImg,
+#frontRightImg,
+#backLeftImg,
+#backRightImg {
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
