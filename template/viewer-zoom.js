@@ -2,6 +2,8 @@ window.WebComic = window.WebComic || {};
 
 window.WebComic.ViewerZoom = (() => {
   const ZOOM_LEVELS = [1, 2, 3];
+  const DOUBLE_TAP_DELAY = 350;
+  const DOUBLE_TAP_MAX_DIST = 40;
 
   let containerEl = null;
   let targetEl = null;
@@ -17,14 +19,10 @@ window.WebComic.ViewerZoom = (() => {
   let lastTapTime = 0;
   let lastTapX = 0;
   let lastTapY = 0;
+  let suppressNextDblClick = false;
 
-  function getScale() {
-    return ZOOM_LEVELS[levelIndex] || 1;
-  }
-
-  function isZoomed() {
-    return getScale() > 1;
-  }
+  const getScale = () => ZOOM_LEVELS[levelIndex] || 1;
+  const isZoomed = () => getScale() > 1;
 
   function clampPan(nextX, nextY) {
     const scale = getScale();
@@ -79,35 +77,40 @@ window.WebComic.ViewerZoom = (() => {
     panY = 0;
     isDragging = false;
     movedDuringDrag = false;
-    if (targetEl) {
-      targetEl.style.transformOrigin = '50% 50%';
-    }
+    if (targetEl) targetEl.style.transformOrigin = '50% 50%';
     applyTransform(withTransition);
   }
 
   function bindEvents() {
     if (!containerEl) return;
 
-    // ダブルクリック（PC等）
+    // ブラウザ標準 dblclick のフォールバック（pointerdown で処理済みの場合は抑止）
     containerEl.addEventListener('dblclick', (e) => {
+      if (suppressNextDblClick) {
+        suppressNextDblClick = false;
+        return;
+      }
       e.preventDefault();
       e.stopPropagation();
       cycleZoomAt(e.clientX, e.clientY);
     });
 
-    // ポインターによるドラッグ（拡大中のパン移動）＆ダブルタップ判定
+    // マウス／タッチ共通のダブルタップ判定＆拡大中のパン移動
     containerEl.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
 
       const now = Date.now();
       const dist = Math.hypot(e.clientX - lastTapX, e.clientY - lastTapY);
-      if (now - lastTapTime < 320 && dist < 36) {
+
+      if (now - lastTapTime > 0 && now - lastTapTime <= DOUBLE_TAP_DELAY && dist <= DOUBLE_TAP_MAX_DIST) {
         lastTapTime = 0;
-        e.preventDefault();
+        suppressNextDblClick = true;
+        setTimeout(() => { suppressNextDblClick = false; }, 400);
         e.stopPropagation();
         cycleZoomAt(e.clientX, e.clientY);
         return;
       }
+
       lastTapTime = now;
       lastTapX = e.clientX;
       lastTapY = e.clientY;
