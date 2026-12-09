@@ -131,22 +131,31 @@ window.WebComic.ViewerZoom = (() => {
   function bindEvents() {
     if (!containerEl || !targetEl) return;
 
-    containerEl.addEventListener('pointerdown', (e) => {
+    // 拡大中はブラウザのドラッグ画像ゴーストを抑止
+    containerEl.addEventListener('dragstart', (e) => {
+      if (isZoomed()) e.preventDefault();
+    });
+
+    // document キャプチャ側で拾うことで前面レイヤーによるブロックを防ぐ
+    document.addEventListener('pointerdown', (e) => {
       if (!isZoomed()) return;
       if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (!containerEl.contains(e.target)) return;
+
       isDragging = true;
       movedDuringDrag = false;
       dragStartX = e.clientX;
       dragStartY = e.clientY;
       panStartX = panX;
       panStartY = panY;
-    });
+      console.log('[ViewerZoom] pan start:', { x: dragStartX, y: dragStartY, scale: getScale() });
+    }, { capture: true });
 
     window.addEventListener('pointermove', (e) => {
       if (!isDragging || !isZoomed()) return;
       const dx = e.clientX - dragStartX;
       const dy = e.clientY - dragStartY;
-      if (Math.hypot(dx, dy) > 6) movedDuringDrag = true;
+      if (Math.hypot(dx, dy) > 4) movedDuringDrag = true;
 
       const clamped = clampPan(panStartX + dx, panStartY + dy);
       panX = clamped.x;
@@ -156,6 +165,7 @@ window.WebComic.ViewerZoom = (() => {
 
     window.addEventListener('pointerup', () => {
       if (!isDragging) return;
+      console.log('[ViewerZoom] pan end:', { panX: Math.round(panX), panY: Math.round(panY), movedDuringDrag });
       isDragging = false;
       if (movedDuringDrag) {
         setTimeout(() => { movedDuringDrag = false; }, 0);
