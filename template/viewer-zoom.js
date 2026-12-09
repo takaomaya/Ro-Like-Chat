@@ -109,6 +109,22 @@ window.WebComic.ViewerZoom = (() => {
     syncZoomLayerState();
 
     const scale = getScale();
+    if (scale <= 1) {
+      panX = 0;
+      panY = 0;
+      targetEl.style.transition = withTransition ? 'transform 0.2s cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
+      targetEl.style.transform = '';
+      if (!withTransition) {
+        targetEl.style.transformOrigin = '';
+      }
+      console.log('[ViewerZoom] restored 1x:', {
+        zIndex: targetEl.style.zIndex,
+        position: targetEl.style.position,
+        transform: targetEl.style.transform
+      });
+      return;
+    }
+
     const clamped = clampPan(panX, panY);
     panX = clamped.x;
     panY = clamped.y;
@@ -143,7 +159,6 @@ window.WebComic.ViewerZoom = (() => {
 
   function cycleZoomAt(clientX, clientY) {
     const now = Date.now();
-    // 120ms以内の重複呼び出し（dblclickと自前判定の二重発火など）を防止
     if (now - lastCycleTimestamp < 120) return;
     lastCycleTimestamp = now;
 
@@ -167,6 +182,14 @@ window.WebComic.ViewerZoom = (() => {
     const now = Date.now();
     const dist = Math.hypot(x - lastClickX, y - lastClickY);
     const dt = now - lastClickTime;
+
+    console.log('[ViewerZoom] handleTapClick:', {
+      dt,
+      dist: Math.round(dist),
+      hasTimer: singleTapTimerId !== null,
+      scale: getScale(),
+      hasSingleFn: typeof singleFn === 'function'
+    });
 
     if (singleTapTimerId !== null && dt <= DOUBLE_CLICK_WINDOW && dist <= DOUBLE_CLICK_MAX_DIST) {
       cycleZoomAt(x, y);
@@ -245,12 +268,16 @@ window.WebComic.ViewerZoom = (() => {
       if (isZoomed()) e.preventDefault();
     });
 
-    // 拡大中にタップゾーンを通らない領域がダブルクリックされた場合の補助
     (canvasEl || containerEl)?.addEventListener('dblclick', (e) => {
       if (!isZoomed() || movedDuringDrag) return;
       if (e.target?.closest('#viewerControls, #siteHeader, button, input, a, select, textarea')) return;
       cycleZoomAt(e.clientX, e.clientY);
     });
+
+    document.addEventListener('click', (e) => {
+      if (isZoomed()) return;
+      console.log('[ViewerZoom] click at 1x target:', e.target?.id || e.target?.tagName);
+    }, { capture: true });
 
     document.addEventListener('pointerdown', (e) => {
       if (!isZoomed()) return;
