@@ -10,6 +10,7 @@
 /* ヘッダー表示状態（JSで .is-visible / .is-static-visible を制御） */
 .site-header.is-visible,
 .site-header.is-static-visible {
+  translate: 0 0;
   transform: translateY(0);
   opacity: 1;
   pointer-events: auto;
@@ -68,6 +69,7 @@
 
 /* 下部操作バー表示状態 */
 .viewer-controls.is-visible {
+  translate: 0 0;
   transform: translateY(0);
   opacity: 1;
   pointer-events: auto;

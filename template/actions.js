@@ -1,76 +1,75 @@
 window.WebComic = window.WebComic || {};
 
 window.WebComic.Actions = (() => {
-  // 共通ヘルパー：エンドカード等からの操作時に全画面を解除してから本処理へ進む
+  let isBookmarkedState = false;
+  let isBookmarkRequesting = false;
+  let isFollowedState = false;
+  let isFollowRequesting = false;
+
+  const getBookId = () => (typeof BOOK_ID !== 'undefined' ? String(BOOK_ID) : '');
+
   async function runWithFullscreenExit(callback) {
     if (window.WebComic.Viewer?.exitFullscreenIfActive) {
       await window.WebComic.Viewer.exitFullscreenIfActive();
     }
-    if (typeof callback === 'function') {
-      await callback();
-    }
+    if (typeof callback === 'function') await callback();
   }
 
-  // Cloudflare Turnstile トークン取得用ヘルパー
   function getTurnstileToken() {
     const tokenInput = document.querySelector('input[name="cf-turnstile-response"]');
     return tokenInput ? tokenInput.value : '';
   }
 
-  // ===================================================
-  // 1. ブックマーク登録・解除
-  // ===================================================
-  let isBookmarkedState = false;
-  let isBookmarkRequesting = false;
+  function setToggleButtonsDisabled(selectors, disabled) {
+    selectors.forEach((sel) => {
+      const el = document.querySelector(sel);
+      if (el) el.disabled = disabled;
+    });
+  }
 
+  // ===================================================
+  // 1. ブックマーク / 2. フォロー
+  // ===================================================
   function updateBookmarkUI(bookmarked) {
     isBookmarkedState = Boolean(bookmarked);
-
     const mainBtn = document.querySelector('.bookmark-btn');
     if (mainBtn) {
       mainBtn.classList.toggle('is-active', isBookmarkedState);
-      mainBtn.innerHTML = isBookmarkedState
-        ? '<span>★</span> ブックマーク済み'
-        : '<span>☆</span> ブックマークする';
+      mainBtn.innerHTML = isBookmarkedState ? '<span>★</span> ブックマーク済み' : '<span>☆</span> ブックマークする';
     }
-
     const endBtn = document.querySelector('.btn-bookmark-end');
     if (endBtn) {
       endBtn.classList.toggle('is-active', isBookmarkedState);
-      endBtn.textContent = isBookmarkedState
-        ? '★ ブックマーク済み'
-        : '☆ 作品をブックマーク';
+      endBtn.textContent = isBookmarkedState ? '★ ブックマーク済み' : '☆ 作品をブックマーク';
     }
   }
 
-  function setBookmarkState(flag) {
-    updateBookmarkUI(Number(flag) === 1);
+  function updateFollowUI(followed) {
+    isFollowedState = Boolean(followed);
+    const mainBtn = document.querySelector('.follow-btn');
+    if (mainBtn) {
+      mainBtn.classList.toggle('is-active', isFollowedState);
+      mainBtn.textContent = isFollowedState ? '✓ フォロー中' : '＋ フォローする';
+    }
+    const endBtn = document.querySelector('.btn-follow-end');
+    if (endBtn) {
+      endBtn.classList.toggle('is-active', isFollowedState);
+      endBtn.textContent = isFollowedState ? '✓ フォロー中' : '＋ 作者をフォロー';
+    }
   }
 
   function toggleBookmark() {
     runWithFullscreenExit(async () => {
       if (isBookmarkRequesting) return;
       isBookmarkRequesting = true;
-
-      const mainBtn = document.querySelector('.bookmark-btn');
-      const endBtn = document.querySelector('.btn-bookmark-end');
-      if (mainBtn) mainBtn.disabled = true;
-      if (endBtn) endBtn.disabled = true;
+      const sels = ['.bookmark-btn', '.btn-bookmark-end'];
+      setToggleButtonsDisabled(sels, true);
 
       try {
-        const bookId = typeof BOOK_ID !== 'undefined' ? String(BOOK_ID) : '';
-        const params = new URLSearchParams({
-          book_id: bookId,
-          current: isBookmarkedState ? '1' : '0'
-        });
-
-        const res = await fetch(`bookmark-toggle.json?${params.toString()}`, {
-          method: 'GET'
-        });
-
+        const params = new URLSearchParams({ book_id: getBookId(), current: isBookmarkedState ? '1' : '0' });
+        const res = await fetch(`bookmark-toggle.json?${params.toString()}`, { method: 'GET', credentials: 'include' });
         if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
         const result = await res.json();
-
         if (result.status !== 'ng' && result.isBookmarked !== undefined) {
           updateBookmarkUI(Number(result.isBookmarked) === 1);
         }
@@ -79,66 +78,23 @@ window.WebComic.Actions = (() => {
         alert('ブックマークの更新に失敗しました。時間をおいて再度お試しください。');
       } finally {
         isBookmarkRequesting = false;
-        if (mainBtn) mainBtn.disabled = false;
-        if (endBtn) endBtn.disabled = false;
+        setToggleButtonsDisabled(sels, false);
       }
     });
-  }
-
-  // ===================================================
-  // 2. 作者フォロー登録・解除
-  // ===================================================
-  let isFollowedState = false;
-  let isFollowRequesting = false;
-
-  function updateFollowUI(followed) {
-    isFollowedState = Boolean(followed);
-
-    const mainBtn = document.querySelector('.follow-btn');
-    if (mainBtn) {
-      mainBtn.classList.toggle('is-active', isFollowedState);
-      mainBtn.textContent = isFollowedState
-        ? '✓ フォロー中'
-        : '＋ フォローする';
-    }
-
-    const endBtn = document.querySelector('.btn-follow-end');
-    if (endBtn) {
-      endBtn.classList.toggle('is-active', isFollowedState);
-      endBtn.textContent = isFollowedState
-        ? '✓ フォロー中'
-        : '＋ 作者をフォロー';
-    }
-  }
-
-  function setFollowState(flag) {
-    updateFollowUI(Number(flag) === 1);
   }
 
   function toggleFollow() {
     runWithFullscreenExit(async () => {
       if (isFollowRequesting) return;
       isFollowRequesting = true;
-
-      const mainBtn = document.querySelector('.follow-btn');
-      const endBtn = document.querySelector('.btn-follow-end');
-      if (mainBtn) mainBtn.disabled = true;
-      if (endBtn) endBtn.disabled = true;
+      const sels = ['.follow-btn', '.btn-follow-end'];
+      setToggleButtonsDisabled(sels, true);
 
       try {
-        const bookId = typeof BOOK_ID !== 'undefined' ? String(BOOK_ID) : '';
-        const params = new URLSearchParams({
-          book_id: bookId,
-          current: isFollowedState ? '1' : '0'
-        });
-
-        const res = await fetch(`follow-toggle.json?${params.toString()}`, {
-          method: 'GET'
-        });
-
+        const params = new URLSearchParams({ book_id: getBookId(), current: isFollowedState ? '1' : '0' });
+        const res = await fetch(`follow-toggle.json?${params.toString()}`, { method: 'GET', credentials: 'include' });
         if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
         const result = await res.json();
-
         if (result.status !== 'ng' && result.isFollowed !== undefined) {
           updateFollowUI(Number(result.isFollowed) === 1);
         }
@@ -147,75 +103,44 @@ window.WebComic.Actions = (() => {
         alert('フォローの更新に失敗しました。時間をおいて再度お試しください。');
       } finally {
         isFollowRequesting = false;
-        if (mainBtn) mainBtn.disabled = false;
-        if (endBtn) endBtn.disabled = false;
+        setToggleButtonsDisabled(sels, false);
       }
     });
   }
 
   // ===================================================
-  // 3. ファンレター送信（入れ物）
+  // 3. ファンレター / 4. コメント投稿・通報
   // ===================================================
   function openFanLetter() {
     runWithFullscreenExit(async () => {
-      const bookId = typeof BOOK_ID !== 'undefined' ? String(BOOK_ID) : '';
-      // TODO: ファンレター送信モーダルまたは遷移処理
-      console.log('[Actions] ファンレター処理:', bookId);
+      console.log('[Actions] ファンレター処理:', getBookId());
     });
   }
 
-  // ===================================================
-  // 4. 応援コメント投稿・通報API連携
-  // ===================================================
   async function postComment(commentText) {
-    const bookId = typeof BOOK_ID !== 'undefined' ? String(BOOK_ID) : '';
-    const params = new URLSearchParams({
-      book_id: bookId,
-      comment: commentText,
-      cf_token: getTurnstileToken()
-    });
-
-    const res = await fetch(`comment-post.json?${params.toString()}`, {
-      method: 'GET'
-    });
-
+    const params = new URLSearchParams({ book_id: getBookId(), comment: commentText, cf_token: getTurnstileToken() });
+    const res = await fetch(`comment-post.json?${params.toString()}`, { method: 'GET', credentials: 'include' });
     if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
     const result = await res.json();
-
     if (result.status === 'ng' || !result.comment) {
       alert(result.message || 'コメントの投稿に失敗しました。');
       return false;
     }
-
     window.WebComic.PageUI?.renderComments(result.comment);
     return true;
   }
 
   async function reportComment(commentId) {
-    if (!commentId) return;
-    const ok = window.confirm('このコメントを不適切な内容として通報しますか？');
-    if (!ok) return;
-
+    if (!commentId || !window.confirm('このコメントを不適切な内容として通報しますか？')) return;
     try {
-      const bookId = typeof BOOK_ID !== 'undefined' ? String(BOOK_ID) : '';
-      const params = new URLSearchParams({
-        book_id: bookId,
-        comment_id: String(commentId),
-        cf_token: getTurnstileToken()
-      });
-
-      const res = await fetch(`comment-report.json?${params.toString()}`, {
-        method: 'GET'
-      });
-
+      const params = new URLSearchParams({ book_id: getBookId(), comment_id: String(commentId), cf_token: getTurnstileToken() });
+      const res = await fetch(`comment-report.json?${params.toString()}`, { method: 'GET', credentials: 'include' });
       if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
       const result = await res.json();
-
       if (result.status === 'ng' || !result.comment) {
         alert(result.message || '通報の送信に失敗しました。');
         return;
       }
-
       alert('通報を受け付けました。ご協力ありがとうございます。');
       window.WebComic.PageUI?.renderComments(result.comment);
     } catch (err) {
@@ -225,7 +150,7 @@ window.WebComic.Actions = (() => {
   }
 
   // ===================================================
-  // 5. SNSシェア・URLコピー・埋め込みタグ発行
+  // 5. SNSシェア・埋め込みタグ
   // ===================================================
   function shareToSns(platform) {
     const pageUrl = window.location.href;
@@ -233,14 +158,11 @@ window.WebComic.Actions = (() => {
     const shareText = `${title} を読みました！`;
 
     if (platform === 'x') {
-      const url = `https://x.com{encodeURIComponent(shareText)}&url=${encodeURIComponent(pageUrl)}`;
-      window.open(url, '_blank', 'noopener,noreferrer');
+      window.open(`https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(pageUrl)}`, '_blank', 'noopener,noreferrer');
     } else if (platform === 'line') {
-      const url = `https://line.me{encodeURIComponent(pageUrl)}`;
-      window.open(url, '_blank', 'noopener,noreferrer');
+      window.open(`https://line.me/R/msg/text/?${encodeURIComponent(`${shareText}\n${pageUrl}`)}`, '_blank', 'noopener,noreferrer');
     } else if (platform === 'facebook') {
-      const url = `https://facebook.com{encodeURIComponent(pageUrl)}`;
-      window.open(url, '_blank', 'noopener,noreferrer');
+      window.open(`https://facebook.com/sharer/sharer.php?u=${encodeURIComponent(pageUrl)}`, '_blank', 'noopener,noreferrer');
     } else if (platform === 'instagram') {
       navigator.clipboard?.writeText(pageUrl).then(() => {
         alert('作品URLをコピーしました！Instagramストーリーズのリンクスタンプに貼り付けてシェアできます。');
@@ -257,9 +179,7 @@ window.WebComic.Actions = (() => {
   function openEmbedModal() {
     const mount = document.getElementById('shareMenuMount');
     if (!mount) return;
-
-    const bookId = typeof BOOK_ID !== 'undefined' ? String(BOOK_ID) : '';
-    const embedUrl = `${window.location.origin}${window.location.pathname}?book_id=${encodeURIComponent(bookId)}&embed=1`;
+    const embedUrl = `${window.location.origin}${window.location.pathname}?book_id=${encodeURIComponent(getBookId())}&embed=1`;
     const iframeTag = `<iframe src="${embedUrl}" width="100%" height="600" frameborder="0" allowfullscreen></iframe>`;
 
     mount.innerHTML = `
@@ -282,8 +202,7 @@ window.WebComic.Actions = (() => {
       if (e.target.id === 'embedModalBackdrop') closeEmbed();
     });
     document.getElementById('btnCopyEmbedCode')?.addEventListener('click', () => {
-      const ta = document.getElementById('embedCodeTextarea');
-      ta?.select();
+      document.getElementById('embedCodeTextarea')?.select();
       navigator.clipboard?.writeText(iframeTag).then(() => {
         const btn = document.getElementById('btnCopyEmbedCode');
         if (btn) btn.textContent = '✓ コピーしました！';
@@ -332,7 +251,6 @@ window.WebComic.Actions = (() => {
         const spaceBelow = window.innerHeight - rect.bottom;
         const topPos = spaceBelow >= panelHeight ? rect.bottom + 6 : Math.max(12, rect.top - panelHeight - 6);
         const leftPos = Math.min(window.innerWidth - 276, Math.max(12, rect.right - 260));
-
         panel.style.top = `${topPos}px`;
         panel.style.left = `${leftPos}px`;
       }
@@ -356,16 +274,15 @@ window.WebComic.Actions = (() => {
   function init() {
     document.getElementById('btnShareFromAction')?.addEventListener('click', (e) => openShareMenu(e.currentTarget));
     document.getElementById('btnShareFromEnd')?.addEventListener('click', (e) => openShareMenu(e.currentTarget));
-
     document.querySelector('.btn-bookmark-end')?.addEventListener('click', toggleBookmark);
     document.querySelector('.btn-follow-end')?.addEventListener('click', toggleFollow);
   }
 
   return {
     init,
-    setBookmarkState,
+    setBookmarkState: (flag) => updateBookmarkUI(Number(flag) === 1),
     toggleBookmark,
-    setFollowState,
+    setFollowState: (flag) => updateFollowUI(Number(flag) === 1),
     toggleFollow,
     openFanLetter,
     postComment,

@@ -15,7 +15,7 @@
 <body class="bg-[#f4f4f6] text-[#222222] leading-[1.6] font-[-apple-system,BlinkMacSystemFont,'Hiragino_Kaku_Gothic_ProN','Hiragino_Sans',Meiryo,sans-serif] antialiased">
 
   <!-- ヘッダー -->
-  <header class="site-header fixed top-0 left-0 z-[1000] flex h-14 w-full -translate-y-full items-center justify-between border-b border-[#e0e0e0] bg-white/96 px-5 opacity-0 pointer-events-none shadow-[0_2px_8px_rgba(0,0,0,0.12)] transition-[transform,opacity] duration-250 ease-in-out" id="siteHeader">
+  <header class="site-header fixed top-0 left-0 z-[1000] flex h-14 w-full -translate-y-full items-center justify-between border-b border-[#e0e0e0] bg-white/96 px-5 opacity-0 pointer-events-none shadow-[0_2px_8px_rgba(0,0,0,0.12)] transition-[translate,transform,opacity] duration-250 ease-in-out" id="siteHeader">
     <a href="#" class="text-[1.25rem] font-black tracking-[-0.05em] text-[#e60012] no-underline">WEB COMIC</a>
     <nav class="flex gap-4 text-[0.875rem] font-bold">
       <a href="#" class="text-inherit no-underline hover:opacity-80">連載一覧</a>
@@ -95,7 +95,7 @@
         </div>
 
         <!-- 下部操作バー（初期非表示・中央クリックでヘッダーと連動表示） -->
-        <div class="viewer-controls absolute bottom-0 left-0 z-20 flex w-full translate-y-full items-center justify-between gap-2 border-t border-[#444444] bg-[#121212]/92 px-3 py-2.5 text-[0.85rem] text-[#cccccc] opacity-0 pointer-events-none transition-[transform,opacity] duration-250 ease-in-out md:px-4" id="viewerControls">
+        <div class="viewer-controls absolute bottom-0 left-0 z-20 flex w-full translate-y-full items-center justify-between gap-2 border-t border-[#444444] bg-[#121212]/92 px-3 py-2.5 text-[0.85rem] text-[#cccccc] opacity-0 pointer-events-none transition-[translate,transform,opacity] duration-250 ease-in-out md:px-4" id="viewerControls">
           <button class="cursor-pointer whitespace-nowrap rounded border border-[#555555] bg-[#333333] px-3 py-1.5 text-[0.8rem] text-white hover:enabled:bg-[#444444] disabled:cursor-default disabled:opacity-40" id="btnNextPage" type="button">← 次へ</button>
 
           <div class="mx-1 flex min-w-0 max-w-[480px] flex-1 items-center gap-2.5">
