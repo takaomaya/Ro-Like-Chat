@@ -1,7 +1,7 @@
 window.WebComic = window.WebComic || {};
 
 document.addEventListener('DOMContentLoaded', async () => {
-  const { Viewer, PageUI, PrintGuide, Actions } = window.WebComic;
+  const { Viewer, PageUI, AuthorWorks, PrintGuide, Actions } = window.WebComic;
 
   if (Viewer) Viewer.init();
   if (PageUI) PageUI.init();
@@ -30,8 +30,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (isLogin === 1) PageUI.applyLoggedInUI();
       PageUI.renderWorkStatus(data.status, data.date);
       PageUI.renderComments(data.comment);
-      PageUI.renderAuthorWorks(data.works);
     }
+    if (AuthorWorks) AuthorWorks.render(data.works);
 
     // 初回ロード時のブックマーク・フォロー状態をボタンに反映
     if (Actions && isLogin === 1) {
