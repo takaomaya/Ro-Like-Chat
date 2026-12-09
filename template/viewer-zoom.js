@@ -4,10 +4,14 @@ window.WebComic.ViewerZoom = (() => {
   const ZOOM_LEVELS = [1, 2, 3];
   const DOUBLE_CLICK_WINDOW = 300;
   const PAN_MARGIN_Y = 48; // 上下方向に持たせる余裕（px）
+  const ZOOMED_BG_COLOR = '#ffffff'; // 拡大中に背面ページの透けを防ぐ背景色
 
   let containerEl = null;
   let canvasEl = null;
   let targetEl = null;
+  let backStageEl = null;
+  let savedTargetBg = '';
+  let savedBackVisibility = '';
   let levelIndex = 0;
   let originX = 0;
   let originY = 0;
@@ -29,6 +33,31 @@ window.WebComic.ViewerZoom = (() => {
   const isZoomed = () => getScale() > 1;
   const getBoundsEl = () => containerEl || canvasEl;
 
+  function syncBackdropVisibility() {
+    if (!targetEl) return;
+    if (isZoomed()) {
+      if (savedTargetBg === '' && targetEl.style.backgroundColor !== ZOOMED_BG_COLOR) {
+        savedTargetBg = targetEl.style.backgroundColor;
+      }
+      targetEl.style.backgroundColor = ZOOMED_BG_COLOR;
+
+      if (backStageEl) {
+        if (savedBackVisibility === '' && backStageEl.style.visibility !== 'hidden') {
+          savedBackVisibility = backStageEl.style.visibility;
+        }
+        backStageEl.style.visibility = 'hidden';
+      }
+    } else {
+      targetEl.style.backgroundColor = savedTargetBg;
+      savedTargetBg = '';
+
+      if (backStageEl) {
+        backStageEl.style.visibility = savedBackVisibility;
+        savedBackVisibility = '';
+      }
+    }
+  }
+
   function clearSingleTapTimer() {
     if (singleTapTimerId !== null) {
       clearTimeout(singleTapTimerId);
@@ -49,7 +78,6 @@ window.WebComic.ViewerZoom = (() => {
     const maxPanX = originX * k;
     const minPanX = -(rect.width - originX) * k;
 
-    // 上下に PAN_MARGIN_Y 分の余裕を追加
     const maxPanY = originY * k + PAN_MARGIN_Y;
     const minPanY = -(rect.height - originY) * k - PAN_MARGIN_Y;
 
@@ -66,6 +94,8 @@ window.WebComic.ViewerZoom = (() => {
 
   function applyTransform(withTransition = true) {
     if (!targetEl) return;
+    syncBackdropVisibility();
+
     const scale = getScale();
     const clamped = clampPan(panX, panY);
     panX = clamped.x;
@@ -215,6 +245,7 @@ window.WebComic.ViewerZoom = (() => {
     containerEl = document.getElementById('mangaStageContainer');
     canvasEl = document.getElementById('viewerCanvas');
     targetEl = document.getElementById('stageFront');
+    backStageEl = document.getElementById('stageBack');
     reset(false);
     bindEvents();
   }
