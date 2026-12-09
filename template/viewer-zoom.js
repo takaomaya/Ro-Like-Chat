@@ -2,7 +2,7 @@ window.WebComic = window.WebComic || {};
 
 window.WebComic.ViewerZoom = (() => {
   const ZOOM_LEVELS = [1, 2, 3];
-  const SINGLE_TAP_DELAY = 250;
+  const DOUBLE_CLICK_WINDOW = 300;
   const USE_ALERT_ON_HIT = false;
 
   let containerEl = null;
@@ -16,10 +16,11 @@ window.WebComic.ViewerZoom = (() => {
   let dragStartY = 0;
   let panStartX = 0;
   let panStartY = 0;
-  let lastTouchTime = 0;
-  let lastTouchX = 0;
-  let lastTouchY = 0;
   let singleTapTimerId = null;
+  let pendingSingleFn = null;
+  let lastClickTime = 0;
+  let lastClickX = 0;
+  let lastClickY = 0;
 
   const getScale = () => ZOOM_LEVELS[levelIndex] || 1;
   const isZoomed = () => getScale() > 1;
@@ -38,6 +39,7 @@ window.WebComic.ViewerZoom = (() => {
       clearTimeout(singleTapTimerId);
       singleTapTimerId = null;
     }
+    pendingSingleFn = null;
   }
 
   function clampPan(nextX, nextY) {
@@ -75,8 +77,9 @@ window.WebComic.ViewerZoom = (() => {
     targetEl.style.transformOrigin = `${ox}px ${oy}px`;
   }
 
-  function cycleZoomAt(clientX, clientY, source = 'unknown') {
+  function cycleZoomAt(clientX, clientY, source = 'double-click') {
     clearSingleTapTimer();
+    lastClickTime = 0;
     levelIndex = (levelIndex + 1) % ZOOM_LEVELS.length;
     if (!isZoomed()) {
       panX = 0;
@@ -89,18 +92,36 @@ window.WebComic.ViewerZoom = (() => {
     notifyHit(source, clientX, clientY);
   }
 
-  function scheduleSingleTap(fn, label = 'single-tap') {
+  // クリック／タップイベントを受け取り、連続クリックなら拡大、単発なら遅延実行
+  function handleTapClick(e, singleFn, label = 'single-tap') {
+    const x = e?.clientX ?? e?.changedTouches?.[0]?.clientX ?? 0;
+    const y = e?.clientY ?? e?.changedTouches?.[0]?.clientY ?? 0;
+    const now = Date.now();
+    const dist = Math.hypot(x - lastClickX, y - lastClickY);
+
+    if (singleTapTimerId !== null && now - lastClickTime <= DOUBLE_CLICK_WINDOW && dist <= 45) {
+      cycleZoomAt(x, y, `${label}:double`);
+      return;
+    }
+
     clearSingleTapTimer();
+    lastClickTime = now;
+    lastClickX = x;
+    lastClickY = y;
+    pendingSingleFn = singleFn;
+
     console.log(`[ViewerZoom] scheduleSingleTap(${label}) queued`);
     singleTapTimerId = setTimeout(() => {
-      singleTapTimerId = null;
+      const fn = pendingSingleFn;
+      clearSingleTapTimer();
       console.log(`[ViewerZoom] scheduleSingleTap(${label}) fired`);
       if (typeof fn === 'function') fn();
-    }, SINGLE_TAP_DELAY);
+    }, DOUBLE_CLICK_WINDOW);
   }
 
   function reset(withTransition = false) {
     clearSingleTapTimer();
+    lastClickTime = 0;
     levelIndex = 0;
     panX = 0;
     panY = 0;
@@ -111,47 +132,9 @@ window.WebComic.ViewerZoom = (() => {
   }
 
   function bindEvents() {
-    if (!containerEl) {
-      console.warn('[ViewerZoom] #mangaStageContainer が見つかりません');
-      return;
-    }
-    if (!targetEl) {
-      console.warn('[ViewerZoom] #stageFront が見つかりません');
-      return;
-    }
-
-    containerEl.addEventListener('click', (e) => {
-      console.log('[ViewerZoom] container click target:', e.target?.id || e.target?.tagName);
-    });
-
-    containerEl.addEventListener('dblclick', (e) => {
-      console.log('[ViewerZoom] container dblclick target:', e.target?.id || e.target?.tagName);
-      e.preventDefault();
-      e.stopPropagation();
-      cycleZoomAt(e.clientX, e.clientY, 'dblclick');
-    });
-
-    containerEl.addEventListener('touchend', (e) => {
-      if (!e.changedTouches || e.changedTouches.length === 0) return;
-      const t = e.changedTouches[0];
-      const now = Date.now();
-      const dist = Math.hypot(t.clientX - lastTouchX, t.clientY - lastTouchY);
-      console.log('[ViewerZoom] container touchend dt:', now - lastTouchTime, 'dist:', Math.round(dist));
-
-      if (lastTouchTime > 0 && now - lastTouchTime <= 320 && dist <= 40) {
-        lastTouchTime = 0;
-        e.preventDefault();
-        cycleZoomAt(t.clientX, t.clientY, 'double-tap');
-        return;
-      }
-
-      lastTouchTime = now;
-      lastTouchX = t.clientX;
-      lastTouchY = t.clientY;
-    }, { passive: false });
+    if (!containerEl || !targetEl) return;
 
     containerEl.addEventListener('pointerdown', (e) => {
-      console.log('[ViewerZoom] container pointerdown type:', e.pointerType, 'target:', e.target?.id || e.target?.tagName);
       if (!isZoomed()) return;
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       isDragging = true;
@@ -195,7 +178,7 @@ window.WebComic.ViewerZoom = (() => {
     init,
     reset,
     isZoomed,
-    scheduleSingleTap,
+    handleTapClick,
     get wasDragged() { return movedDuringDrag; }
   };
 })();
