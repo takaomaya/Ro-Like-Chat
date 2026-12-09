@@ -2,9 +2,7 @@ window.WebComic = window.WebComic || {};
 
 window.WebComic.ViewerZoom = (() => {
   const ZOOM_LEVELS = [1, 2, 3];
-  const DOUBLE_TAP_DELAY = 350;
-  const DOUBLE_TAP_MAX_DIST = 40;
-  const SINGLE_TAP_DELAY = 260;
+  const SINGLE_TAP_DELAY = 250;
 
   let containerEl = null;
   let targetEl = null;
@@ -17,10 +15,9 @@ window.WebComic.ViewerZoom = (() => {
   let dragStartY = 0;
   let panStartX = 0;
   let panStartY = 0;
-  let lastTapTime = 0;
-  let lastTapX = 0;
-  let lastTapY = 0;
-  let suppressNextDblClick = false;
+  let lastTouchTime = 0;
+  let lastTouchX = 0;
+  let lastTouchY = 0;
   let singleTapTimerId = null;
 
   const getScale = () => ZOOM_LEVELS[levelIndex] || 1;
@@ -81,7 +78,6 @@ window.WebComic.ViewerZoom = (() => {
     applyTransform(true);
   }
 
-  // シングルタップ処理を遅延実行（ダブルクリック/ダブルタップ時にキャンセル可能）
   function scheduleSingleTap(fn) {
     clearSingleTapTimer();
     singleTapTimerId = setTimeout(() => {
@@ -97,45 +93,43 @@ window.WebComic.ViewerZoom = (() => {
     panY = 0;
     isDragging = false;
     movedDuringDrag = false;
-    if (targetEl) {
-      targetEl.style.transformOrigin = '50% 50%';
-    }
+    if (targetEl) targetEl.style.transformOrigin = '50% 50%';
     applyTransform(withTransition);
   }
 
   function bindEvents() {
     if (!containerEl) return;
 
+    // マウスダブルクリック
     containerEl.addEventListener('dblclick', (e) => {
-      if (suppressNextDblClick) {
-        suppressNextDblClick = false;
-        return;
-      }
       e.preventDefault();
       e.stopPropagation();
       cycleZoomAt(e.clientX, e.clientY);
     });
 
-    containerEl.addEventListener('pointerdown', (e) => {
-      if (e.pointerType === 'mouse' && e.button !== 0) return;
-
+    // タッチダブルタップ
+    containerEl.addEventListener('touchend', (e) => {
+      if (!e.changedTouches || e.changedTouches.length === 0) return;
+      const t = e.changedTouches[0];
       const now = Date.now();
-      const dist = Math.hypot(e.clientX - lastTapX, e.clientY - lastTapY);
+      const dist = Math.hypot(t.clientX - lastTouchX, t.clientY - lastTouchY);
 
-      if (now - lastTapTime > 0 && now - lastTapTime <= DOUBLE_TAP_DELAY && dist <= DOUBLE_TAP_MAX_DIST) {
-        lastTapTime = 0;
-        suppressNextDblClick = true;
-        setTimeout(() => { suppressNextDblClick = false; }, 400);
-        e.stopPropagation();
-        cycleZoomAt(e.clientX, e.clientY);
+      if (lastTouchTime > 0 && now - lastTouchTime <= 320 && dist <= 40) {
+        lastTouchTime = 0;
+        e.preventDefault();
+        cycleZoomAt(t.clientX, t.clientY);
         return;
       }
 
-      lastTapTime = now;
-      lastTapX = e.clientX;
-      lastTapY = e.clientY;
+      lastTouchTime = now;
+      lastTouchX = t.clientX;
+      lastTouchY = t.clientY;
+    }, { passive: false });
 
+    // 拡大中のドラッグ移動（パン）
+    containerEl.addEventListener('pointerdown', (e) => {
       if (!isZoomed()) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
       isDragging = true;
       movedDuringDrag = false;
       dragStartX = e.clientX;
