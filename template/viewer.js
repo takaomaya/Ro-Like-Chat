@@ -137,14 +137,38 @@ window.WebComic.Viewer = (() => {
   function bindEvents() {
     dom.centerTapZone?.addEventListener('click', (e) => {
       e.stopPropagation();
-      if (window.WebComic.ViewerZoom?.isZoomed() || window.WebComic.ViewerZoom?.wasDragged) return;
-      toggleMenus();
+      const zoom = window.WebComic.ViewerZoom;
+      if (zoom?.isZoomed() || zoom?.wasDragged) return;
+      if (zoom?.scheduleSingleTap) {
+        zoom.scheduleSingleTap(toggleMenus);
+      } else {
+        toggleMenus();
+      }
     });
+
+    dom.tapZoneNext?.addEventListener('click', () => {
+      const zoom = window.WebComic.ViewerZoom;
+      if (zoom?.wasDragged) return;
+      if (!zoom?.isZoomed() && zoom?.scheduleSingleTap) {
+        zoom.scheduleSingleTap(goNextPage);
+      } else {
+        goNextPage();
+      }
+    });
+
+    dom.tapZonePrev?.addEventListener('click', () => {
+      const zoom = window.WebComic.ViewerZoom;
+      if (zoom?.wasDragged) return;
+      if (!zoom?.isZoomed() && zoom?.scheduleSingleTap) {
+        zoom.scheduleSingleTap(goPrevPage);
+      } else {
+        goPrevPage();
+      }
+    });
+
     dom.siteHeader?.addEventListener('pointerdown', extendTimer, { passive: true });
     dom.viewerControls?.addEventListener('click', (e) => e.stopPropagation());
     dom.viewerControls?.addEventListener('pointerdown', extendTimer, { passive: true });
-    dom.tapZoneNext?.addEventListener('click', goNextPage);
-    dom.tapZonePrev?.addEventListener('click', goPrevPage);
     dom.btnNextPage?.addEventListener('click', () => { extendTimer(); goNextPage(); });
     dom.btnPrevPage?.addEventListener('click', () => { extendTimer(); goPrevPage(); });
     dom.btnBackFromEndCard?.addEventListener('click', goPrevPage);

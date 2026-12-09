@@ -4,6 +4,7 @@ window.WebComic.ViewerZoom = (() => {
   const ZOOM_LEVELS = [1, 2, 3];
   const DOUBLE_TAP_DELAY = 350;
   const DOUBLE_TAP_MAX_DIST = 40;
+  const SINGLE_TAP_DELAY = 260;
 
   let containerEl = null;
   let targetEl = null;
@@ -20,9 +21,17 @@ window.WebComic.ViewerZoom = (() => {
   let lastTapX = 0;
   let lastTapY = 0;
   let suppressNextDblClick = false;
+  let singleTapTimerId = null;
 
   const getScale = () => ZOOM_LEVELS[levelIndex] || 1;
   const isZoomed = () => getScale() > 1;
+
+  function clearSingleTapTimer() {
+    if (singleTapTimerId !== null) {
+      clearTimeout(singleTapTimerId);
+      singleTapTimerId = null;
+    }
+  }
 
   function clampPan(nextX, nextY) {
     const scale = getScale();
@@ -60,6 +69,7 @@ window.WebComic.ViewerZoom = (() => {
   }
 
   function cycleZoomAt(clientX, clientY) {
+    clearSingleTapTimer();
     levelIndex = (levelIndex + 1) % ZOOM_LEVELS.length;
     if (!isZoomed()) {
       panX = 0;
@@ -71,20 +81,31 @@ window.WebComic.ViewerZoom = (() => {
     applyTransform(true);
   }
 
+  // シングルタップ処理を遅延実行（ダブルクリック/ダブルタップ時にキャンセル可能）
+  function scheduleSingleTap(fn) {
+    clearSingleTapTimer();
+    singleTapTimerId = setTimeout(() => {
+      singleTapTimerId = null;
+      if (typeof fn === 'function') fn();
+    }, SINGLE_TAP_DELAY);
+  }
+
   function reset(withTransition = false) {
+    clearSingleTapTimer();
     levelIndex = 0;
     panX = 0;
     panY = 0;
     isDragging = false;
     movedDuringDrag = false;
-    if (targetEl) targetEl.style.transformOrigin = '50% 50%';
+    if (targetEl) {
+      targetEl.style.transformOrigin = '50% 50%';
+    }
     applyTransform(withTransition);
   }
 
   function bindEvents() {
     if (!containerEl) return;
 
-    // ブラウザ標準 dblclick のフォールバック（pointerdown で処理済みの場合は抑止）
     containerEl.addEventListener('dblclick', (e) => {
       if (suppressNextDblClick) {
         suppressNextDblClick = false;
@@ -95,7 +116,6 @@ window.WebComic.ViewerZoom = (() => {
       cycleZoomAt(e.clientX, e.clientY);
     });
 
-    // マウス／タッチ共通のダブルタップ判定＆拡大中のパン移動
     containerEl.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
 
@@ -156,6 +176,7 @@ window.WebComic.ViewerZoom = (() => {
     init,
     reset,
     isZoomed,
+    scheduleSingleTap,
     get wasDragged() { return movedDuringDrag; }
   };
 })();
