@@ -92,7 +92,6 @@ window.WebComic.ViewerZoom = (() => {
     notifyHit(source, clientX, clientY);
   }
 
-  // クリック／タップイベントを受け取り、連続クリックなら拡大、単発なら遅延実行
   function handleTapClick(e, singleFn, label = 'single-tap') {
     const x = e?.clientX ?? e?.changedTouches?.[0]?.clientX ?? 0;
     const y = e?.clientY ?? e?.changedTouches?.[0]?.clientY ?? 0;
@@ -108,13 +107,11 @@ window.WebComic.ViewerZoom = (() => {
     lastClickTime = now;
     lastClickX = x;
     lastClickY = y;
-    pendingSingleFn = singleFn;
+    pendingSingleFn = typeof singleFn === 'function' ? singleFn : null;
 
-    console.log(`[ViewerZoom] scheduleSingleTap(${label}) queued`);
     singleTapTimerId = setTimeout(() => {
       const fn = pendingSingleFn;
       clearSingleTapTimer();
-      console.log(`[ViewerZoom] scheduleSingleTap(${label}) fired`);
       if (typeof fn === 'function') fn();
     }, DOUBLE_CLICK_WINDOW);
   }
