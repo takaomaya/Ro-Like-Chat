@@ -29,6 +29,7 @@ window.WebComic.ViewerZoom = (() => {
   let lastClickTime = 0;
   let lastClickX = 0;
   let lastClickY = 0;
+  let handledByTapZoneThisTick = false;
 
   const getScale = () => ZOOM_LEVELS[levelIndex] || 1;
   const isZoomed = () => getScale() > 1;
@@ -156,6 +157,9 @@ window.WebComic.ViewerZoom = (() => {
   }
 
   function handleTapClick(e, singleFn) {
+    handledByTapZoneThisTick = true;
+    setTimeout(() => { handledByTapZoneThisTick = false; }, 0);
+
     const x = e?.clientX ?? e?.changedTouches?.[0]?.clientX ?? 0;
     const y = e?.clientY ?? e?.changedTouches?.[0]?.clientY ?? 0;
     const now = Date.now();
@@ -245,6 +249,17 @@ window.WebComic.ViewerZoom = (() => {
     (canvasEl || containerEl)?.addEventListener('dragstart', (e) => {
       if (isZoomed()) e.preventDefault();
     });
+
+    // 拡大中にタップゾーンを通らず直接クリックされた場合のフォールバック
+    document.addEventListener('click', (e) => {
+      if (!isZoomed() || movedDuringDrag) return;
+      if (e.target?.closest('#viewerControls, #siteHeader, button, input, a, select, textarea')) return;
+      if (!isPanStartTarget(e.target)) return;
+      console.log('[ViewerZoom] fallback click target:', e.target?.id || e.target?.tagName);
+      if (!handledByTapZoneThisTick) {
+        handleTapClick(e, null);
+      }
+    }, { capture: true });
 
     document.addEventListener('pointerdown', (e) => {
       if (!isZoomed()) return;
