@@ -29,7 +29,7 @@ window.WebComic.ViewerZoom = (() => {
   let lastClickTime = 0;
   let lastClickX = 0;
   let lastClickY = 0;
-  let handledByTapZoneThisTick = false;
+  let lastCycleTimestamp = 0;
 
   const getScale = () => ZOOM_LEVELS[levelIndex] || 1;
   const isZoomed = () => getScale() > 1;
@@ -142,10 +142,15 @@ window.WebComic.ViewerZoom = (() => {
   }
 
   function cycleZoomAt(clientX, clientY) {
+    const now = Date.now();
+    // 120ms以内の重複呼び出し（dblclickと自前判定の二重発火など）を防止
+    if (now - lastCycleTimestamp < 120) return;
+    lastCycleTimestamp = now;
+
     clearSingleTapTimer();
     lastClickTime = 0;
     levelIndex = (levelIndex + 1) % ZOOM_LEVELS.length;
-    console.log('[ViewerZoom] cycleZoomAt -> scale:', getScale() + 'x');
+    console.log('[ViewerZoom] cycleZoomAt -> levelIndex:', levelIndex, 'scale:', getScale() + 'x');
     if (!isZoomed()) {
       panX = 0;
       panY = 0;
@@ -157,21 +162,11 @@ window.WebComic.ViewerZoom = (() => {
   }
 
   function handleTapClick(e, singleFn) {
-    handledByTapZoneThisTick = true;
-    setTimeout(() => { handledByTapZoneThisTick = false; }, 0);
-
     const x = e?.clientX ?? e?.changedTouches?.[0]?.clientX ?? 0;
     const y = e?.clientY ?? e?.changedTouches?.[0]?.clientY ?? 0;
     const now = Date.now();
     const dist = Math.hypot(x - lastClickX, y - lastClickY);
     const dt = now - lastClickTime;
-
-    console.log('[ViewerZoom] handleTapClick:', {
-      dt,
-      dist: Math.round(dist),
-      hasTimer: singleTapTimerId !== null,
-      scale: getScale()
-    });
 
     if (singleTapTimerId !== null && dt <= DOUBLE_CLICK_WINDOW && dist <= DOUBLE_CLICK_MAX_DIST) {
       cycleZoomAt(x, y);
@@ -250,16 +245,12 @@ window.WebComic.ViewerZoom = (() => {
       if (isZoomed()) e.preventDefault();
     });
 
-    // 拡大中にタップゾーンを通らず直接クリックされた場合のフォールバック
-    document.addEventListener('click', (e) => {
+    // 拡大中にタップゾーンを通らない領域がダブルクリックされた場合の補助
+    (canvasEl || containerEl)?.addEventListener('dblclick', (e) => {
       if (!isZoomed() || movedDuringDrag) return;
       if (e.target?.closest('#viewerControls, #siteHeader, button, input, a, select, textarea')) return;
-      if (!isPanStartTarget(e.target)) return;
-      console.log('[ViewerZoom] fallback click target:', e.target?.id || e.target?.tagName);
-      if (!handledByTapZoneThisTick) {
-        handleTapClick(e, null);
-      }
-    }, { capture: true });
+      cycleZoomAt(e.clientX, e.clientY);
+    });
 
     document.addEventListener('pointerdown', (e) => {
       if (!isZoomed()) return;
