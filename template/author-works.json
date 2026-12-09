@@ -5,6 +5,16 @@
   "date": "2026/10/20",
   "isBookmarked": 0,
   "isFollowed": 0,
+  "pages": [
+    "https://takaomaya.github.io/Ro-Like-Chat/template/images/01.webp",
+    "https://takaomaya.github.io/Ro-Like-Chat/template/images/02.webp",
+    "https://takaomaya.github.io/Ro-Like-Chat/template/images/03.webp",
+    "https://takaomaya.github.io/Ro-Like-Chat/template/images/04.webp",
+    "https://takaomaya.github.io/Ro-Like-Chat/template/images/05.webp",
+    "https://takaomaya.github.io/Ro-Like-Chat/template/images/06.webp",
+    "https://takaomaya.github.io/Ro-Like-Chat/template/images/07.webp",
+    "https://takaomaya.github.io/Ro-Like-Chat/template/images/08.webp"
+  ],
   "print": {
     "allowPdf": 1,
     "sevenEleven": {
