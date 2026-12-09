@@ -10,8 +10,8 @@ window.WebComic.ViewerZoom = (() => {
   let canvasEl = null;
   let targetEl = null;
   let backImgEls = [];
-  let savedTargetPosition = '';
-  let savedTargetZIndex = '';
+  let savedTargetPosition = null;
+  let savedTargetZIndex = null;
   let savedImgVisibilities = [];
   let levelIndex = 0;
   let originX = 0;
@@ -38,10 +38,10 @@ window.WebComic.ViewerZoom = (() => {
   function syncZoomLayerState() {
     if (!targetEl) return;
     if (isZoomed()) {
-      if (savedTargetPosition === '') {
+      if (savedTargetPosition === null) {
         savedTargetPosition = targetEl.style.position;
       }
-      if (savedTargetZIndex === '') {
+      if (savedTargetZIndex === null) {
         savedTargetZIndex = targetEl.style.zIndex;
       }
       if (!targetEl.style.position) {
@@ -56,14 +56,14 @@ window.WebComic.ViewerZoom = (() => {
         el.style.visibility = 'hidden';
       });
     } else {
-      targetEl.style.position = savedTargetPosition;
-      savedTargetPosition = '';
-      targetEl.style.zIndex = savedTargetZIndex;
-      savedTargetZIndex = '';
+      targetEl.style.position = savedTargetPosition ?? '';
+      targetEl.style.zIndex = savedTargetZIndex ?? '';
+      savedTargetPosition = null;
+      savedTargetZIndex = null;
 
       if (backImgEls.length > 0) {
         backImgEls.forEach((el, idx) => {
-          el.style.visibility = savedImgVisibilities[idx] || '';
+          el.style.visibility = savedImgVisibilities[idx] ?? '';
         });
         savedImgVisibilities = [];
       }
@@ -112,16 +112,13 @@ window.WebComic.ViewerZoom = (() => {
     if (scale <= 1) {
       panX = 0;
       panY = 0;
+      isDragging = false;
+      movedDuringDrag = false;
       targetEl.style.transition = withTransition ? 'transform 0.2s cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
       targetEl.style.transform = '';
       if (!withTransition) {
         targetEl.style.transformOrigin = '';
       }
-      console.log('[ViewerZoom] restored 1x:', {
-        zIndex: targetEl.style.zIndex,
-        position: targetEl.style.position,
-        transform: targetEl.style.transform
-      });
       return;
     }
 
@@ -165,7 +162,6 @@ window.WebComic.ViewerZoom = (() => {
     clearSingleTapTimer();
     lastClickTime = 0;
     levelIndex = (levelIndex + 1) % ZOOM_LEVELS.length;
-    console.log('[ViewerZoom] cycleZoomAt -> levelIndex:', levelIndex, 'scale:', getScale() + 'x');
     if (!isZoomed()) {
       panX = 0;
       panY = 0;
@@ -182,14 +178,6 @@ window.WebComic.ViewerZoom = (() => {
     const now = Date.now();
     const dist = Math.hypot(x - lastClickX, y - lastClickY);
     const dt = now - lastClickTime;
-
-    console.log('[ViewerZoom] handleTapClick:', {
-      dt,
-      dist: Math.round(dist),
-      hasTimer: singleTapTimerId !== null,
-      scale: getScale(),
-      hasSingleFn: typeof singleFn === 'function'
-    });
 
     if (singleTapTimerId !== null && dt <= DOUBLE_CLICK_WINDOW && dist <= DOUBLE_CLICK_MAX_DIST) {
       cycleZoomAt(x, y);
@@ -274,20 +262,14 @@ window.WebComic.ViewerZoom = (() => {
       cycleZoomAt(e.clientX, e.clientY);
     });
 
-//    document.addEventListener('click', (e) => {
-//      if (isZoomed()) return;
-//      console.log('[ViewerZoom] click at 1x target:', e.target?.id || e.target?.tagName);
-//    }, { capture: true });
-
     document.addEventListener('click', (e) => {
-      console.log('[ViewerZoom] doc click:', {
-        scale: getScale(),
-        wasDragged: movedDuringDrag,
-        targetId: e.target?.id || '',
-        targetTag: e.target?.tagName || ''
-      });
+      if (!isZoomed() || movedDuringDrag) return;
+      if (e.target?.closest('#viewerControls, #siteHeader, button, input, a, select, textarea')) return;
+      if (!isPanStartTarget(e.target)) return;
+      if (singleTapTimerId === null && Date.now() - lastCycleTimestamp > 150) {
+        handleTapClick(e, null);
+      }
     }, { capture: true });
-
 
     document.addEventListener('pointerdown', (e) => {
       if (!isZoomed()) return;
