@@ -3,6 +3,7 @@ window.WebComic = window.WebComic || {};
 window.WebComic.ViewerZoom = (() => {
   const ZOOM_LEVELS = [1, 2, 3];
   const SINGLE_TAP_DELAY = 250;
+  const USE_ALERT_ON_HIT = false; // true にするとヒット時に alert() も表示
 
   let containerEl = null;
   let targetEl = null;
@@ -22,6 +23,15 @@ window.WebComic.ViewerZoom = (() => {
 
   const getScale = () => ZOOM_LEVELS[levelIndex] || 1;
   const isZoomed = () => getScale() > 1;
+
+  function notifyHit(source, x, y) {
+    const scale = getScale();
+    const msg = `[ViewerZoom HIT] via=${source} scale=${scale}x pos=(${Math.round(x)}, ${Math.round(y)})`;
+    console.log(msg);
+    if (USE_ALERT_ON_HIT) {
+      alert(msg);
+    }
+  }
 
   function clearSingleTapTimer() {
     if (singleTapTimerId !== null) {
@@ -65,7 +75,7 @@ window.WebComic.ViewerZoom = (() => {
     targetEl.style.transformOrigin = `${ox}px ${oy}px`;
   }
 
-  function cycleZoomAt(clientX, clientY) {
+  function cycleZoomAt(clientX, clientY, source = 'unknown') {
     clearSingleTapTimer();
     levelIndex = (levelIndex + 1) % ZOOM_LEVELS.length;
     if (!isZoomed()) {
@@ -76,6 +86,7 @@ window.WebComic.ViewerZoom = (() => {
       setOriginFromPoint(clientX, clientY);
     }
     applyTransform(true);
+    notifyHit(source, clientX, clientY);
   }
 
   function scheduleSingleTap(fn) {
@@ -98,16 +109,21 @@ window.WebComic.ViewerZoom = (() => {
   }
 
   function bindEvents() {
-    if (!containerEl) return;
+    if (!containerEl) {
+      console.warn('[ViewerZoom] #mangaStageContainer が見つかりません');
+      return;
+    }
+    if (!targetEl) {
+      console.warn('[ViewerZoom] #stageFront が見つかりません');
+      return;
+    }
 
-    // マウスダブルクリック
     containerEl.addEventListener('dblclick', (e) => {
       e.preventDefault();
       e.stopPropagation();
-      cycleZoomAt(e.clientX, e.clientY);
+      cycleZoomAt(e.clientX, e.clientY, 'dblclick');
     });
 
-    // タッチダブルタップ
     containerEl.addEventListener('touchend', (e) => {
       if (!e.changedTouches || e.changedTouches.length === 0) return;
       const t = e.changedTouches[0];
@@ -117,7 +133,7 @@ window.WebComic.ViewerZoom = (() => {
       if (lastTouchTime > 0 && now - lastTouchTime <= 320 && dist <= 40) {
         lastTouchTime = 0;
         e.preventDefault();
-        cycleZoomAt(t.clientX, t.clientY);
+        cycleZoomAt(t.clientX, t.clientY, 'double-tap');
         return;
       }
 
@@ -126,7 +142,6 @@ window.WebComic.ViewerZoom = (() => {
       lastTouchY = t.clientY;
     }, { passive: false });
 
-    // 拡大中のドラッグ移動（パン）
     containerEl.addEventListener('pointerdown', (e) => {
       if (!isZoomed()) return;
       if (e.pointerType === 'mouse' && e.button !== 0) return;
@@ -162,6 +177,7 @@ window.WebComic.ViewerZoom = (() => {
   function init() {
     containerEl = document.getElementById('mangaStageContainer');
     targetEl = document.getElementById('stageFront');
+    console.log('[ViewerZoom] init:', { containerEl: Boolean(containerEl), targetEl: Boolean(targetEl) });
     reset(false);
     bindEvents();
   }
