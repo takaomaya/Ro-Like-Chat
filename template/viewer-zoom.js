@@ -1,55 +1,24 @@
-window.WebComic = window.WebComic || {};
-
-window.WebComic.ViewerZoom = (() => {
-  const ZOOM_LEVELS = [1, 2, 3];
-  const DOUBLE_CLICK_WINDOW = 300;
-  const PAN_MARGIN_Y = 48; // 上下方向に持たせる余裕（px）
-  const ZOOMED_BG_COLOR = '#ffffff'; // 拡大中に背面ページの透けを防ぐ背景色
-
-  let containerEl = null;
-  let canvasEl = null;
-  let targetEl = null;
-  let backStageEl = null;
-  let savedTargetBg = '';
-  let savedBackVisibility = '';
-  let levelIndex = 0;
-  let originX = 0;
-  let originY = 0;
-  let panX = 0;
-  let panY = 0;
-  let isDragging = false;
-  let movedDuringDrag = false;
-  let dragStartX = 0;
-  let dragStartY = 0;
-  let panStartX = 0;
-  let panStartY = 0;
-  let singleTapTimerId = null;
-  let pendingSingleFn = null;
-  let lastClickTime = 0;
-  let lastClickX = 0;
-  let lastClickY = 0;
-
-  const getScale = () => ZOOM_LEVELS[levelIndex] || 1;
+getScale = () => ZOOM_LEVELS[levelIndex] || 1;
   const isZoomed = () => getScale() > 1;
   const getBoundsEl = () => containerEl || canvasEl;
 
-  function syncBackdropVisibility() {
+  function syncZoomLayerState() {
     if (!targetEl) return;
     if (isZoomed()) {
-      if (savedTargetBg === '' && targetEl.style.backgroundColor !== ZOOMED_BG_COLOR) {
-        savedTargetBg = targetEl.style.backgroundColor;
+      if (savedTargetZIndex === '') {
+        savedTargetZIndex = targetEl.style.zIndex;
       }
-      targetEl.style.backgroundColor = ZOOMED_BG_COLOR;
+      targetEl.style.zIndex = '10';
 
       if (backStageEl) {
-        if (savedBackVisibility === '' && backStageEl.style.visibility !== 'hidden') {
+        if (savedBackVisibility === '') {
           savedBackVisibility = backStageEl.style.visibility;
         }
         backStageEl.style.visibility = 'hidden';
       }
     } else {
-      targetEl.style.backgroundColor = savedTargetBg;
-      savedTargetBg = '';
+      targetEl.style.zIndex = savedTargetZIndex;
+      savedTargetZIndex = '';
 
       if (backStageEl) {
         backStageEl.style.visibility = savedBackVisibility;
@@ -94,7 +63,7 @@ window.WebComic.ViewerZoom = (() => {
 
   function applyTransform(withTransition = true) {
     if (!targetEl) return;
-    syncBackdropVisibility();
+    syncZoomLayerState();
 
     const scale = getScale();
     const clamped = clampPan(panX, panY);
