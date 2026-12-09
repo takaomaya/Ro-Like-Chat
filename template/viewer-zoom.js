@@ -9,6 +9,7 @@ window.WebComic.ViewerZoom = (() => {
   let canvasEl = null;
   let targetEl = null;
   let backImgEls = [];
+  let savedTargetPosition = '';
   let savedTargetZIndex = '';
   let savedImgVisibilities = [];
   let levelIndex = 0;
@@ -35,10 +36,16 @@ window.WebComic.ViewerZoom = (() => {
   function syncZoomLayerState() {
     if (!targetEl) return;
     if (isZoomed()) {
+      if (savedTargetPosition === '') {
+        savedTargetPosition = targetEl.style.position;
+      }
       if (savedTargetZIndex === '') {
         savedTargetZIndex = targetEl.style.zIndex;
       }
-      targetEl.style.zIndex = '10';
+      if (!targetEl.style.position) {
+        targetEl.style.position = 'relative';
+      }
+      targetEl.style.zIndex = '20';
 
       if (savedImgVisibilities.length === 0 && backImgEls.length > 0) {
         savedImgVisibilities = backImgEls.map((el) => el.style.visibility);
@@ -47,6 +54,8 @@ window.WebComic.ViewerZoom = (() => {
         el.style.visibility = 'hidden';
       });
     } else {
+      targetEl.style.position = savedTargetPosition;
+      savedTargetPosition = '';
       targetEl.style.zIndex = savedTargetZIndex;
       savedTargetZIndex = '';
 
@@ -57,6 +66,11 @@ window.WebComic.ViewerZoom = (() => {
         savedImgVisibilities = [];
       }
     }
+    console.log('[ViewerZoom] layer state:', {
+      scale: getScale(),
+      backImgCount: backImgEls.length,
+      backImgVis: backImgEls.map((el) => el.style.visibility)
+    });
   }
 
   function clearSingleTapTimer() {
@@ -134,6 +148,7 @@ window.WebComic.ViewerZoom = (() => {
     clearSingleTapTimer();
     lastClickTime = 0;
     levelIndex = (levelIndex + 1) % ZOOM_LEVELS.length;
+    console.log('[ViewerZoom] cycleZoomAt -> scale:', getScale() + 'x');
     if (!isZoomed()) {
       panX = 0;
       panY = 0;
@@ -149,8 +164,16 @@ window.WebComic.ViewerZoom = (() => {
     const y = e?.clientY ?? e?.changedTouches?.[0]?.clientY ?? 0;
     const now = Date.now();
     const dist = Math.hypot(x - lastClickX, y - lastClickY);
+    const dt = now - lastClickTime;
 
-    if (singleTapTimerId !== null && now - lastClickTime <= DOUBLE_CLICK_WINDOW && dist <= 45) {
+    console.log('[ViewerZoom] handleTapClick:', {
+      dt,
+      dist: Math.round(dist),
+      hasTimer: singleTapTimerId !== null,
+      scale: getScale()
+    });
+
+    if (singleTapTimerId !== null && dt <= DOUBLE_CLICK_WINDOW && dist <= 45) {
       cycleZoomAt(x, y);
       return;
     }
