@@ -1,4 +1,34 @@
-getScale = () => ZOOM_LEVELS[levelIndex] || 1;
+window.WebComic = window.WebComic || {};
+
+window.WebComic.ViewerZoom = (() => {
+  const ZOOM_LEVELS = [1, 2, 3];
+  const DOUBLE_CLICK_WINDOW = 300;
+  const PAN_MARGIN_Y = 48;
+
+  let containerEl = null;
+  let canvasEl = null;
+  let targetEl = null;
+  let backStageEl = null;
+  let savedTargetZIndex = '';
+  let savedBackVisibility = '';
+  let levelIndex = 0;
+  let originX = 0;
+  let originY = 0;
+  let panX = 0;
+  let panY = 0;
+  let isDragging = false;
+  let movedDuringDrag = false;
+  let dragStartX = 0;
+  let dragStartY = 0;
+  let panStartX = 0;
+  let panStartY = 0;
+  let singleTapTimerId = null;
+  let pendingSingleFn = null;
+  let lastClickTime = 0;
+  let lastClickX = 0;
+  let lastClickY = 0;
+
+  const getScale = () => ZOOM_LEVELS[levelIndex] || 1;
   const isZoomed = () => getScale() > 1;
   const getBoundsEl = () => containerEl || canvasEl;
 
