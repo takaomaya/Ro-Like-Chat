@@ -422,10 +422,10 @@ window.WebComic.Actions = (() => {
   function updatePrintedUI() {
     const btn = document.getElementById('btnPrintedDone');
     const note = document.getElementById('printedDoneNote');
-    const countEl = document.getElementById('printedCountText');
+    const actionCountEl = document.getElementById('actionPrintCountText');
 
-    if (countEl) {
-      countEl.textContent = `印刷した人：${printCountState}人`;
+    if (actionCountEl) {
+      actionCountEl.textContent = `（${printCountState}人）`;
     }
 
     if (!btn) return;
