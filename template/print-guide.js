@@ -98,6 +98,7 @@ window.WebComic.PrintGuide = (() => {
     if (window.WebComic.Viewer?.exitFullscreenIfActive) {
       await window.WebComic.Viewer.exitFullscreenIfActive();
     }
+    window.WebComic.Actions?.updatePrintedUI?.();
     const backdrop = document.getElementById('printModalBackdrop');
     if (backdrop) backdrop.removeAttribute('hidden');
   }
@@ -118,7 +119,6 @@ window.WebComic.PrintGuide = (() => {
     const pdfHTML = renderPdfContent(allowPdf, printData.pdfFiles);
     if (!sevenHTML && !pdfHTML) return;
 
-    // 入り口ボタンの生成（エンドカード＆作品情報アクションバー）
     const endCardSlot = document.getElementById('endCardPrintAction');
     if (endCardSlot) {
       endCardSlot.innerHTML = '<button type="button" class="w-full cursor-pointer rounded-[6px] border border-[#f59e0b] bg-[#b45309] px-3 py-2.5 text-[0.82rem] font-bold text-white transition-opacity duration-200 hover:opacity-88" id="btnOpenPrintFromEnd">🖨 この作品をコンビニ・自宅で印刷する</button>';
@@ -133,7 +133,6 @@ window.WebComic.PrintGuide = (() => {
       document.getElementById('btnOpenPrintFromAction')?.addEventListener('click', openModal);
     }
 
-    // 両方有効な場合はタブバーを生成、片方のみの場合はシングル表示
     const hasBoth = Boolean(sevenHTML && pdfHTML);
     const tabBarHTML = hasBoth ? `
       <div class="flex gap-1 border-b border-[#e0e0e0] bg-[#f4f4f6] px-3" role="tablist">
@@ -161,6 +160,16 @@ window.WebComic.PrintGuide = (() => {
       </div>
     `);
 
+    const printedFooterHTML = `
+      <div class="mt-2 border-t border-[#e5e7eb] pt-4 text-center">
+        <p class="mb-2 text-[0.82rem] font-bold text-[#374151]" id="printedCountText">印刷した人：0人</p>
+        <button type="button" class="w-full rounded-[6px] border-[1.5px] border-[#047857] bg-white px-4 py-2.5 text-[0.85rem] font-bold text-[#047857] transition-colors duration-200 hover:bg-[#ecfdf5]" id="btnPrintedDone">
+          ✓ 印刷したよ
+        </button>
+        <p class="mt-1.5 text-[0.75rem] text-[#6b7280]" id="printedDoneNote">※一度押すと解除できません。</p>
+      </div>
+    `;
+
     const modalMount = document.getElementById('printGuideModalMount');
     if (modalMount) {
       modalMount.innerHTML = `
@@ -173,6 +182,7 @@ window.WebComic.PrintGuide = (() => {
             ${tabBarHTML}
             <div class="flex flex-col gap-[18px] overflow-y-auto p-5">
               ${bodyHTML}
+              ${printedFooterHTML}
             </div>
           </div>
         </div>
@@ -182,8 +192,12 @@ window.WebComic.PrintGuide = (() => {
       document.getElementById('printModalBackdrop')?.addEventListener('click', (e) => {
         if (e.target.id === 'printModalBackdrop') closeModal();
       });
+      document.getElementById('btnPrintedDone')?.addEventListener('click', () => {
+        window.WebComic.Actions?.confirmPrintedDone?.();
+      });
 
-      // タブ切り替えイベント
+      window.WebComic.Actions?.updatePrintedUI?.();
+
       if (hasBoth) {
         const tabBtns = modalMount.querySelectorAll('[data-print-tab]');
         const panelSeven = document.getElementById('printTabPanelSeven');

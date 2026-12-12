@@ -6,6 +6,12 @@ window.WebComic.Actions = (() => {
   let isBookmarkRequesting = false;
   let isFollowedState = false;
   let isFollowRequesting = false;
+  let isLikedState = false;
+  let isLikeRequesting = false;
+  let likeCountState = 0;
+  let isPrintedState = false;
+  let isPrintRequesting = false;
+  let printCountState = 0;
 
   const getBookId = () => (typeof BOOK_ID !== 'undefined' ? String(BOOK_ID) : '');
 
@@ -32,7 +38,6 @@ window.WebComic.Actions = (() => {
     isLoggedInState = Boolean(flag);
   }
 
-  // 共通のログイン案内表示（ダミー：将来別サーバのログイン画面へ誘導予定）
   function openLoginRequiredModal() {
     runWithFullscreenExit(() => {
       const mount = document.getElementById('shareMenuMount');
@@ -63,7 +68,7 @@ window.WebComic.Actions = (() => {
   }
 
   // ===================================================
-  // 1. ブックマーク / 2. フォロー
+  // 1. ブックマーク / 2. フォロー / 3. いいね（解除不可）
   // ===================================================
   function updateBookmarkUI(bookmarked) {
     isBookmarkedState = Boolean(bookmarked);
@@ -91,6 +96,40 @@ window.WebComic.Actions = (() => {
       endBtn.classList.toggle('is-active', isFollowedState);
       endBtn.textContent = isFollowedState ? '✓ フォロー中' : '＋ 作者をフォロー';
     }
+  }
+
+  // いいねは一度押したら解除できない仕様
+  function updateLikeUI(liked, count) {
+    if (isLikedState) {
+      liked = true;
+    }
+    isLikedState = Boolean(liked);
+    if (typeof count === 'number' && !Number.isNaN(count)) {
+      likeCountState = Math.max(0, count);
+    }
+
+    const mainBtn = document.querySelector('.like-btn');
+    if (mainBtn) {
+      mainBtn.classList.toggle('is-active', isLikedState);
+      mainBtn.classList.toggle('cursor-default', isLikedState);
+      mainBtn.classList.toggle('cursor-pointer', !isLikedState);
+      mainBtn.setAttribute('aria-pressed', isLikedState ? 'true' : 'false');
+      mainBtn.innerHTML = `${isLikedState ? '♥' : '♡'} ${isLikedState ? 'いいね済み' : 'いいね'} <span class="like-count">${likeCountState}</span>`;
+    }
+
+    const endBtn = document.querySelector('.btn-like-end');
+    if (endBtn) {
+      endBtn.classList.toggle('is-active', isLikedState);
+      endBtn.classList.toggle('cursor-default', isLikedState);
+      endBtn.classList.toggle('cursor-pointer', !isLikedState);
+      endBtn.setAttribute('aria-pressed', isLikedState ? 'true' : 'false');
+      endBtn.innerHTML = `${isLikedState ? '♥ いいね済み' : '♡ いいねする'} <span class="like-count">${likeCountState}</span>`;
+    }
+  }
+
+  function setLikeState(likedFlag, count) {
+    const parsedCount = count !== undefined && count !== null ? Number(count) : likeCountState;
+    updateLikeUI(Number(likedFlag) === 1, parsedCount);
   }
 
   function toggleBookmark() {
@@ -153,8 +192,42 @@ window.WebComic.Actions = (() => {
     });
   }
 
+  function sendLike() {
+    if (!isLoggedInState) {
+      openLoginRequiredModal();
+      return;
+    }
+
+    // 一度押したら解除できない仕様
+    if (isLikedState || isLikeRequesting) return;
+
+    runWithFullscreenExit(async () => {
+      if (isLikedState || isLikeRequesting) return;
+      isLikeRequesting = true;
+      const sels = ['.like-btn', '.btn-like-end'];
+      setToggleButtonsDisabled(sels, true);
+
+      try {
+        const params = new URLSearchParams({ book_id: getBookId() });
+        const res = await fetch(`like-post.json?${params.toString()}`, { method: 'GET', credentials: 'include' });
+        if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+        const result = await res.json();
+        if (result.status !== 'ng') {
+          const nextCount = result.likeCount !== undefined ? Number(result.likeCount) : likeCountState + 1;
+          updateLikeUI(true, nextCount);
+        }
+      } catch (err) {
+        console.error('いいね通信エラー:', err);
+        alert('いいねの送信に失敗しました。時間をおいて再度お試しください。');
+      } finally {
+        isLikeRequesting = false;
+        setToggleButtonsDisabled(sels, false);
+      }
+    });
+  }
+
   // ===================================================
-  // 3. コメント投稿・通報
+  // 4. コメント投稿・通報
   // ===================================================
   async function postComment(commentText) {
     if (!isLoggedInState) {
@@ -197,7 +270,7 @@ window.WebComic.Actions = (() => {
   }
 
   // ===================================================
-  // 4. SNSシェア・埋め込みタグ
+  // 5. SNSシェア・埋め込みタグ
   // ===================================================
   function shareToSns(platform) {
     const pageUrl = window.location.href;
@@ -318,6 +391,71 @@ window.WebComic.Actions = (() => {
     });
   }
 
+  // 印刷したよボタン（一度押したら解除できない仕様 + 印刷人数表示）
+  async function confirmPrintedDone() {
+    if (isPrintedState || isPrintRequesting) return;
+    isPrintRequesting = true;
+
+    const btn = document.getElementById('btnPrintedDone');
+    if (btn) btn.disabled = true;
+
+    try {
+      const params = new URLSearchParams({ book_id: getBookId() });
+      const res = await fetch(`print-done.json?${params.toString()}`, { method: 'GET', credentials: 'include' });
+      if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+      const result = await res.json();
+      if (result.status !== 'ng') {
+        const nextCount = result.printCount !== undefined && result.printCount !== null
+          ? Number(result.printCount)
+          : printCountState + 1;
+        setPrintedState(1, nextCount);
+      }
+    } catch (err) {
+      console.error('印刷完了記録エラー:', err);
+      alert('印刷完了の記録に失敗しました。時間をおいて再度お試しください。');
+    } finally {
+      isPrintRequesting = false;
+      if (btn && !isPrintedState) btn.disabled = false;
+    }
+  }
+
+  function updatePrintedUI() {
+    const btn = document.getElementById('btnPrintedDone');
+    const note = document.getElementById('printedDoneNote');
+    const countEl = document.getElementById('printedCountText');
+
+    if (countEl) {
+      countEl.textContent = `印刷した人：${printCountState}人`;
+    }
+
+    if (!btn) return;
+
+    if (isPrintedState) {
+      btn.disabled = true;
+      btn.classList.add('cursor-default', 'bg-[#047857]', 'border-[#047857]', 'text-white');
+      btn.classList.remove('cursor-pointer', 'bg-white', 'border-[#047857]', 'text-[#047857]', 'hover:bg-[#ecfdf5]');
+      btn.textContent = '✓ 印刷したよ（記録済み・解除不可）';
+      if (note) note.textContent = '※一度押した「印刷したよ」は解除できません。';
+    } else {
+      btn.disabled = false;
+      btn.classList.remove('cursor-default', 'bg-[#047857]', 'text-white');
+      btn.classList.add('cursor-pointer', 'bg-white', 'border-[#047857]', 'text-[#047857]', 'hover:bg-[#ecfdf5]');
+      btn.textContent = '✓ 印刷したよ';
+      if (note) note.textContent = '※一度押すと解除できません。';
+    }
+  }
+
+  function setPrintedState(flag, count) {
+    if (isPrintedState) {
+      flag = 1;
+    }
+    if (count !== undefined && count !== null && !Number.isNaN(Number(count))) {
+      printCountState = Math.max(0, Number(count));
+    }
+    isPrintedState = Number(flag) === 1;
+    updatePrintedUI();
+  }
+
   function init() {
     document.getElementById('btnShareFromAction')?.addEventListener('click', (e) => openShareMenu(e.currentTarget));
     document.getElementById('btnShareFromEnd')?.addEventListener('click', (e) => openShareMenu(e.currentTarget));
@@ -333,6 +471,11 @@ window.WebComic.Actions = (() => {
     toggleBookmark,
     setFollowState: (flag) => updateFollowUI(Number(flag) === 1),
     toggleFollow,
+    setLikeState,
+    sendLike,
+    setPrintedState,
+    confirmPrintedDone,
+    updatePrintedUI,
     postComment,
     reportComment,
     openShareMenu,

@@ -53,7 +53,6 @@ window.WebComic.PageUI = (() => {
 
     const isCompleted = code === 3;
 
-    // 校了状態（status === 3）の場合はバッジ表示を消す
     if (isCompleted) {
       badgeEl.setAttribute('hidden', '');
       badgeEl.classList.remove('is-completed');
@@ -153,8 +152,10 @@ window.WebComic.PageUI = (() => {
   function applyDisabledLookStyles() {
     const bookmarkBtn = document.querySelector('.bookmark-btn');
     const followBtn = document.querySelector('.follow-btn');
+    const likeBtn = document.querySelector('.like-btn');
     const endBookmarkBtn = document.querySelector('.btn-bookmark-end');
     const endFollowBtn = document.querySelector('.btn-follow-end');
+    const endLikeBtn = document.querySelector('.btn-like-end');
     const toggleCommentBtn = document.getElementById('toggleCommentFormBtn');
     const formArea = document.getElementById('commentFormArea');
 
@@ -170,6 +171,11 @@ window.WebComic.PageUI = (() => {
       followBtn.textContent = '＋ フォローする';
     }
 
+    if (likeBtn) {
+      likeBtn.classList.remove('is-active');
+      likeBtn.classList.add('opacity-55', 'bg-[#f3f4f6]', 'border-[#d1d5db]', 'text-[#888888]', 'hover:bg-[#f3f4f6]');
+    }
+
     if (endBookmarkBtn) {
       endBookmarkBtn.classList.remove('is-active');
       endBookmarkBtn.classList.add('opacity-50', 'bg-[#e5e7eb]', 'border-[#71717a]', 'text-[#71717a]');
@@ -180,6 +186,11 @@ window.WebComic.PageUI = (() => {
       endFollowBtn.classList.remove('is-active');
       endFollowBtn.classList.add('opacity-50', 'bg-[#27272a]', 'border-[#52525b]', 'text-[#71717a]');
       endFollowBtn.textContent = '＋ 作者をフォロー';
+    }
+
+    if (endLikeBtn) {
+      endLikeBtn.classList.remove('is-active');
+      endLikeBtn.classList.add('opacity-50', 'bg-[#27272a]', 'border-[#52525b]', 'text-[#71717a]');
     }
 
     if (toggleCommentBtn) {
@@ -195,8 +206,10 @@ window.WebComic.PageUI = (() => {
   function applyEnabledLookStyles() {
     const bookmarkBtn = document.querySelector('.bookmark-btn');
     const followBtn = document.querySelector('.follow-btn');
+    const likeBtn = document.querySelector('.like-btn');
     const endBookmarkBtn = document.querySelector('.btn-bookmark-end');
     const endFollowBtn = document.querySelector('.btn-follow-end');
+    const endLikeBtn = document.querySelector('.btn-like-end');
     const toggleCommentBtn = document.getElementById('toggleCommentFormBtn');
 
     if (bookmarkBtn) {
@@ -205,11 +218,17 @@ window.WebComic.PageUI = (() => {
     if (followBtn) {
       followBtn.classList.remove('opacity-55', 'bg-[#e5e7eb]', 'border-[#d1d5db]', 'text-[#6b7280]', 'hover:opacity-55');
     }
+    if (likeBtn) {
+      likeBtn.classList.remove('opacity-55', 'bg-[#f3f4f6]', 'border-[#d1d5db]', 'text-[#888888]', 'hover:bg-[#f3f4f6]');
+    }
     if (endBookmarkBtn) {
       endBookmarkBtn.classList.remove('opacity-50', 'bg-[#e5e7eb]', 'border-[#71717a]', 'text-[#71717a]');
     }
     if (endFollowBtn) {
       endFollowBtn.classList.remove('opacity-50', 'bg-[#27272a]', 'border-[#52525b]', 'text-[#71717a]');
+    }
+    if (endLikeBtn) {
+      endLikeBtn.classList.remove('opacity-50', 'bg-[#27272a]', 'border-[#52525b]', 'text-[#71717a]');
     }
     if (toggleCommentBtn) {
       toggleCommentBtn.classList.remove('opacity-50', 'bg-[#9ca3af]', 'hover:opacity-50');
@@ -234,6 +253,15 @@ window.WebComic.PageUI = (() => {
       workTopMetaRow.querySelector('.bookmark-btn')?.addEventListener('click', () => window.WebComic.Actions?.toggleBookmark());
     }
 
+    const workActionsLeft = document.getElementById('workActionsLeft');
+    if (workActionsLeft && !workActionsLeft.querySelector('.like-btn')) {
+      workActionsLeft.insertAdjacentHTML(
+        'afterbegin',
+        '<button class="like-btn inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded border-[1.5px] border-[#e60012] bg-white px-3 py-1.5 text-[0.82rem] font-bold text-[#e60012] transition-colors duration-200 hover:bg-[#fff0f1] md:w-auto" type="button">♡ いいね <span class="like-count">0</span></button>'
+      );
+      workActionsLeft.querySelector('.like-btn')?.addEventListener('click', () => window.WebComic.Actions?.sendLike());
+    }
+
     const authorInfoCard = document.getElementById('authorInfoCard');
     if (authorInfoCard && !authorInfoCard.querySelector('.follow-btn')) {
       authorInfoCard.insertAdjacentHTML(
@@ -243,7 +271,17 @@ window.WebComic.PageUI = (() => {
       authorInfoCard.querySelector('.follow-btn')?.addEventListener('click', () => window.WebComic.Actions?.toggleFollow());
     }
 
-    document.getElementById('endCardAuthActions')?.removeAttribute('hidden');
+    const endCardAuthActions = document.getElementById('endCardAuthActions');
+    if (endCardAuthActions) {
+      endCardAuthActions.removeAttribute('hidden');
+      if (!endCardAuthActions.querySelector('.btn-like-end')) {
+        endCardAuthActions.insertAdjacentHTML(
+          'beforeend',
+          '<button type="button" class="btn-like-end col-span-2 cursor-pointer rounded-[6px] border-[1.5px] border-[#e60012] bg-[#222222] px-3 py-2.5 text-[0.8rem] font-bold text-white hover:opacity-85">♡ いいねする <span class="like-count">0</span></button>'
+        );
+        endCardAuthActions.querySelector('.btn-like-end')?.addEventListener('click', () => window.WebComic.Actions?.sendLike());
+      }
+    }
 
     const commentHeader = document.getElementById('commentHeader');
     if (commentHeader && !document.getElementById('toggleCommentFormBtn')) {

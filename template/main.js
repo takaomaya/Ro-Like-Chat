@@ -28,6 +28,11 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     if (Actions) {
       Actions.setLoggedIn(isLogin);
+      Actions.setLikeState(data.isLiked, data.likeCount);
+      Actions.setPrintedState(
+        data.isPrinted ?? data.print?.isPrinted ?? 0,
+        data.printCount ?? data.print?.printCount ?? 0
+      );
     }
 
     if (PageUI) {
