@@ -22,19 +22,23 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
     const data = await response.json();
 
-    const isLogin = Number(data.isLogin ?? 0);
+    const isLogin = Number(data.isLogin ?? 0) === 1;
     const showBook = Number(data.showBook ?? 1);
     const rawPages = Array.isArray(data.pages) ? data.pages : [];
 
+    if (Actions) {
+      Actions.setLoggedIn(isLogin);
+    }
+
     if (PageUI) {
-      if (isLogin === 1) PageUI.applyLoggedInUI();
+      PageUI.setLoggedIn(isLogin);
       PageUI.renderWorkStatus(data.status, data.date);
       PageUI.renderComments(data.comment);
     }
     if (AuthorWorks) AuthorWorks.render(data.works);
 
-    // 初回ロード時のブックマーク・フォロー状態をボタンに反映
-    if (Actions && isLogin === 1) {
+    // ログイン時のブックマーク・フォロー状態をボタンに反映
+    if (Actions && isLogin) {
       Actions.setBookmarkState(data.isBookmarked);
       Actions.setFollowState(data.isFollowed);
     }
@@ -45,7 +49,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     if (Viewer) {
-      Viewer.applyState(showBook, isLogin, bookId, rawPages, () => {
+      Viewer.applyState(showBook, isLogin ? 1 : 0, bookId, rawPages, () => {
         // パスワード認証（showBook === 2）が通過した瞬間に初めて印刷機能を解放
         if (PrintGuide && showBook === 2) {
           PrintGuide.setup(data.status, data.print);

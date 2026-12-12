@@ -128,7 +128,7 @@ window.WebComic.PrintGuide = (() => {
 
     const actionSlot = document.getElementById('actionPrintSlot');
     if (actionSlot) {
-      actionSlot.innerHTML = '<button type="button" class="inline-flex cursor-pointer items-center justify-center gap-[5px] rounded border-[1.5px] border-[#f59e0b] bg-[#fffbeb] px-3 py-1.5 text-[0.82rem] font-bold text-[#b45309] transition-colors duration-200 hover:bg-[#fef3c7]" id="btnOpenPrintFromAction">🖨 印刷する</button>';
+      actionSlot.innerHTML = '<button type="button" class="inline-flex cursor-pointer items-center justify-center gap-[5px] rounded border-[1.5px] border-[#f59e0b] bg-[#fffbeb] px-3 py-1.5 text-[0.82rem] font-bold text-[#b45309] transition-colors duration-200 hover:bg-[#fef3c7]" id="btnOpenPrintFromAction">🖨 このコピー誌を印刷する</button>';
       actionSlot.removeAttribute('hidden');
       document.getElementById('btnOpenPrintFromAction')?.addEventListener('click', openModal);
     }

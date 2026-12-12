@@ -1,6 +1,7 @@
 window.WebComic = window.WebComic || {};
 
 window.WebComic.Actions = (() => {
+  let isLoggedInState = false;
   let isBookmarkedState = false;
   let isBookmarkRequesting = false;
   let isFollowedState = false;
@@ -27,6 +28,40 @@ window.WebComic.Actions = (() => {
     });
   }
 
+  function setLoggedIn(flag) {
+    isLoggedInState = Boolean(flag);
+  }
+
+  // 共通のログイン案内表示（ダミー：将来別サーバのログイン画面へ誘導予定）
+  function openLoginRequiredModal() {
+    runWithFullscreenExit(() => {
+      const mount = document.getElementById('shareMenuMount');
+      if (!mount) return;
+
+      mount.innerHTML = `
+        <div class="fixed inset-0 z-[2250] flex items-center justify-center bg-black/72 p-4" id="loginRequiredBackdrop">
+          <div class="w-full max-w-[400px] rounded-lg bg-white p-5 text-center text-[#222222] shadow-[0_12px_32px_rgba(0,0,0,0.35)]" role="dialog" aria-modal="true" aria-labelledby="loginRequiredTitle">
+            <h3 class="mb-2 text-[1.05rem] font-bold" id="loginRequiredTitle">ログインが必要です</h3>
+            <p class="mb-4 text-[0.875rem] leading-[1.6] text-[#555555]">この機能を利用するにはログインが必要です。<br>（ダミー表示：今後、別サーバのログイン画面へ接続予定）</p>
+            <div class="flex items-center justify-center gap-2.5">
+              <button type="button" class="cursor-pointer rounded border border-[#cccccc] bg-[#f4f4f6] px-4 py-2 text-[0.85rem] font-bold text-[#333333] hover:bg-[#e5e7eb]" id="btnCloseLoginRequired">閉じる</button>
+              <button type="button" class="cursor-pointer rounded border-0 bg-[#e60012] px-4 py-2 text-[0.85rem] font-bold text-white hover:opacity-90" id="btnDummyGoLogin">ログイン画面へ進む（ダミー）</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const closeModal = () => { mount.innerHTML = ''; };
+      document.getElementById('btnCloseLoginRequired')?.addEventListener('click', closeModal);
+      document.getElementById('loginRequiredBackdrop')?.addEventListener('click', (e) => {
+        if (e.target.id === 'loginRequiredBackdrop') closeModal();
+      });
+      document.getElementById('btnDummyGoLogin')?.addEventListener('click', () => {
+        alert('※ダミー表示です。今後、別サーバのログイン画面へ遷移する処理に差し替えます。');
+      });
+    });
+  }
+
   // ===================================================
   // 1. ブックマーク / 2. フォロー
   // ===================================================
@@ -35,7 +70,7 @@ window.WebComic.Actions = (() => {
     const mainBtn = document.querySelector('.bookmark-btn');
     if (mainBtn) {
       mainBtn.classList.toggle('is-active', isBookmarkedState);
-      mainBtn.innerHTML = isBookmarkedState ? '<span>★</span> ブックマーク済み' : '<span>☆</span> ブックマークする';
+      mainBtn.innerHTML = isBookmarkedState ? '<span>★</span> ブックマーク済み' : '<span>☆</span> ブックマーク';
     }
     const endBtn = document.querySelector('.btn-bookmark-end');
     if (endBtn) {
@@ -59,6 +94,11 @@ window.WebComic.Actions = (() => {
   }
 
   function toggleBookmark() {
+    if (!isLoggedInState) {
+      openLoginRequiredModal();
+      return;
+    }
+
     runWithFullscreenExit(async () => {
       if (isBookmarkRequesting) return;
       isBookmarkRequesting = true;
@@ -84,6 +124,11 @@ window.WebComic.Actions = (() => {
   }
 
   function toggleFollow() {
+    if (!isLoggedInState) {
+      openLoginRequiredModal();
+      return;
+    }
+
     runWithFullscreenExit(async () => {
       if (isFollowRequesting) return;
       isFollowRequesting = true;
@@ -109,15 +154,13 @@ window.WebComic.Actions = (() => {
   }
 
   // ===================================================
-  // 3. ファンレター / 4. コメント投稿・通報
+  // 3. コメント投稿・通報
   // ===================================================
-  function openFanLetter() {
-    runWithFullscreenExit(async () => {
-      console.log('[Actions] ファンレター処理:', getBookId());
-    });
-  }
-
   async function postComment(commentText) {
+    if (!isLoggedInState) {
+      openLoginRequiredModal();
+      return false;
+    }
     const params = new URLSearchParams({ book_id: getBookId(), comment: commentText, cf_token: getTurnstileToken() });
     const res = await fetch(`comment-post.json?${params.toString()}`, { method: 'GET', credentials: 'include' });
     if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
@@ -131,6 +174,10 @@ window.WebComic.Actions = (() => {
   }
 
   async function reportComment(commentId) {
+    if (!isLoggedInState) {
+      openLoginRequiredModal();
+      return;
+    }
     if (!commentId || !window.confirm('このコメントを不適切な内容として通報しますか？')) return;
     try {
       const params = new URLSearchParams({ book_id: getBookId(), comment_id: String(commentId), cf_token: getTurnstileToken() });
@@ -150,7 +197,7 @@ window.WebComic.Actions = (() => {
   }
 
   // ===================================================
-  // 5. SNSシェア・埋め込みタグ
+  // 4. SNSシェア・埋め込みタグ
   // ===================================================
   function shareToSns(platform) {
     const pageUrl = window.location.href;
@@ -280,11 +327,12 @@ window.WebComic.Actions = (() => {
 
   return {
     init,
+    setLoggedIn,
+    openLoginRequiredModal,
     setBookmarkState: (flag) => updateBookmarkUI(Number(flag) === 1),
     toggleBookmark,
     setFollowState: (flag) => updateFollowUI(Number(flag) === 1),
     toggleFollow,
-    openFanLetter,
     postComment,
     reportComment,
     openShareMenu,
