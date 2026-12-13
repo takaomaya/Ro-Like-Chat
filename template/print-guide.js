@@ -108,6 +108,39 @@ window.WebComic.PrintGuide = (() => {
     if (backdrop) backdrop.setAttribute('hidden', '');
   }
 
+  function renderActionBarControls() {
+    const actionSlot = document.getElementById('actionPrintSlot');
+    if (actionSlot) {
+      actionSlot.innerHTML = `
+        <span class="inline-flex items-center gap-1.5 rounded border border-[#e5e7eb] bg-[#f9fafb] px-2.5 py-1.5 text-[0.78rem] font-bold text-[#4b5563]" id="actionPrintCountBadge">
+          <span>印刷した人</span>
+          <span class="font-mono text-[0.85rem] text-[#111827]" id="actionPrintCountText">0</span>
+          <span>人</span>
+        </span>
+      `;
+      actionSlot.removeAttribute('hidden');
+    }
+
+    const shareBtn = document.getElementById('btnShareFromAction');
+    const rightGroup = shareBtn?.parentElement;
+    if (shareBtn && rightGroup) {
+      let printBtn = document.getElementById('btnOpenPrintFromAction');
+      if (!printBtn) {
+        printBtn = document.createElement('button');
+        printBtn.type = 'button';
+        printBtn.id = 'btnOpenPrintFromAction';
+        printBtn.className = 'inline-flex w-full cursor-pointer items-center justify-center gap-[5px] rounded border-[1.5px] border-[#f59e0b] bg-[#fffbeb] px-3 py-1.5 text-[0.82rem] font-bold text-[#b45309] transition-colors duration-200 hover:bg-[#fef3c7] md:w-auto';
+        printBtn.textContent = '🖨 このコピー誌を印刷する';
+        printBtn.addEventListener('click', openModal);
+      }
+      if (printBtn.nextElementSibling !== shareBtn) {
+        rightGroup.insertBefore(printBtn, shareBtn);
+      }
+    }
+
+    window.WebComic.Actions?.updatePrintedUI?.();
+  }
+
   function setup(statusCode, printData) {
     if (Number(statusCode) !== 3 || !printData) return;
 
@@ -126,21 +159,7 @@ window.WebComic.PrintGuide = (() => {
       document.getElementById('btnOpenPrintFromEnd')?.addEventListener('click', openModal);
     }
 
-    const actionSlot = document.getElementById('actionPrintSlot');
-    if (actionSlot) {
-      actionSlot.innerHTML = `
-        <div class="inline-flex flex-wrap items-center gap-2">
-          <span class="inline-flex items-center gap-1.5 rounded border border-[#e5e7eb] bg-[#f9fafb] px-2.5 py-1.5 text-[0.78rem] font-bold text-[#4b5563]" id="actionPrintCountBadge">
-            <span>印刷した人</span>
-            <span class="font-mono text-[0.85rem] text-[#111827]" id="actionPrintCountText">0</span>
-            <span>人</span>
-          </span>
-          <button type="button" class="inline-flex cursor-pointer items-center justify-center gap-[5px] rounded border-[1.5px] border-[#f59e0b] bg-[#fffbeb] px-3 py-1.5 text-[0.82rem] font-bold text-[#b45309] transition-colors duration-200 hover:bg-[#fef3c7]" id="btnOpenPrintFromAction">🖨 このコピー誌を印刷する</button>
-        </div>
-      `;
-      actionSlot.removeAttribute('hidden');
-      document.getElementById('btnOpenPrintFromAction')?.addEventListener('click', openModal);
-    }
+    renderActionBarControls();
 
     const hasBoth = Boolean(sevenHTML && pdfHTML);
     const tabBarHTML = hasBoth ? `
