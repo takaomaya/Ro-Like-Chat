@@ -229,20 +229,39 @@ window.WebComic.PageUI = (() => {
     });
   }
 
+  function getInitialComments() {
+    if (Array.isArray(lastCommentData?.items) && lastCommentData.items.length > 0) {
+      return lastCommentData.items.slice(0, MAX_VISIBLE_COMMENTS);
+    }
+    return Array.from(document.querySelectorAll('#commentList > li[data-comment-id]'))
+      .slice(0, MAX_VISIBLE_COMMENTS)
+      .map((li) => ({
+        commentId: li.getAttribute('data-comment-id') || '',
+        writer: li.querySelector('div > span')?.textContent || '',
+        date: li.querySelector('div > div > span')?.textContent || '',
+        comment: li.querySelector('p')?.textContent || '',
+        isReported: li.querySelector('[data-report-id]') ? 0 : 1
+      }));
+  }
+
   function openAllCommentsModal(totalCount) {
     const mount = document.getElementById('shareMenuMount');
     if (!mount) return;
+
+    const initialItems = getInitialComments();
+    const resolvedTotal = Math.max(Number(totalCount ?? 0), initialItems.length);
+    const hasInitialMore = resolvedTotal > initialItems.length;
 
     mount.innerHTML = `
       <div class="fixed inset-0 z-[2150] flex items-center justify-center bg-black/72 p-4" id="allCommentsBackdrop">
         <div class="flex h-[85vh] w-full max-w-[680px] flex-col overflow-hidden rounded-lg bg-white shadow-[0_12px_32px_rgba(0,0,0,0.35)]" role="dialog" aria-modal="true">
           <div class="flex items-center justify-between border-b border-[#e0e0e0] bg-[#f9f9fb] px-5 py-[14px]">
-            <h3 class="text-[1rem] font-bold">すべての応援コメント（${totalCount}件）</h3>
+            <h3 class="text-[1rem] font-bold">すべての応援コメント（${resolvedTotal}件）</h3>
             <button type="button" class="cursor-pointer border-0 bg-transparent text-[1.2rem] leading-none text-[#888888]" id="btnCloseAllComments">×</button>
           </div>
           <div class="flex-1 overflow-y-auto px-5 pt-2 pb-5" id="allCommentsBody">
-            <ul class="list-none" id="allCommentsList"></ul>
-            <p class="py-3 text-center text-[0.8rem] text-[#666666]" id="allCommentsStatus">コメントを読み込み中...</p>
+            <ul class="list-none" id="allCommentsList">${initialItems.map(createCommentItemHTML).join('')}</ul>
+            <p class="py-3 text-center text-[0.8rem] text-[#666666]" id="allCommentsStatus">${hasInitialMore ? 'スクロールすると11件目以降を読み込みます' : 'すべてのコメントを表示しました'}</p>
           </div>
         </div>
       </div>
@@ -251,16 +270,13 @@ window.WebComic.PageUI = (() => {
     const bodyEl = document.getElementById('allCommentsBody');
     const listEl = document.getElementById('allCommentsList');
     const statusEl = document.getElementById('allCommentsStatus');
-    const seenIds = new Set(
-      Array.from(document.querySelectorAll('#commentList [data-comment-id]'))
-        .map((el) => el.getAttribute('data-comment-id'))
-        .filter(Boolean)
-    );
-    let offset = seenIds.size || MAX_VISIBLE_COMMENTS;
+    const seenIds = new Set(initialItems.map((item) => String(item.commentId ?? '')).filter(Boolean));
+    let offset = initialItems.length;
     let isLoading = false;
-    let hasMore = true;
+    let hasMore = hasInitialMore;
 
     const closeModal = () => { mount.innerHTML = ''; };
+    bindReportHandlers(listEl, closeModal);
     document.getElementById('btnCloseAllComments')?.addEventListener('click', closeModal);
     document.getElementById('allCommentsBackdrop')?.addEventListener('click', (e) => {
       if (e.target.id === 'allCommentsBackdrop') closeModal();
@@ -296,10 +312,9 @@ window.WebComic.PageUI = (() => {
           bindReportHandlers(listEl, closeModal);
         }
 
-        hasMore = Boolean(data.comment?.hasMore ?? data.hasMore ?? false);
-        statusEl.textContent = listEl.children.length === 0
-          ? '表示できるコメントはありません。'
-          : (hasMore ? '下にスクロールするとさらに読み込みます' : 'すべてのコメントを表示しました');
+        const serverHasMore = data.comment?.hasMore ?? data.hasMore;
+        hasMore = serverHasMore !== undefined ? Boolean(serverHasMore) : newItems.length >= COMMENT_BATCH_SIZE && offset < resolvedTotal;
+        statusEl.textContent = hasMore ? 'スクロールするとさらに読み込みます' : 'すべてのコメントを表示しました';
       } catch {
         statusEl.textContent = '読み込みに失敗しました。';
       } finally {
@@ -307,14 +322,23 @@ window.WebComic.PageUI = (() => {
       }
     };
 
-    bodyEl?.addEventListener('scroll', () => {
-      if (!bodyEl || !hasMore || isLoading) return;
-      if (bodyEl.scrollTop + bodyEl.clientHeight >= bodyEl.scrollHeight - 60) {
+    const checkScrollNearEnd = () => {
+      if (!bodyEl || !listEl || !hasMore || isLoading) return;
+      const items = listEl.querySelectorAll('li[data-comment-id]');
+      const tenthItem = items[MAX_VISIBLE_COMMENTS - 1] || items[items.length - 1];
+      const bodyRect = bodyEl.getBoundingClientRect();
+      const nearTenth = tenthItem
+        ? tenthItem.getBoundingClientRect().top <= bodyRect.bottom + 80
+        : true;
+      const nearBottom = bodyEl.scrollTop + bodyEl.clientHeight >= bodyEl.scrollHeight - 80;
+
+      if (nearTenth || nearBottom) {
         loadNextBatch();
       }
-    }, { passive: true });
+    };
 
-    loadNextBatch();
+    bodyEl?.addEventListener('scroll', checkScrollNearEnd, { passive: true });
+    requestAnimationFrame(checkScrollNearEnd);
   }
 
   function renderComments(commentData) {
