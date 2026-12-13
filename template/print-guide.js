@@ -130,8 +130,12 @@ window.WebComic.PrintGuide = (() => {
     if (actionSlot) {
       actionSlot.innerHTML = `
         <div class="inline-flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center gap-1.5 rounded border border-[#e5e7eb] bg-[#f9fafb] px-2.5 py-1.5 text-[0.78rem] font-bold text-[#4b5563]" id="actionPrintCountBadge">
+            <span>印刷した人</span>
+            <span class="font-mono text-[0.85rem] text-[#111827]" id="actionPrintCountText">0</span>
+            <span>人</span>
+          </span>
           <button type="button" class="inline-flex cursor-pointer items-center justify-center gap-[5px] rounded border-[1.5px] border-[#f59e0b] bg-[#fffbeb] px-3 py-1.5 text-[0.82rem] font-bold text-[#b45309] transition-colors duration-200 hover:bg-[#fef3c7]" id="btnOpenPrintFromAction">🖨 このコピー誌を印刷する</button>
-          <span class="text-[0.8rem] font-bold text-[#374151]" id="actionPrintCountText">（0人）</span>
         </div>
       `;
       actionSlot.removeAttribute('hidden');

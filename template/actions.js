@@ -425,7 +425,7 @@ window.WebComic.Actions = (() => {
     const actionCountEl = document.getElementById('actionPrintCountText');
 
     if (actionCountEl) {
-      actionCountEl.textContent = `（${printCountState}人）`;
+      actionCountEl.textContent = String(printCountState);
     }
 
     if (!btn) return;
