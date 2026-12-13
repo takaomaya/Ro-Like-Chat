@@ -25,15 +25,17 @@
       "expireDate": "2026/12/20 23:59",
       "coverCode": "12345678",
       "bodyCodes": [
-        "87654321",
-        "11223344"
+        "87654321"
       ]
     },
     "pdfFiles": {
       "cover": "https://takaomaya.github.io/Ro-Like-Chat/template/pdf/cover.pdf",
       "bodies": [
-        { "label": "本文 Part 1（1〜4ページ）", "url": "https://takaomaya.github.io/Ro-Like-Chat/template/pdf/label1.pdf" },
-        { "label": "本文 Part 2（5〜8ページ）", "url": "https://takaomaya.github.io/Ro-Like-Chat/template/pdf/label1.pdf" }
+        { "label": "本文 Part 1（ 1〜 4ページ）", "url": "https://takaomaya.github.io/Ro-Like-Chat/template/pdf/label1.pdf" },
+        { "label": "本文 Part 2（ 5〜 8ページ）", "url": "https://takaomaya.github.io/Ro-Like-Chat/template/pdf/label2.pdf" },
+        { "label": "本文 Part 3（ 9〜12ページ）", "url": "https://takaomaya.github.io/Ro-Like-Chat/template/pdf/label3.pdf" },
+        { "label": "本文 Part 4（13〜16ページ）", "url": "https://takaomaya.github.io/Ro-Like-Chat/template/pdf/label4.pdf" },
+        { "label": "本文 Part 5（17〜20ページ）", "url": "https://takaomaya.github.io/Ro-Like-Chat/template/pdf/label5.pdf" }
       ]
     }
   },
