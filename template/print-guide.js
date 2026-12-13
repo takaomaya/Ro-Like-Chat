@@ -111,8 +111,9 @@ window.WebComic.PrintGuide = (() => {
   function renderActionBarControls() {
     const actionSlot = document.getElementById('actionPrintSlot');
     if (actionSlot) {
+      actionSlot.className = 'min-w-0 flex-1 md:flex-initial';
       actionSlot.innerHTML = `
-        <span class="inline-flex items-center gap-1.5 rounded border border-[#e5e7eb] bg-[#f9fafb] px-2.5 py-1.5 text-[0.78rem] font-bold text-[#4b5563]" id="actionPrintCountBadge">
+        <span class="inline-flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded border border-[#e5e7eb] bg-[#f9fafb] px-2.5 py-1.5 text-[0.78rem] font-bold text-[#4b5563] md:w-auto md:justify-start" id="actionPrintCountBadge">
           <span>印刷した人</span>
           <span class="font-mono text-[0.85rem] text-[#111827]" id="actionPrintCountText">0</span>
           <span>人</span>
