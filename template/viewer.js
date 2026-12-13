@@ -135,34 +135,32 @@ window.WebComic.Viewer = (() => {
   };
 
   function bindEvents() {
-
-
     dom.centerTapZone?.addEventListener('click', (e) => {
       e.stopPropagation();
       const zoom = window.WebComic.ViewerZoom;
       if (zoom?.wasDragged) return;
       if (zoom?.handleTapClick) {
-        zoom.handleTapClick(e, zoom.isZoomed() ? null : toggleMenus, 'center-menu');
+        zoom.handleTapClick(e, zoom.isZoomed() ? null : toggleMenus);
       } else if (!zoom?.isZoomed()) {
         toggleMenus();
       }
     });
-    
+
     dom.tapZoneNext?.addEventListener('click', (e) => {
       const zoom = window.WebComic.ViewerZoom;
       if (zoom?.wasDragged) return;
       if (zoom?.handleTapClick) {
-        zoom.handleTapClick(e, zoom.isZoomed() ? null : goNextPage, 'next-page');
+        zoom.handleTapClick(e, zoom.isZoomed() ? null : goNextPage);
       } else if (!zoom?.isZoomed()) {
         goNextPage();
       }
     });
-    
+
     dom.tapZonePrev?.addEventListener('click', (e) => {
       const zoom = window.WebComic.ViewerZoom;
       if (zoom?.wasDragged) return;
       if (zoom?.handleTapClick) {
-        zoom.handleTapClick(e, zoom.isZoomed() ? null : goPrevPage, 'prev-page');
+        zoom.handleTapClick(e, zoom.isZoomed() ? null : goPrevPage);
       } else if (!zoom?.isZoomed()) {
         goPrevPage();
       }
@@ -208,7 +206,7 @@ window.WebComic.Viewer = (() => {
     document.addEventListener('fullscreenchange', () => {
       window.WebComic.ViewerZoom?.reset(false);
       const active = isFullscreenActive();
-      if (dom.btnFullscreen) dom.btnFullscreen.textContent = active ? '全画面終了' : '全画面表示';
+      if (dom.btnFullscreen) dom.btnFullscreen.textContent = active ? '全画面終了' : '全画面';
       updateUIState('none');
     });
 
