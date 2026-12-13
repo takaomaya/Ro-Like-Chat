@@ -270,7 +270,7 @@ window.WebComic.Actions = (() => {
   }
 
   // ===================================================
-  // 5. SNSシェア・埋め込みタグ
+  // 5. SNSシェア
   // ===================================================
   function shareToSns(platform) {
     const pageUrl = window.location.href;
@@ -281,53 +281,11 @@ window.WebComic.Actions = (() => {
       window.open(`https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(pageUrl)}`, '_blank', 'noopener,noreferrer');
     } else if (platform === 'line') {
       window.open(`https://line.me/R/msg/text/?${encodeURIComponent(`${shareText}\n${pageUrl}`)}`, '_blank', 'noopener,noreferrer');
-    } else if (platform === 'facebook') {
-      window.open(`https://facebook.com/sharer/sharer.php?u=${encodeURIComponent(pageUrl)}`, '_blank', 'noopener,noreferrer');
-    } else if (platform === 'instagram') {
-      navigator.clipboard?.writeText(pageUrl).then(() => {
-        alert('作品URLをコピーしました！Instagramストーリーズのリンクスタンプに貼り付けてシェアできます。');
-      });
     } else if (platform === 'copy') {
       navigator.clipboard?.writeText(pageUrl).then(() => {
         alert('作品のURLをクリップボードにコピーしました！');
       });
-    } else if (platform === 'embed') {
-      openEmbedModal();
     }
-  }
-
-  function openEmbedModal() {
-    const mount = document.getElementById('shareMenuMount');
-    if (!mount) return;
-    const embedUrl = `${window.location.origin}${window.location.pathname}?book_id=${encodeURIComponent(getBookId())}&embed=1`;
-    const iframeTag = `<iframe src="${embedUrl}" width="100%" height="600" frameborder="0" allowfullscreen></iframe>`;
-
-    mount.innerHTML = `
-      <div class="fixed inset-0 z-[2200] flex items-center justify-center bg-black/72 p-4" id="embedModalBackdrop">
-        <div class="w-full max-w-[480px] rounded-lg bg-white p-5 shadow-[0_12px_32px_rgba(0,0,0,0.35)]" role="dialog" aria-modal="true">
-          <div class="mb-3 flex items-center justify-between">
-            <h3 class="text-[1rem] font-bold">ブログ・サイトに埋め込む</h3>
-            <button type="button" class="cursor-pointer border-0 bg-transparent text-[1.2rem] leading-none text-[#888888]" id="btnCloseEmbedModal">×</button>
-          </div>
-          <p class="mb-2 text-[0.8rem] text-[#666666]">以下のHTMLタグをコピーして貼り付けてください。</p>
-          <textarea class="mb-3 h-[84px] w-full resize-none rounded border border-[#cccccc] bg-[#f8f9fa] p-2.5 font-mono text-[0.8rem]" id="embedCodeTextarea" readonly>${iframeTag}</textarea>
-          <button type="button" class="w-full cursor-pointer rounded border-0 bg-[#e60012] p-2.5 text-[0.85rem] font-bold text-white" id="btnCopyEmbedCode">タグをコピーする</button>
-        </div>
-      </div>
-    `;
-
-    const closeEmbed = () => { mount.innerHTML = ''; };
-    document.getElementById('btnCloseEmbedModal')?.addEventListener('click', closeEmbed);
-    document.getElementById('embedModalBackdrop')?.addEventListener('click', (e) => {
-      if (e.target.id === 'embedModalBackdrop') closeEmbed();
-    });
-    document.getElementById('btnCopyEmbedCode')?.addEventListener('click', () => {
-      document.getElementById('embedCodeTextarea')?.select();
-      navigator.clipboard?.writeText(iframeTag).then(() => {
-        const btn = document.getElementById('btnCopyEmbedCode');
-        if (btn) btn.textContent = '✓ コピーしました！';
-      });
-    });
   }
 
   function openShareMenu(triggerBtn) {
@@ -338,10 +296,7 @@ window.WebComic.Actions = (() => {
       const items = [
         { id: 'x', label: '𝕏  X（旧Twitter）でポスト' },
         { id: 'line', label: '💬  LINEで送る' },
-        { id: 'facebook', label: '📘  Facebookでシェア' },
-        { id: 'instagram', label: '📸  Instagramストーリーズ用コピー' },
-        { id: 'copy', label: '🔗  作品URLをコピー' },
-        { id: 'embed', label: 'code  ブログ・サイトに埋め込む' }
+        { id: 'copy', label: '🔗  作品URLをコピー' }
       ];
 
       mount.innerHTML = `
@@ -367,7 +322,7 @@ window.WebComic.Actions = (() => {
       const panel = document.getElementById('shareMenuPanel');
       if (panel && triggerBtn && window.innerWidth >= 1025) {
         const rect = triggerBtn.getBoundingClientRect();
-        const panelHeight = 290;
+        const panelHeight = 175;
         const spaceBelow = window.innerHeight - rect.bottom;
         const topPos = spaceBelow >= panelHeight ? rect.bottom + 6 : Math.max(12, rect.top - panelHeight - 6);
         const leftPos = Math.min(window.innerWidth - 276, Math.max(12, rect.right - 260));
@@ -478,7 +433,6 @@ window.WebComic.Actions = (() => {
     updatePrintedUI,
     postComment,
     reportComment,
-    openShareMenu,
-    openEmbedModal
+    openShareMenu
   };
 })();
