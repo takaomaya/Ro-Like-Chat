@@ -2,12 +2,8 @@ window.WebComic = window.WebComic || {};
 
 window.WebComic.PageUI = (() => {
   const MAX_VISIBLE_COMMENTS = 10;
-  const WORK_STATUS_MAP = {
-    0: 'ネーム作成中',
-    1: '下絵作業中',
-    2: '仕上げ作業中',
-    3: '校了状態'
-  };
+  const COMMENT_BATCH_SIZE = 10;
+  const WORK_STATUS_MAP = { 0: 'ネーム作成中', 1: '下絵作業中', 2: '仕上げ作業中', 3: '校了状態' };
 
   let isLoggedInUser = false;
   let isAuthControlsBuilt = false;
@@ -17,17 +13,13 @@ window.WebComic.PageUI = (() => {
 
   function escapeHTML(str) {
     return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
 
   function getStalePeriodLabel(dateStr) {
     const parsed = new Date(String(dateStr).replace(/\//g, '-'));
     if (Number.isNaN(parsed.getTime())) return null;
-
     const diffDays = Math.floor((Date.now() - parsed.getTime()) / (1000 * 60 * 60 * 24));
     if (diffDays >= 180) return '半年';
     if (diffDays >= 90) return '3か月';
@@ -45,22 +37,14 @@ window.WebComic.PageUI = (() => {
     const alertEl = document.getElementById('workStaleAlert');
     if (!panel || !badgeEl || !dateEl || !alertEl) return;
 
-    if (statusCode === undefined || statusCode === null || statusCode === '') return;
-
     const code = Number(statusCode);
     const statusLabel = WORK_STATUS_MAP[code];
     if (!statusLabel) return;
-
     const isCompleted = code === 3;
 
-    if (isCompleted) {
-      badgeEl.setAttribute('hidden', '');
-      badgeEl.classList.remove('is-completed');
-    } else {
-      badgeEl.removeAttribute('hidden');
-      badgeEl.textContent = statusLabel;
-      badgeEl.classList.remove('is-completed');
-    }
+    badgeEl.toggleAttribute('hidden', isCompleted);
+    badgeEl.classList.remove('is-completed');
+    if (!isCompleted) badgeEl.textContent = statusLabel;
 
     dateEl.textContent = dateStr ? `${isCompleted ? '発行日' : '最終更新日'}：${dateStr}` : '';
 
@@ -71,7 +55,6 @@ window.WebComic.PageUI = (() => {
     } else {
       alertEl.setAttribute('hidden', '');
     }
-
     panel.removeAttribute('hidden');
   }
 
@@ -82,7 +65,7 @@ window.WebComic.PageUI = (() => {
       : `<button type="button" class="cursor-pointer border-0 bg-transparent p-0 text-[0.75rem] text-[#888888] underline hover:text-[#e60012]" data-report-id="${escapeHTML(item.commentId)}">通報</button>`;
 
     return `
-      <li class="border-b border-[#e0e0e0] py-[14px] last:border-b-0">
+      <li class="border-b border-[#e0e0e0] py-[14px] last:border-b-0" data-comment-id="${escapeHTML(item.commentId)}">
         <div class="mb-1 flex items-center justify-between text-[0.8rem] text-[#666666]">
           <span>${escapeHTML(item.writer)}</span>
           <div class="flex items-center gap-3">
@@ -105,17 +88,13 @@ window.WebComic.PageUI = (() => {
 
     if (toggleBtn && formArea && textInput) {
       toggleBtn.addEventListener('click', () => {
-        if (!isLoggedInUser) {
-          window.WebComic.Actions?.openLoginRequiredModal();
-          return;
-        }
+        if (!isLoggedInUser) return window.WebComic.Actions?.openLoginRequiredModal();
         if (toggleBtn.dataset.postLocked === '1') return;
         const willOpen = formArea.hasAttribute('hidden');
         formArea.toggleAttribute('hidden', !willOpen);
         toggleBtn.textContent = willOpen ? '× 閉じる' : '＋ コメントを投稿';
         if (willOpen) textInput.focus();
       });
-
       textInput.addEventListener('input', () => {
         if (charCount) charCount.textContent = `${textInput.value.length} / 140`;
       });
@@ -124,13 +103,9 @@ window.WebComic.PageUI = (() => {
     if (postForm && textInput) {
       postForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        if (!isLoggedInUser) {
-          window.WebComic.Actions?.openLoginRequiredModal();
-          return;
-        }
+        if (!isLoggedInUser) return window.WebComic.Actions?.openLoginRequiredModal();
         const text = textInput.value.trim();
         if (!text) return;
-
         if (submitBtn) submitBtn.disabled = true;
         try {
           const success = await window.WebComic.Actions?.postComment(text);
@@ -149,89 +124,31 @@ window.WebComic.PageUI = (() => {
     }
   }
 
-  function applyDisabledLookStyles() {
-    const bookmarkBtn = document.querySelector('.bookmark-btn');
-    const followBtn = document.querySelector('.follow-btn');
-    const likeBtn = document.querySelector('.like-btn');
-    const endBookmarkBtn = document.querySelector('.btn-bookmark-end');
-    const endFollowBtn = document.querySelector('.btn-follow-end');
-    const endLikeBtn = document.querySelector('.btn-like-end');
-    const toggleCommentBtn = document.getElementById('toggleCommentFormBtn');
-    const formArea = document.getElementById('commentFormArea');
-
-    if (bookmarkBtn) {
-      bookmarkBtn.classList.remove('is-active');
-      bookmarkBtn.classList.add('opacity-55', 'bg-[#f3f4f6]', 'border-[#d1d5db]', 'text-[#888888]', 'hover:bg-[#f3f4f6]');
-      bookmarkBtn.innerHTML = '<span>☆</span> ブックマーク';
-    }
-
-    if (followBtn) {
-      followBtn.classList.remove('is-active');
-      followBtn.classList.add('opacity-55', 'bg-[#e5e7eb]', 'border-[#d1d5db]', 'text-[#6b7280]', 'hover:opacity-55');
-      followBtn.textContent = '＋ フォローする';
-    }
-
-    if (likeBtn) {
-      likeBtn.classList.remove('is-active');
-      likeBtn.classList.add('opacity-55', 'bg-[#f3f4f6]', 'border-[#d1d5db]', 'text-[#888888]', 'hover:bg-[#f3f4f6]');
-    }
-
-    if (endBookmarkBtn) {
-      endBookmarkBtn.classList.remove('is-active');
-      endBookmarkBtn.classList.add('opacity-50', 'bg-[#e5e7eb]', 'border-[#71717a]', 'text-[#71717a]');
-      endBookmarkBtn.textContent = '☆ 作品をブックマーク';
-    }
-
-    if (endFollowBtn) {
-      endFollowBtn.classList.remove('is-active');
-      endFollowBtn.classList.add('opacity-50', 'bg-[#27272a]', 'border-[#52525b]', 'text-[#71717a]');
-      endFollowBtn.textContent = '＋ 作者をフォロー';
-    }
-
-    if (endLikeBtn) {
-      endLikeBtn.classList.remove('is-active');
-      endLikeBtn.classList.add('opacity-50', 'bg-[#27272a]', 'border-[#52525b]', 'text-[#71717a]');
-    }
-
-    if (toggleCommentBtn) {
-      toggleCommentBtn.disabled = false;
-      toggleCommentBtn.dataset.postLocked = '0';
-      toggleCommentBtn.classList.add('opacity-50', 'bg-[#9ca3af]', 'hover:opacity-50');
-      toggleCommentBtn.textContent = '＋ コメントを投稿';
-    }
-
-    formArea?.setAttribute('hidden', '');
+  function toggleDisabledClasses(el, classes, disabled) {
+    if (!el) return;
+    el.classList.remove('is-active');
+    classes.forEach((cls) => el.classList.toggle(cls, disabled));
   }
 
-  function applyEnabledLookStyles() {
-    const bookmarkBtn = document.querySelector('.bookmark-btn');
-    const followBtn = document.querySelector('.follow-btn');
-    const likeBtn = document.querySelector('.like-btn');
-    const endBookmarkBtn = document.querySelector('.btn-bookmark-end');
-    const endFollowBtn = document.querySelector('.btn-follow-end');
-    const endLikeBtn = document.querySelector('.btn-like-end');
-    const toggleCommentBtn = document.getElementById('toggleCommentFormBtn');
+  function syncAuthLookStyles(disabled) {
+    toggleDisabledClasses(document.querySelector('.bookmark-btn'), ['opacity-55', 'bg-[#f3f4f6]', 'border-[#d1d5db]', 'text-[#888888]', 'hover:bg-[#f3f4f6]'], disabled);
+    toggleDisabledClasses(document.querySelector('.follow-btn'), ['opacity-55', 'bg-[#e5e7eb]', 'border-[#d1d5db]', 'text-[#6b7280]', 'hover:opacity-55'], disabled);
+    toggleDisabledClasses(document.querySelector('.like-btn'), ['opacity-55', 'bg-[#f3f4f6]', 'border-[#d1d5db]', 'text-[#888888]', 'hover:bg-[#f3f4f6]'], disabled);
+    toggleDisabledClasses(document.querySelector('.btn-bookmark-end'), ['opacity-50', 'bg-[#e5e7eb]', 'border-[#71717a]', 'text-[#71717a]'], disabled);
+    toggleDisabledClasses(document.querySelector('.btn-follow-end'), ['opacity-50', 'bg-[#27272a]', 'border-[#52525b]', 'text-[#71717a]'], disabled);
+    toggleDisabledClasses(document.querySelector('.btn-like-end'), ['opacity-50', 'bg-[#27272a]', 'border-[#52525b]', 'text-[#71717a]'], disabled);
 
-    if (bookmarkBtn) {
-      bookmarkBtn.classList.remove('opacity-55', 'bg-[#f3f4f6]', 'border-[#d1d5db]', 'text-[#888888]', 'hover:bg-[#f3f4f6]');
-    }
-    if (followBtn) {
-      followBtn.classList.remove('opacity-55', 'bg-[#e5e7eb]', 'border-[#d1d5db]', 'text-[#6b7280]', 'hover:opacity-55');
-    }
-    if (likeBtn) {
-      likeBtn.classList.remove('opacity-55', 'bg-[#f3f4f6]', 'border-[#d1d5db]', 'text-[#888888]', 'hover:bg-[#f3f4f6]');
-    }
-    if (endBookmarkBtn) {
-      endBookmarkBtn.classList.remove('opacity-50', 'bg-[#e5e7eb]', 'border-[#71717a]', 'text-[#71717a]');
-    }
-    if (endFollowBtn) {
-      endFollowBtn.classList.remove('opacity-50', 'bg-[#27272a]', 'border-[#52525b]', 'text-[#71717a]');
-    }
-    if (endLikeBtn) {
-      endLikeBtn.classList.remove('opacity-50', 'bg-[#27272a]', 'border-[#52525b]', 'text-[#71717a]');
-    }
+    const toggleCommentBtn = document.getElementById('toggleCommentFormBtn');
     if (toggleCommentBtn) {
-      toggleCommentBtn.classList.remove('opacity-50', 'bg-[#9ca3af]', 'hover:opacity-50');
+      toggleCommentBtn.classList.toggle('opacity-50', disabled);
+      toggleCommentBtn.classList.toggle('bg-[#9ca3af]', disabled);
+      toggleCommentBtn.classList.toggle('hover:opacity-50', disabled);
+      if (disabled) {
+        toggleCommentBtn.disabled = false;
+        toggleCommentBtn.dataset.postLocked = '0';
+        toggleCommentBtn.textContent = '＋ コメントを投稿';
+        document.getElementById('commentFormArea')?.setAttribute('hidden', '');
+      }
     }
   }
 
@@ -246,28 +163,19 @@ window.WebComic.PageUI = (() => {
 
     const workTopMetaRow = document.getElementById('workTopMetaRow');
     if (workTopMetaRow && !workTopMetaRow.querySelector('.bookmark-btn')) {
-      workTopMetaRow.insertAdjacentHTML(
-        'beforeend',
-        '<button class="bookmark-btn inline-flex h-[26px] shrink-0 cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-[13px] border-[1.5px] border-[#e60012] bg-white px-3 text-[0.75rem] font-bold leading-none text-[#e60012] transition-colors duration-200 hover:bg-[#fff0f1]" type="button"><span>☆</span> ブックマーク</button>'
-      );
+      workTopMetaRow.insertAdjacentHTML('beforeend', '<button class="bookmark-btn inline-flex h-[26px] shrink-0 cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-[13px] border-[1.5px] border-[#e60012] bg-white px-3 text-[0.75rem] font-bold leading-none text-[#e60012] transition-colors duration-200 hover:bg-[#fff0f1]" type="button"><span>☆</span> ブックマーク</button>');
       workTopMetaRow.querySelector('.bookmark-btn')?.addEventListener('click', () => window.WebComic.Actions?.toggleBookmark());
     }
 
     const workActionsLeft = document.getElementById('workActionsLeft');
     if (workActionsLeft && !workActionsLeft.querySelector('.like-btn')) {
-      workActionsLeft.insertAdjacentHTML(
-        'afterbegin',
-        '<button class="like-btn inline-flex min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded border-[1.5px] border-[#e60012] bg-white px-3 py-1.5 text-[0.82rem] font-bold text-[#e60012] transition-colors duration-200 hover:bg-[#fff0f1] md:flex-initial" type="button">♡ いいね <span class="like-count">0</span></button>'
-      );
+      workActionsLeft.insertAdjacentHTML('afterbegin', '<button class="like-btn inline-flex min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded border-[1.5px] border-[#e60012] bg-white px-3 py-1.5 text-[0.82rem] font-bold text-[#e60012] transition-colors duration-200 hover:bg-[#fff0f1] md:flex-initial" type="button">♡ いいね <span class="like-count">0</span></button>');
       workActionsLeft.querySelector('.like-btn')?.addEventListener('click', () => window.WebComic.Actions?.sendLike());
     }
 
     const authorInfoCard = document.getElementById('authorInfoCard');
     if (authorInfoCard && !authorInfoCard.querySelector('.follow-btn')) {
-      authorInfoCard.insertAdjacentHTML(
-        'beforeend',
-        '<button class="follow-btn w-full cursor-pointer rounded-[24px] border-[1.5px] border-[#222222] bg-[#222222] px-4 py-2.5 text-[0.9rem] font-bold text-white transition-[background-color,color,opacity] duration-200 hover:opacity-85" type="button">＋ フォローする</button>'
-      );
+      authorInfoCard.insertAdjacentHTML('beforeend', '<button class="follow-btn w-full cursor-pointer rounded-[24px] border-[1.5px] border-[#222222] bg-[#222222] px-4 py-2.5 text-[0.9rem] font-bold text-white transition-[background-color,color,opacity] duration-200 hover:opacity-85" type="button">＋ フォローする</button>');
       authorInfoCard.querySelector('.follow-btn')?.addEventListener('click', () => window.WebComic.Actions?.toggleFollow());
     }
 
@@ -275,23 +183,15 @@ window.WebComic.PageUI = (() => {
     if (endCardAuthActions) {
       endCardAuthActions.removeAttribute('hidden');
       if (!endCardAuthActions.querySelector('.btn-like-end')) {
-        endCardAuthActions.insertAdjacentHTML(
-          'beforeend',
-          '<button type="button" class="btn-like-end col-span-2 cursor-pointer rounded-[6px] border-[1.5px] border-[#e60012] bg-[#222222] px-3 py-2.5 text-[0.8rem] font-bold text-white hover:opacity-85">♡ いいねする <span class="like-count">0</span></button>'
-        );
+        endCardAuthActions.insertAdjacentHTML('beforeend', '<button type="button" class="btn-like-end col-span-2 cursor-pointer rounded-[6px] border-[1.5px] border-[#e60012] bg-[#222222] px-3 py-2.5 text-[0.8rem] font-bold text-white hover:opacity-85">♡ いいねする <span class="like-count">0</span></button>');
         endCardAuthActions.querySelector('.btn-like-end')?.addEventListener('click', () => window.WebComic.Actions?.sendLike());
       }
     }
 
     const commentHeader = document.getElementById('commentHeader');
     if (commentHeader && !document.getElementById('toggleCommentFormBtn')) {
-      commentHeader.insertAdjacentHTML(
-        'beforeend',
-        '<button class="cursor-pointer rounded border-0 bg-[#e60012] px-4 py-2 text-[0.85rem] font-bold text-white hover:opacity-90" id="toggleCommentFormBtn" type="button">＋ コメントを投稿</button>'
-      );
-      commentHeader.insertAdjacentHTML(
-        'afterend',
-        `
+      commentHeader.insertAdjacentHTML('beforeend', '<button class="cursor-pointer rounded border-0 bg-[#e60012] px-4 py-2 text-[0.85rem] font-bold text-white hover:opacity-90" id="toggleCommentFormBtn" type="button">＋ コメントを投稿</button>');
+      commentHeader.insertAdjacentHTML('afterend', `
         <div class="mb-4 rounded-[6px] border border-[#e0e0e0] bg-[#f9f9fb] px-4 py-[14px]" id="commentFormArea" hidden>
           <form id="commentPostForm">
             <div class="mb-2 flex items-center gap-2">
@@ -304,8 +204,7 @@ window.WebComic.PageUI = (() => {
             </div>
           </form>
         </div>
-        `
-      );
+      `);
       setupCommentFormEvents();
     }
   }
@@ -313,21 +212,21 @@ window.WebComic.PageUI = (() => {
   function setLoggedIn(loggedIn) {
     isLoggedInUser = Boolean(loggedIn);
     buildAuthControlsOnce();
-
     const headerAuthLink = document.getElementById('headerAuthLink');
-    if (headerAuthLink) {
-      headerAuthLink.textContent = isLoggedInUser ? 'マイページ' : 'ログイン';
-    }
+    if (headerAuthLink) headerAuthLink.textContent = isLoggedInUser ? 'マイページ' : 'ログイン';
+    syncAuthLookStyles(!isLoggedInUser);
+    if (lastCommentData) renderComments(lastCommentData);
+  }
 
-    if (isLoggedInUser) {
-      applyEnabledLookStyles();
-    } else {
-      applyDisabledLookStyles();
-    }
-
-    if (lastCommentData) {
-      renderComments(lastCommentData);
-    }
+  function bindReportHandlers(container, closeModal) {
+    container?.querySelectorAll('[data-report-id]').forEach((btn) => {
+      if (btn.dataset.reportBound === '1') return;
+      btn.dataset.reportBound = '1';
+      btn.addEventListener('click', () => {
+        closeModal?.();
+        window.WebComic.Actions?.reportComment(btn.getAttribute('data-report-id'));
+      });
+    });
   }
 
   function openAllCommentsModal(totalCount) {
@@ -342,11 +241,24 @@ window.WebComic.PageUI = (() => {
             <button type="button" class="cursor-pointer border-0 bg-transparent text-[1.2rem] leading-none text-[#888888]" id="btnCloseAllComments">×</button>
           </div>
           <div class="flex-1 overflow-y-auto px-5 pt-2 pb-5" id="allCommentsBody">
-            <p class="p-5 text-center text-[#666666]">コメントを読み込み中...</p>
+            <ul class="list-none" id="allCommentsList"></ul>
+            <p class="py-3 text-center text-[0.8rem] text-[#666666]" id="allCommentsStatus">コメントを読み込み中...</p>
           </div>
         </div>
       </div>
     `;
+
+    const bodyEl = document.getElementById('allCommentsBody');
+    const listEl = document.getElementById('allCommentsList');
+    const statusEl = document.getElementById('allCommentsStatus');
+    const seenIds = new Set(
+      Array.from(document.querySelectorAll('#commentList [data-comment-id]'))
+        .map((el) => el.getAttribute('data-comment-id'))
+        .filter(Boolean)
+    );
+    let offset = seenIds.size || MAX_VISIBLE_COMMENTS;
+    let isLoading = false;
+    let hasMore = true;
 
     const closeModal = () => { mount.innerHTML = ''; };
     document.getElementById('btnCloseAllComments')?.addEventListener('click', closeModal);
@@ -354,25 +266,55 @@ window.WebComic.PageUI = (() => {
       if (e.target.id === 'allCommentsBackdrop') closeModal();
     });
 
-    const params = new URLSearchParams({ book_id: getBookId(), all_comments: '1' });
-    fetch(`author-works.json?${params.toString()}`, { credentials: 'include' })
-      .then((res) => res.json())
-      .then((data) => {
-        const items = Array.isArray(data.comment?.items) ? data.comment.items : [];
-        const bodyEl = document.getElementById('allCommentsBody');
-        if (!bodyEl) return;
-        bodyEl.innerHTML = `<ul class="list-none">${items.map(createCommentItemHTML).join('')}</ul>`;
-        bodyEl.querySelectorAll('[data-report-id]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            closeModal();
-            window.WebComic.Actions?.reportComment(btn.getAttribute('data-report-id'));
-          });
+    const loadNextBatch = async () => {
+      if (isLoading || !hasMore || !listEl || !statusEl) return;
+      isLoading = true;
+      statusEl.textContent = '追加コメントを読み込み中...';
+
+      try {
+        const lastId = Array.from(seenIds).pop() || '';
+        const params = new URLSearchParams({
+          book_id: getBookId(),
+          offset: String(offset),
+          limit: String(COMMENT_BATCH_SIZE),
+          after_id: lastId
         });
-      })
-      .catch(() => {
-        const bodyEl = document.getElementById('allCommentsBody');
-        if (bodyEl) bodyEl.innerHTML = '<p class="p-5 text-center text-[#dc2626]">読み込みに失敗しました。</p>';
-      });
+        const res = await fetch(`comment-all.json?${params.toString()}`, { credentials: 'include' });
+        if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+        const data = await res.json();
+        const rawItems = Array.isArray(data.comment?.items) ? data.comment.items : (Array.isArray(data.items) ? data.items : []);
+        const newItems = rawItems.filter((item) => {
+          const id = String(item.commentId ?? '');
+          if (!id || seenIds.has(id)) return false;
+          seenIds.add(id);
+          return true;
+        });
+
+        if (newItems.length > 0) {
+          listEl.insertAdjacentHTML('beforeend', newItems.map(createCommentItemHTML).join(''));
+          offset += newItems.length;
+          bindReportHandlers(listEl, closeModal);
+        }
+
+        hasMore = Boolean(data.comment?.hasMore ?? data.hasMore ?? false);
+        statusEl.textContent = listEl.children.length === 0
+          ? '表示できるコメントはありません。'
+          : (hasMore ? '下にスクロールするとさらに読み込みます' : 'すべてのコメントを表示しました');
+      } catch {
+        statusEl.textContent = '読み込みに失敗しました。';
+      } finally {
+        isLoading = false;
+      }
+    };
+
+    bodyEl?.addEventListener('scroll', () => {
+      if (!bodyEl || !hasMore || isLoading) return;
+      if (bodyEl.scrollTop + bodyEl.clientHeight >= bodyEl.scrollHeight - 60) {
+        loadNextBatch();
+      }
+    }, { passive: true });
+
+    loadNextBatch();
   }
 
   function renderComments(commentData) {
@@ -417,23 +359,20 @@ window.WebComic.PageUI = (() => {
     sectionCard?.querySelector('.comment-more-wrap')?.remove();
 
     if (totalCount > MAX_VISIBLE_COMMENTS && sectionCard) {
-      sectionCard.insertAdjacentHTML(
-        'beforeend',
-        `
+      sectionCard.insertAdjacentHTML('beforeend', `
         <div class="comment-more-wrap mt-4 border-t border-[#e0e0e0] pt-3 text-center">
           <button type="button" class="w-full max-w-[340px] cursor-pointer rounded border border-[#cccccc] bg-[#f4f4f6] px-4 py-[9px] text-[0.85rem] font-bold text-[#333333] hover:bg-[#e8e8ec]" id="btnShowAllComments">
             すべてのコメントを見る（全${totalCount}件）
           </button>
         </div>
-        `
-      );
+      `);
       document.getElementById('btnShowAllComments')?.addEventListener('click', () => openAllCommentsModal(totalCount));
     }
   }
 
   function init() {
     buildAuthControlsOnce();
-    applyDisabledLookStyles();
+    syncAuthLookStyles(true);
   }
 
   return { init, setLoggedIn, renderWorkStatus, renderComments };

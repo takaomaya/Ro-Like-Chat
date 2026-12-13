@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "comment": {
+    "count": 12,
+    "hasMore": false,
+    "items": [
+      {
+        "commentId": "cmt_0993",
+        "writer": "読者K",
+        "date": "2026/12/05 11:20",
+        "comment": "最後の1ページの余韻がすごく残りました。紙でも手元に置いておきたいです。",
+        "isReported": 0
+      },
+      {
+        "commentId": "cmt_0992",
+        "writer": "読者L",
+        "date": "2026/12/04 22:05",
+        "comment": "設定がしっかり練られていて面白かったです！次の作品も応援しています。",
+        "isReported": 0
+      }
+    ]
+  }
+}
