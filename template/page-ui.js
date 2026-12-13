@@ -257,7 +257,7 @@ window.WebComic.PageUI = (() => {
     if (workActionsLeft && !workActionsLeft.querySelector('.like-btn')) {
       workActionsLeft.insertAdjacentHTML(
         'afterbegin',
-        '<button class="like-btn inline-flex w-auto shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded border-[1.5px] border-[#e60012] bg-white px-3 py-1.5 text-[0.82rem] font-bold text-[#e60012] transition-colors duration-200 hover:bg-[#fff0f1]" type="button">♡ いいね <span class="like-count">0</span></button>'
+        '<button class="like-btn inline-flex min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded border-[1.5px] border-[#e60012] bg-white px-3 py-1.5 text-[0.82rem] font-bold text-[#e60012] transition-colors duration-200 hover:bg-[#fff0f1] md:flex-initial" type="button">♡ いいね <span class="like-count">0</span></button>'
       );
       workActionsLeft.querySelector('.like-btn')?.addEventListener('click', () => window.WebComic.Actions?.sendLike());
     }
