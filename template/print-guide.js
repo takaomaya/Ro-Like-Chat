@@ -108,14 +108,24 @@ window.WebComic.PrintGuide = (() => {
     if (backdrop) backdrop.setAttribute('hidden', '');
   }
 
-  function renderActionBarControls() {
+  function resolveInitialCount(fallbackCount) {
+    const actionCount = window.WebComic.Actions?.getPrintCount?.();
+    if (typeof actionCount === 'number' && !Number.isNaN(actionCount)) {
+      return Math.max(0, actionCount);
+    }
+    const parsed = Number(fallbackCount);
+    return !Number.isNaN(parsed) && parsed >= 0 ? parsed : 0;
+  }
+
+  function renderActionBarControls(fallbackCount) {
+    const initialCount = resolveInitialCount(fallbackCount);
     const actionSlot = document.getElementById('actionPrintSlot');
     if (actionSlot) {
       actionSlot.className = 'min-w-0 flex-1 md:flex-initial';
       actionSlot.innerHTML = `
         <span class="inline-flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded border border-[#e5e7eb] bg-[#f9fafb] px-2.5 py-1.5 text-[0.78rem] font-bold text-[#4b5563] md:w-auto md:justify-start" id="actionPrintCountBadge">
           <span>印刷した人</span>
-          <span class="font-mono text-[0.85rem] text-[#111827]" id="actionPrintCountText">0</span>
+          <span class="font-mono text-[0.85rem] text-[#111827]" id="actionPrintCountText">${initialCount}</span>
           <span>人</span>
         </span>
       `;
@@ -142,7 +152,7 @@ window.WebComic.PrintGuide = (() => {
     window.WebComic.Actions?.updatePrintedUI?.();
   }
 
-  function setup(statusCode, printData) {
+  function setup(statusCode, printData, fallbackCount = 0) {
     if (Number(statusCode) !== 3 || !printData) return;
 
     const allowPdf = Number(printData.allowPdf ?? 0);
@@ -160,7 +170,8 @@ window.WebComic.PrintGuide = (() => {
       document.getElementById('btnOpenPrintFromEnd')?.addEventListener('click', openModal);
     }
 
-    renderActionBarControls();
+    const resolvedFallback = printData.printCount ?? fallbackCount;
+    renderActionBarControls(resolvedFallback);
 
     const hasBoth = Boolean(sevenHTML && pdfHTML);
     const tabBarHTML = hasBoth ? `

@@ -411,6 +411,10 @@ window.WebComic.Actions = (() => {
     updatePrintedUI();
   }
 
+  function getPrintCount() {
+    return printCountState;
+  }
+
   function init() {
     document.getElementById('btnShareFromAction')?.addEventListener('click', (e) => openShareMenu(e.currentTarget));
     document.getElementById('btnShareFromEnd')?.addEventListener('click', (e) => openShareMenu(e.currentTarget));
@@ -429,6 +433,7 @@ window.WebComic.Actions = (() => {
     setLikeState,
     sendLike,
     setPrintedState,
+    getPrintCount,
     confirmPrintedDone,
     updatePrintedUI,
     postComment,
